@@ -128,6 +128,10 @@ function tokenAt(text, i) {
   const ch = text[i];
   const next = text[i + 1];
   if (ch === '"' || ch === '\'' || ch === '`') return 'string';
+  // `#!` on the first line of a file says what to run the file with (hashbang), and the line is not
+  // code. Read as code, `/usr/bin/env` in it came out as a regex (found when every file of the
+  // collection, not the ones the old parser could read, came to be compared)
+  if (text[0] === '#' && text[1] === '!' && text.lastIndexOf('\n', i) === -1) return i === 0 ? 'line-comment' : null;
   if (ch === '/') {
     if (next === '/') return 'line-comment';
     if (next === '*') return 'block-comment';

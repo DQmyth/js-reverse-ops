@@ -2,6 +2,52 @@
 
 All notable changes to the public `js-reverse-ops` repository will be recorded in this file.
 
+## [1.9.4] - 2026-11-29
+
+### Changed — the AST pipeline reads the syntax of current code
+
+`scripts/run_ast_pipeline.js` is built on **acorn** (parser) and **astring** (printer) now, with estraverse kept for the walk; the three have no dependencies of their own. Until 1.9.3 it was esprima 4.0 and escodegen, which read syntax up to ES2019: of the 94 files of this collection's fixture set, the 1.9.3 pipeline wrote 68, refused 13 for their syntax (every webpack 5 chunk runtime has `?.`, the modern-syntax sources and bundles, one file that starts with `#!`), and **died with a raw stack trace on 13** — ten unminified webpack builds (their comment banners; the trace came out of the comment attachment) and three esbuild-wrapped files. The 1.9.4 pipeline writes all 94.
+
+The same move was made for the other three readers: `recover_string_table.js` (the `--builtin-only` re-print), `function_diff.js` (which also walks each file once instead of each function again inside its parents, and has a header now), and the test helpers that read samples (`tests/helpers/string-literals.js`, the token-scanner differential — compared on every file of the collection now, 103 files / 4,689 tokens, where esprima could read 89 / 2,210).
+
+What the pipeline does now, and how it is held to it:
+
+- **a script first, an ES module when the text has import / export**; a file that is not JavaScript as written is refused with the line and column — acorn has no tolerant reading, as the old parser had. A `#!` line is kept and stays the first line.
+- **the printed file reads back as the tree that was printed, statement by statement, before anything is written.** A printer that cannot show a node, or that prints one expression as another, refuses instead. This check was not decoration: on the way to this release it caught a folded `-Infinity` printed as `-1 / 0` on a real 1.7 MB bundle, and a regex literal copied as an empty object on a 526 KB one — neither would have been noticed by a test that runs the file on fixture-size inputs.
+- **comments are kept as written**: before the statement, case, block or object entry they stand before; a bundle's banner between a key and its function opens that function (what an unminified webpack build is read by). astring prints a comment trimmed and re-spaced; the comments are put back from the file by their text. The comments of a statement a pass removes travel to what comes next. A comment that stands inside an expression waits for the next statement (not its exact place — a known limit).
+- the report on stderr says with which kind of file it worked (`kind`) and how many comments it kept.
+
+New fixtures, built for it: `srcmodern/` (optional chaining, `??` and the logical assignments, class fields and private names, a static block, BigInt, `for await`, regexes with the `d` flag, around the constructs the pipeline folds and prunes) and its two bundles `webpack-5.modern.js`, `webpack-5.modern.development.js` (webpack 5.113, `target: ['web', 'es2022']`), registered in `tests/fixtures/provenance.json`.
+
+### Fixed — found on real bundles once they could be read, and by the first test of each pass
+
+Until now no pass had a sample of its own: the tests ran whole files and compared their output. Each of the twelve has one now, and five passes were found not to do what they were documented to do — two on bundles from installed packages (not shipped), three by their samples:
+
+- **`object-map-inline` printed a member that held an object as `[object Object]` and wrote the file with exit 0.** On the 3.2 MB ES module it produced a file that did not parse. Only primitives are inlined now. And a table written to through a member (`N.k = 2`) was still read as declared: the read answered the old value. Any write to a table's name — through a member or a pattern too — stops the inlining.
+- **`proxy-inline` never finished on `f(a)`** — a one-line function called with an argument named like its parameter: the walk re-entered what it had just put in the node's place. **And four such functions deep exhausted the memory** (the 3.2 MB module: 4 GB, 109 seconds; 1.9.3 does the same on any file it could read with that shape). A function is inlined only when each parameter is used at most once, its body is built of calls, members, arithmetic, names and literals (no function of its own, nothing assigned, no `this`, no `arguments`), it does not call itself through another such function, and at the call there are exactly as many arguments as parameters — none spread, none shadowing — and either the parameters are used in the order they are declared with nothing skipped, or every argument is a name or a literal. The same file takes 3 seconds now.
+- **`sequence-split`, `empty-prune` and `switch-loop-unroll` never entered a function.** They walked the program, plain blocks and the arms of an `if` / `while`; inside a function — where obfuscators put their sequences and their flattened loops — none of them ran. They walk every list of statements now (function bodies, loops, `try` / `catch` / `finally`, switch cases, static blocks).
+- **`switch-loop-unroll` took the next state from the last assignment it saw.** A case that assigns the next state inside an `if`, a `break` or `continue` further down, a state that comes round again, a state variable read elsewhere: the unrolled code would have left by the wrong door. Such a loop stays as it is now, and a sample holds it to that.
+- `-(0)` could not be printed ("Numeric literal whose value is negative"; `-0` and `-0` are the same number to `String`). Minus zero stays unary minus on zero.
+- `function_diff.js` answered a file with a class field with its parser's stack trace; `escodegen`'s refusal of a negative literal, which v1.8.7 had found and fixed for a result of folding, came back for `-0`.
+
+One fix outside the pipeline, found by the wider token-scanner comparison: **the first line `#!/usr/bin/env node` was read as code** — `/usr/` came out as a regex, and `stripComments` left the line standing. A hashbang is a comment to the scanner now.
+
+### Verified
+
+- tests: 221 → **258** at the unit layer (257 pass, 1 skipped by design in the workspace); 233 → **270** over the four layers, 0 fail
+- against the 1.9.3 code, from a clean checkout, the new and changed tests fail: pipeline **25 of 40**, `function_diff` 2 of 6, token scanner 2 of 8
+- the pipeline on the collection: **94 of 94 files written** (1.9.3: 68 written, 13 refused, 13 crashed), every comment of every file still in the output; on the 94 files and on the nine third-party bundles the printed text read back as its tree
+- behaviour kept: every modern-syntax bundle prints what its source prints; the two chunk-loading sets of webpack 5 (`split-webpack-5`, `runtime-webpack-5` — the runtime is all `?.`) and a development set are cleaned with their chunk files and print what the originals print; each of the twelve passes changes what it should and leaves what it must on its sample (a thirteenth sample holds the loop unroll to what it must leave alone)
+- bundles from installed packages, cleaned, each answering the same as the original to one probe per package: esprima's distribution file (the ASTs and tokens of `parseScript` / `tokenize` / `parseModule`; in 1.9.3 the pipeline died on it), source-map's (a generator and a source node), javascript-obfuscator's Node build (the bytes of its obfuscation of one source under three option sets), its CLI build (what it exports) and its browser build (its obfuscation under one option set), a 526 KB test library with four bundles inside esbuild wrappers (what it exports), a 3.2 MB esbuild-around-webpack ES module (the status line it prints for one input; 3.2 MB in, 600 MB of memory, 3 seconds), ajv's browserify bundle (its answers to five inputs)
+- public CI on this commit and fresh clones from GitHub: see the release notes of this tag
+
+### Not done
+
+- the inliners take a top-level name for what it was declared as; a write made by a method call (`table.push(…)`) is not seen, and a shadowing declared only in a block *above* the callee's block is not seen
+- a comment that stands inside an expression is moved to the next statement, not kept in its place
+- `sequence-split` splits only statements: a sequence in the head of a `for`, or in an argument, stays
+- CI runs on Node 20 only; the matrix is prepared and needs a credential with the `workflow` scope
+
 ## [1.9.3] - 2026-11-28
 
 ### Fixed — three reviews of 1.9.2, asked for as "review it three times"

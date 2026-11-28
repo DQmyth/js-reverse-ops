@@ -66,8 +66,26 @@ inside template text.
 | `webpack-5.scanner.js`, `webpack-4.scanner.js` | webpack 5.113.0 / webpack 4.47.0, `webpack.scanner.config.js`, production | bundles of `srct/` that print what `node srct/entry.js` prints |
 | `webpack-5.scanner.development.js`, `webpack-4.scanner.development.js` | the same, development | the same, unminified |
 
-`tests/unit/token-scanner.test.js` compares the scanner with a real parser (esprima) on every file
-of this collection that esprima can read.
+`tests/unit/token-scanner.test.js` compares the scanner with a real parser (acorn) on every file
+of this collection — all of them since v1.9.4 (esprima 4.0 before, which read only up to ES2019:
+the 25 files it could not were compared nowhere, and one of them, `esbuild/build.js`, starts with
+a `#!` line that the scanner read as code).
+
+## The syntax of current code
+
+`srcmodern/`. The optional chaining, `??` and the logical assignments, class fields and private
+names, a static block, BigInt and numeric separators, `for await`, regexes with the `d` flag and
+named groups; around each the constructs `scripts/run_ast_pipeline.js` folds and prunes, so that a
+cleaner has to read the new syntax *and* work inside it. Built with `target: ['web', 'es2022']` so
+that webpack and terser keep all of it.
+
+| File | Built by | What it must do |
+|---|---|---|
+| `webpack-5.modern.js` | webpack 5.113.0, `webpack.modern.config.js`, production (terser leaves the syntax as it is) | a bundle of `srcmodern/` that prints what `node srcmodern/entry.js` prints |
+| `webpack-5.modern.development.js` | the same, development | the same, unminified |
+
+`tests/unit/run-ast-pipeline.test.js` cleans both and holds the result to the same line of output.
+The parser behind that tool read up to ES2019 until v1.9.4 and refused both.
 
 ## Another bundler around bundles
 
@@ -124,6 +142,11 @@ Each review built what had been claimed without a sample, and kept what broke:
   wrapped, with `import` at the top level, whose runtime has to be `.mjs`; a file of four bundles
   that was cut at the first and reported done; a module map whose keys a minifier wrote as `19e3`.
   Those became `esm-*`, `esbuild/*`, and cases of `tests/unit/token-scanner.test.js`.
+- **v1.9.4 — the syntax of current code, and a pass a piece.** `srcmodern/` and its two bundles:
+  the cleaning pipeline's parser read up to ES2019 and refused both. With a parser that reads them
+  (`run_ast_pipeline.js` on acorn since), thirteen files of this collection that the old pipeline
+  had answered with a raw stack trace — the unminified builds with their banners among them — are
+  cleaned as well, and a `#!` line (`esbuild/build.js`) is no longer read as code by the scanner.
 
 ## Regenerating
 
@@ -144,6 +167,8 @@ webpack -c webpack.scanner.config.js         --mode production  --output-path <d
 webpack -c webpack.scanner.config.js         --mode development --output-path <dir>
 webpack -c webpack.esm-output.config.js      --mode production  --output-path <dir>
 webpack -c webpack.esm-library.config.js     --mode production  --output-path <dir>
+webpack -c webpack.modern.config.js         --mode production  --output-path <dir>
+webpack -c webpack.modern.config.js         --mode development --output-path <dir>
 browserify src/entry.js -o browserify-17.js
 terser src/lib.js -c -m -o terser-5.minified.js
 node tests/helpers/packer.js src/lib.js packer-62.js
@@ -154,6 +179,7 @@ The configs set `context: __dirname`, so the sources resolve relative to the con
 directory the bundler is run from. Each build writes `main.js` and its chunk files as the bundler
 names them: those names are kept, as the tables give them, because a main bundle finds its chunks
 by them. The only renames are the `*.multichunk` pairs (`main.js` → `webpack-<4|5>.multichunk.js`,
-the chunk file → the matching `.lazy.js`). The webpack 4 rows are the same configs — `commonjs`,
+the chunk file → the matching `.lazy.js`) and the modern builds (`main.js` →
+`webpack-5.modern.js` / `webpack-5.modern.development.js`). The webpack 4 rows are the same configs — `commonjs`,
 `multichunk`, `split`, `split-shared`, `runtime`, `scanner` — run with webpack 4; webpack-cli 4
 has no `--output-filename`, hence `--output-path` everywhere.

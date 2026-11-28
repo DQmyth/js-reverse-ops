@@ -26,8 +26,8 @@ git clone https://github.com/DQmyth/js-reverse-ops ~/.agents/skills/js-reverse-o
 ```
 
 Requires Node.js >= 18 and Python 3 with requests; run `npm install` once in the
-cloned folder — a few tools need three small parser packages (esprima, estraverse,
-escodegen), and webcrack is an optional dependency for obfuscator.io string tables
+cloned folder — a few tools need three small packages with no dependencies of their own (acorn,
+astring, estraverse), and webcrack is an optional dependency for obfuscator.io string tables
 (Node 22 or 24). A debug Chrome (CDP 9222) is optional and only needed for
 runtime-truth capture.
 
@@ -50,6 +50,7 @@ Most reverse-engineering notes stop at "this code probably does X". This package
 - **Divergence auto-triage**: feed run captures (clock + key strings); classifies random-IV vs time-derived vs timer-self-check vs real environment gate; `--plan` prints the ordered control experiments first
 - **JSVMP interpreter-catch hook**: one command makes a bytecode VM log every exception it swallows — separating exceptions from silent branches
 - **What a file is, by structure — and an unbundler that needs no parser**: `inspect_obfuscation_family.js` decides from what each tool actually emits — javascript-obfuscator string tables (layout, plain / base64 / rc4), control-flow flattening, the classic eval packer, webpack 4 / 5 bundles and chunk files, esbuild output around them, browserify bundles — held by its test to 53 files; `unbundle.js` cuts a bundle — or a bundle with the chunk files it loads, its runtime file included — into one file per module and a tree that does what the inputs did (webpack 4.47 and 5.113 in production, development, as ES module, with lazy chunks, a shared chunk and runtimeChunk; browserify 17; esbuild 0.27 around one bundle; and one bundle nobody here built, esprima's distribution file, whose tree parses to the same AST)
+- **A cleaning pass that reads the syntax of current code, and will not write what it cannot read back**: `run_ast_pipeline.js` (acorn + astring) folds, prunes, splits and inlines on `?.`, `??`, class fields and BigInt alike; each of its twelve passes has a sample it is held to; comments stay as written; a printed file that does not read back as the tree that was printed is refused, nothing written. On nine bundles from installed packages (a 3.2 MB ES module among them) it cleaned all nine, and each answers as it did before
 - **Three test layers + dual evals**: unit/property/integration on node:test (no test framework of its own; the tools under test need three small parser packages via `npm install`; the property layer validates generator iron-rule invariants under randomized parameters) + 50 public regression benchmarks + 24 trigger evals — `make check` green in one command
 - **Release safety gate**: export allowlist + sensitive-token scanning (with an end-to-end blocking test: planted dirty content must fail the export) + cross-run stable-total acceptance criteria
 - **Zero-dependency execution surface**: built-in CDP minibrowser (list/new/eval/capture) and a harness scaffold generator (vm/jsdom × call/handler/click) cover the minimal loop without any MCP; community reverse MCPs slot in as the execution surface with this skill owning methodology

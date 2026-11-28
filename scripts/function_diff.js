@@ -1,12 +1,31 @@
 #!/usr/bin/env node
+// function_diff — rank what moved between two builds of a script by their functions: for every
+// function of both files (declarations, expressions, arrows), where it was and what it called;
+// changed, added and removed are listed by a reverse-engineering score (security-word density in
+// the function, calls made, size), so that drift analysis starts from the helpers that matter.
+// Read by acorn (v1.9.4; esprima 4.0 before, which read syntax up to ES2019 and — tolerant — half
+// of what it could not): a script, or an ES module when the text has import / export; a file that
+// is not JavaScript as written is refused with the position.
+// Usage: node scripts/function_diff.js <old.js> <new.js> [--top N] [--output result.json]
+// Exit 0 with the report on stdout or in --output; 1 unreadable input.
 const fs = require('fs');
 const crypto = require('crypto');
-const esprima = require('esprima');
+const acorn = require('acorn');
 const estraverse = require('estraverse');
-const escodegen = require('escodegen');
+const astring = require('astring');
+
+// estraverse 5.3 walks the tree of its own day: it has no word for a class's static block or a
+// decorated class's accessor property, and would not enter what is inside them
+estraverse.VisitorKeys.StaticBlock = ['body'];
+estraverse.VisitorKeys.AccessorProperty = ['key', 'value'];
 
 function usage() {
   console.error('Usage: function_diff.js <old.js> <new.js> [--top N] [--output result.json]');
+  process.exit(1);
+}
+
+function fail(file, note) {
+  console.error(`function_diff: ${file} — ${note}`);
   process.exit(1);
 }
 
@@ -22,11 +41,34 @@ const outPath = outIndex !== -1 ? process.argv[outIndex + 1] : null;
 const KEYWORD_RE = /sign|signature|token|nonce|encrypt|decrypt|cookie|timestamp|md5|sha|hmac|aes|rsa|crypto|digest|payload|headers|authorization/i;
 
 function read(file) {
-  return fs.readFileSync(file, 'utf8');
+  let text;
+  try {
+    text = fs.readFileSync(file, 'utf8');
+  } catch (err) {
+    fail(file, `cannot read — ${err.message}`);
+  }
+  return text;
 }
 
 function hash(text) {
   return crypto.createHash('sha256').update(text).digest('hex');
+}
+
+// a script, or an ES module when the text has import / export. Where both fail, the place the
+// script reading stopped — unless that was the first import, and the real error is further down
+function parse(text, file) {
+  try {
+    return acorn.parse(text, { ecmaVersion: 'latest', sourceType: 'script', ranges: true });
+  } catch (errScript) {
+    try {
+      return acorn.parse(text, { ecmaVersion: 'latest', sourceType: 'module', ranges: true });
+    } catch (errModule) {
+      const err = /import|export|keyword 'await'/.test(String(errScript.message)) ? errModule : errScript;
+      const at = err.loc ? ` (line ${err.loc.line}, column ${err.loc.column + 1})` : '';
+      fail(file, `not JavaScript as written — ${err.message.replace(/\s*\(.*\)\s*$/, '')}${at}`);
+    }
+  }
+  return null;
 }
 
 function functionNameFromParent(parent) {
@@ -35,22 +77,38 @@ function functionNameFromParent(parent) {
   if (parent.type === 'AssignmentExpression') {
     const left = parent.left;
     if (left.type === 'Identifier') return left.name;
-    if (left.type === 'MemberExpression') return escodegen.generate(left);
+    if (left.type === 'MemberExpression') return astring.generate(left);
   }
-  if (parent.type === 'Property') {
+  if (parent.type === 'Property' || parent.type === 'MethodDefinition' || parent.type === 'PropertyDefinition') {
     if (parent.key.type === 'Identifier') return parent.key.name;
     if (parent.key.type === 'Literal') return String(parent.key.value);
+    if (parent.key.type === 'PrivateIdentifier') return `#${parent.key.name}`;
   }
   return null;
 }
 
+// every function of a file with the calls made inside it, nested functions' calls included. One
+// walk: a function on the stack takes each call the walk meets below it (the tool used to walk
+// every function again inside its parents)
 function collectFunctions(file) {
   const code = read(file);
-  const ast = esprima.parseScript(code, { range: true, tolerant: true });
+  const ast = parse(code, file);
+  if (!ast) return [];
   const list = [];
+  const stack = [];
   const anonCount = { value: 0 };
+  const calleeText = new Map();
   estraverse.traverse(ast, {
     enter(node, parent) {
+      if (node.type === 'CallExpression') {
+        let text = calleeText.get(node.callee);
+        if (text === undefined) {
+          text = astring.generate(node.callee);
+          calleeText.set(node.callee, text);
+        }
+        for (const fn of stack) fn.calls.add(text);
+        return;
+      }
       if (!['FunctionDeclaration', 'FunctionExpression', 'ArrowFunctionExpression'].includes(node.type)) return;
       let name = node.id && node.id.name;
       if (!name) name = functionNameFromParent(parent);
@@ -58,31 +116,35 @@ function collectFunctions(file) {
         anonCount.value += 1;
         name = `<anonymous:${anonCount.value}>`;
       }
+      // the first of the function's own calls, and of those below it: the name is what the
+      // declaration gives it (a method, a property); the parent is known when the node is entered
       const source = code.slice(node.range[0], node.range[1]);
-      const calls = [];
-      estraverse.traverse(node.body || node, {
-        enter(inner) {
-          if (inner.type === 'CallExpression') calls.push(escodegen.generate(inner.callee));
-        },
-        fallback: 'iteration',
-      });
-      const keywordHits = (source.match(new RegExp(KEYWORD_RE.source, 'gi')) || []).length;
-      list.push({
-        name,
-        file,
-        start: node.range[0],
-        end: node.range[1],
-        length: node.range[1] - node.range[0],
-        source,
-        hash: hash(source),
-        calls: [...new Set(calls)].slice(0, 20),
-        keyword_hits: keywordHits,
-        score: keywordHits * 5 + Math.min(calls.length, 10) + Math.min(Math.floor((node.range[1] - node.range[0]) / 80), 10),
-      });
+      const entry = { name, node, source, calls: new Set() };
+      list.push(entry);
+      stack.push(entry);
+    },
+    leave(node) {
+      if (stack.length && stack[stack.length - 1].node === node) stack.pop();
     },
     fallback: 'iteration',
   });
-  return list;
+  return list.map((fn) => {
+    const calls = [...fn.calls].slice(0, 20);
+    const keywordHits = (fn.source.match(new RegExp(KEYWORD_RE.source, 'gi')) || []).length;
+    const length = fn.node.range[1] - fn.node.range[0];
+    return {
+      name: fn.name,
+      file,
+      start: fn.node.range[0],
+      end: fn.node.range[1],
+      length,
+      source: fn.source,
+      hash: hash(fn.source),
+      calls,
+      keyword_hits: keywordHits,
+      score: keywordHits * 5 + Math.min(calls.length, 10) + Math.min(Math.floor(length / 80), 10),
+    };
+  });
 }
 
 function mapByName(funcs) {

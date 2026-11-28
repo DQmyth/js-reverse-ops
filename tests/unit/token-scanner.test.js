@@ -2,8 +2,10 @@
 // The scanner every structural tool of this collection is built on — tokenAt / skipToken / endOf
 // in scripts/inspect_obfuscation_family.js — is what finds where a string, a template, a regex or
 // a comment ends, without a parser. Two things are checked:
-//   1. against a real parser: for every file of this collection esprima can read, the scanner's
-//      strings, templates, regexes and comments are exactly the parser's — same start, same end
+//   1. against a real parser: for every file of this collection, the scanner's strings, templates,
+//      regexes and comments are exactly the parser's — same start, same end (acorn, a dependency of
+//      this package since v1.9.4; until then esprima 4.0, which reads up to ES2019, and the files
+//      with newer syntax were compared nowhere: found then, the 25 files left out are in here now)
 //   2. on text written for what real bundles showed: a template inside a template's interpolation,
 //      a regex after the `)` of a nested condition, comment marks inside strings and templates,
 //      numbers as a minifier writes them (`19e3`), a bundle wrapped in one more layer of
@@ -13,17 +15,23 @@
 // it, the module map's closing brace came out 1,139 characters late, and the map was "not
 // recognised as a whole" — while smaller bundles cut by the same code had looked right.
 // MUTATOR_TOOL=<path to another build of inspect_obfuscation_family.js> swaps the scanner under
-// test; the parser side is esprima, a dependency of this package.
+// test; the parser side is acorn, a dependency of this package.
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
-const esprima = require('esprima');
+const acorn = require('acorn');
 const estraverse = require('estraverse');
+
+// estraverse 5.3 walks the tree of its own day: it has no word for a class's static block or a
+// decorated class's accessor property, and would not enter what is inside them
+estraverse.VisitorKeys.StaticBlock = ['body'];
+estraverse.VisitorKeys.AccessorProperty = ['key', 'value'];
 
 const ROOT = path.join(__dirname, '..', '..');
 const SCANNER = process.env.MUTATOR_TOOL || path.join(ROOT, 'scripts', 'inspect_obfuscation_family.js');
 const { tokenAt, skipToken, endOf, stripComments, blankComments, classifyMember, factoryMaps, webpackBootstrap, splitMembers } = require(SCANNER);
+const { inspect } = require(SCANNER);
 const OPT = { timeout: 60000 };
 
 // [start, end, kind] of every string, template, regex and comment of a text, by the scanner
@@ -38,14 +46,18 @@ function scannerSpans(text) {
   }
   return out;
 }
-// …and by a real parser. Parse only; nothing is run
+// …and by a real parser. Parse only; nothing is run. A script, or an ES module when the text has
+// import / export
 function parserSpans(text) {
   let ast = null;
-  for (const asModule of [false, true]) {
+  let comments = [];
+  for (const sourceType of ['script', 'module']) {
     try {
-      ast = esprima[asModule ? 'parseModule' : 'parseScript'](text, { range: true, comment: true, tolerant: false });
+      // a fresh list per reading: one that stopped at an error has reported the comments before it
+      comments = [];
+      ast = acorn.parse(text, { ecmaVersion: 'latest', sourceType, ranges: true, onComment: comments });
       break;
-    } catch (_error) { /* the other source type may fit; else the file is outside what esprima reads */ }
+    } catch (_error) { /* the other source type may fit; else the file is not JavaScript */ }
   }
   if (!ast) return null;
   const out = [];
@@ -55,7 +67,7 @@ function parserSpans(text) {
       else if (node.type === 'TemplateLiteral') out.push([node.range[0], node.range[1], 'string']);
     },
   });
-  for (const comment of ast.comments) out.push([comment.range[0], comment.range[1], comment.type]);
+  for (const comment of comments) out.push([comment.start, comment.end, comment.type]);
   // the parser lists a template inside an interpolation as a node of its own; the scanner steps
   // over the whole outer template as one token. Only the outermost of nested templates is compared
   const outermost = [];
@@ -73,22 +85,23 @@ const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((entr
   return /\.(js|mjs)$/.test(entry.name) ? [full] : [];
 });
 
-test('the token scanner and a real parser agree on every token of every file of this collection that esprima can read', OPT, (t) => {
+test('the token scanner and a real parser agree on every token of every file of this collection', OPT, (t) => {
   const files = [
     ...walk(path.join(__dirname, '..', 'fixtures', 'static-toolchain')),
     ...walk(path.join(__dirname, '..', 'helpers')),
     path.join(ROOT, 'scripts', 'inspect_obfuscation_family.js'),
     path.join(ROOT, 'scripts', 'unbundle.js'),
     path.join(ROOT, 'scripts', 'trace_module_graph.js'),
+    path.join(ROOT, 'scripts', 'run_ast_pipeline.js'),
   ].filter((file) => fs.existsSync(file));
   assert.ok(files.length > 70, `files found: ${files.length}`);
   const compared = [];
-  const outsideEsprima = [];
+  const unreadable = [];
   let comparedSpans = 0;
   for (const file of files) {
     const text = fs.readFileSync(file, 'utf8');
     const truth = parserSpans(text);
-    if (!truth) { outsideEsprima.push(path.relative(ROOT, file)); continue; }
+    if (!truth) { unreadable.push(path.relative(ROOT, file)); continue; }
     const mine = scannerSpans(text).sort((a, b) => a[0] - b[0]);
     compared.push(file);
     comparedSpans += truth.length;
@@ -101,11 +114,28 @@ test('the token scanner and a real parser agree on every token of every file of 
       assert.fail(`${path.relative(ROOT, file)}: token ${first} differs — scanner ${JSON.stringify(mine[first])}, parser ${JSON.stringify(truth[first])}; text: ${JSON.stringify(text.slice(Math.max(0, at - 60), at + 80))}`);
     }
   }
-  t.diagnostic(`${compared.length} files, ${comparedSpans} tokens; ${outsideEsprima.length} files use syntax beyond esprima 4.0 (ES2019) and are compared nowhere here: ${outsideEsprima.map((f) => path.relative(path.join(__dirname, '..', 'fixtures'), f)).slice(0, 6).join(', ')}…`);
+  t.diagnostic(`${compared.length} files, ${comparedSpans} tokens; ${unreadable.length} files are not JavaScript: ${unreadable.join(', ')}`);
   // the comparison must have covered the bundles meant for it, not a handful of sources
   assert.ok(compared.some((f) => f.endsWith('webpack-5.scanner.js')), 'the scanner-torture bundle is compared');
   assert.ok(compared.some((f) => f.endsWith('esbuild-around-two-bundles.js')), 'a bundle around bundles is compared');
-  assert.ok(compared.length >= 80 && comparedSpans > 1500, `${compared.length} files, ${comparedSpans} tokens compared`);
+  assert.ok(compared.some((f) => f.endsWith('webpack-5.modern.development.js')), 'the bundle with the syntax of current code is compared');
+  // every file of the collection is compared: what acorn cannot read is not in the collection
+  assert.deepStrictEqual(unreadable, []);
+  assert.ok(compared.length >= 90 && comparedSpans > 1800, `${compared.length} files, ${comparedSpans} tokens compared`);
+});
+
+test('a hashbang on the first line is a comment, and the slash in it is not a regex', () => {
+  // read as code, `#!/usr/bin/env node` gave a regex `/usr/` where a parser gives a comment over
+  // the line — found when the files the old parser could not read came to be compared
+  const text = '#!/usr/bin/env node\n// next line\nvar s = "/x/";\n';
+  assert.strictEqual(tokenAt(text, 0), 'line-comment');
+  assert.strictEqual(skipToken(text, 0), text.indexOf('\n'), 'to the end of the first line');
+  assert.strictEqual(tokenAt(text, 2), null, 'the slash inside it is no token of its own');
+  // and `#!` anywhere else is not: a private name is not a hashbang twice
+  assert.strictEqual(tokenAt('#!/x/\nvar a = 1;', 0), 'line-comment');
+  assert.strictEqual(tokenAt('var a = 1; #!', 12), null);
+  const seen = inspect(text);
+  assert.ok(!JSON.stringify(seen).includes('/usr/'), 'the inspector does not read the hashbang as code');
 });
 
 test('a template that holds a template in its interpolation ends where the template ends', () => {

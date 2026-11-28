@@ -6,8 +6,10 @@
 // re-printed input to --output. Now, with webcrack 2.16 on Node 24, the v2.19 / v4.1 / v5.10 samples
 // (plain string table; rc4 + flattening + dead code + self-defending) and the live bundle come out with
 // every lookup replaced by a literal; the 2019 v0.27 layout stays undecoded and exits 1.
-// --builtin-only keeps the older dependency-free pass: it matches a layout none of those samples has and
-// evaluates the sample's own table code in Node's `vm`, which is not a security boundary.
+// --builtin-only keeps the older pass, which needs no webcrack: it matches a layout none of those
+// samples has and evaluates the sample's own table code in Node's `vm`, which is not a security
+// boundary. (Its re-print reads current syntax since v1.9.4 — acorn and astring replace esprima and
+// escodegen, which read up to ES2019.)
 //   exit 0  recovered, or the file carries no string table;  exit 1  string table present, nothing
 //   recovered, no output file;  exit 2  usage
 // Usage: node scripts/recover_string_table.js <input.js> [--output <out.js>] [--json <report.json>] [--limit <n>] [--builtin-only]
@@ -15,9 +17,14 @@
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
-const esprima = require('esprima');
+const acorn = require('acorn');
 const estraverse = require('estraverse');
-const escodegen = require('escodegen');
+const astring = require('astring');
+
+// estraverse 5.3 walks the tree of its own day: it has no word for a class's static block or a
+// decorated class's accessor property, and would not enter what is inside them
+estraverse.VisitorKeys.StaticBlock = ['body'];
+estraverse.VisitorKeys.AccessorProperty = ['key', 'value'];
 
 function usage(note) {
   if (note) console.error(`recover_string_table: ${note}`);
@@ -452,13 +459,20 @@ for (const wrapper of builtinOnly ? wrappers : []) {
   replacementCount += result.replacements;
 }
 
+// a re-print of the AST is what carries the neighborhood replacements into the text
 let astReplacementCount = 0;
-// the AST re-print is what carries the neighborhood replacements into the text
 let legacyOutput = transformed;
 let legacyOutputReady = false;
 if (builtinOnly) {
   try {
-    const ast = esprima.parseScript(transformed, { range: true, tolerant: true });
+    // read as a script, or as an ES module when the text has import / export. No tolerant mode:
+    // a file that is not JavaScript as written leaves this path unfinished
+    let ast;
+    try {
+      ast = acorn.parse(transformed, { ecmaVersion: 'latest', sourceType: 'script', ranges: true });
+    } catch (_errScript) {
+      ast = acorn.parse(transformed, { ecmaVersion: 'latest', sourceType: 'module', ranges: true });
+    }
     const wrapperMap = collectAstWrappers(ast);
     const nextAst = estraverse.replace(ast, {
       leave(node) {
@@ -476,12 +490,7 @@ if (builtinOnly) {
         return { type: 'Literal', value: decoded, raw: JSON.stringify(decoded) };
       }
     });
-    legacyOutput = escodegen.generate(nextAst, {
-      format: {
-        indent: { style: '  ' },
-        semicolons: true
-      }
-    });
+    legacyOutput = astring.generate(nextAst, { indent: '  ' });
     legacyOutputReady = true;
   } catch (err) {
     if (!runtimeError) runtimeError = `ast-inline: ${err.message}`;

@@ -201,9 +201,10 @@ test('esbuild around TWO webpack bundles: refused — cutting the first and repo
 });
 
 // a bundle nobody here built: the distribution file of the esprima package — webpack output,
-// banner comments, 15+ modules in an array — as installed with this package\'s dependencies
+// banner comments, 15+ modules in an array. esprima is a dev dependency since v1.9.4 (no script
+// reads with it any more): it is kept for this file
 const ESPRIMA_DIST = (() => { try { return require.resolve('esprima/dist/esprima.js'); } catch (_err) { return null; } })();
-test('a bundle nobody here built: esprima\'s own dist file — the tree parses to the same AST as the bundle', { ...OPT, skip: !ESPRIMA_DIST && 'esprima is not installed: npm install' }, (t) => {
+test('a bundle nobody here built: esprima\'s own dist file — the tree parses to the same AST as the bundle', { ...OPT, skip: !ESPRIMA_DIST && 'esprima is not installed (dev dependency): npm install' }, (t) => {
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'unbundle-'));
   t.after(() => fs.rmSync(work, { recursive: true, force: true }));
   const out = path.join(work, 'tree');

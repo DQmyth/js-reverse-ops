@@ -49,8 +49,10 @@ means a passing test ran it on output of the tool named in tests/fixtures/proven
 - `decode_string_array_runtime.js` — plain / base64 tables the previous line could not finish;
   refuses rc4. Real-sample evidence
 - `run_ast_pipeline.js` — refuses a file that still carries its table; cleans what is decoded and
-  keeps behaviour. Real-sample evidence. Reads syntax up to ES2019 (esprima 4.0): a file with
-  `?.` or `??` — every webpack 5 chunk runtime — is refused with that said, not fixed
+  keeps behaviour. Real-sample evidence: every pass has a sample, and the two chunk-loading sets
+  of the collection are cleaned with their chunk files. Since v1.9.4 (acorn + astring) it reads the
+  syntax of current code — `?.`, `??`, class fields, BigInt — and refuses to write a file whose
+  printed text does not read back as the tree that was printed
 - `extract_iocs.js`, `extract_request_contract.js`, `extract_request_neighborhood.js`,
   `extract_tail_contract.js` — real-sample evidence; what they are known to miss is listed in
   tests/unit/locate-extractors.test.js

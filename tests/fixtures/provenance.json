@@ -643,6 +643,31 @@
     "tests/fixtures/decode-string-array-runtime/obfuscator.config.rc4-hardened.json": {
       "kind": "config",
       "note": "javascript-obfuscator options file the samples of this directory were built with"
+    },
+    "tests/fixtures/static-toolchain/srcmodern/lib.js": {
+      "kind": "plain",
+      "note": "hand-written source: the syntax of current code — optional chaining, `??`, logical assignment, class fields and private names, a static block, BigInt, numeric separators, async generators, regexes with the `d` flag and named groups — around the constructs the AST pipeline folds and prunes"
+    },
+    "tests/fixtures/static-toolchain/srcmodern/entry.js": {
+      "kind": "plain",
+      "note": "hand-written source: calls every helper of ./lib.js and prints one JSON line; what the modern bundles must print"
+    },
+    "tests/fixtures/static-toolchain/webpack.modern.config.js": {
+      "kind": "config"
+    },
+    "tests/fixtures/static-toolchain/webpack-5.modern.js": {
+      "kind": "real",
+      "generator": "webpack@5.113.0 + webpack-cli@7.3.1",
+      "built_from": "tests/fixtures/static-toolchain/srcmodern",
+      "config": "tests/fixtures/static-toolchain/webpack.modern.config.js",
+      "options": "mode: production; target web + es2022 (none of the newer syntax is transpiled); output main.js kept under this name"
+    },
+    "tests/fixtures/static-toolchain/webpack-5.modern.development.js": {
+      "kind": "real",
+      "generator": "webpack@5.113.0 + webpack-cli@7.3.1",
+      "built_from": "tests/fixtures/static-toolchain/srcmodern",
+      "config": "tests/fixtures/static-toolchain/webpack.modern.config.js",
+      "options": "mode: development; target web + es2022 (none of the newer syntax is transpiled); output main.js kept under this name"
     }
   }
 }

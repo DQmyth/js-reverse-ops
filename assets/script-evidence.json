@@ -38,6 +38,7 @@
       "explain_public_release_risk.js",
       "export_public_skill.js",
       "extract_packed_eval_payload.js",
+      "function_diff.js",
       "generate_capability_truth_scorecard.js",
       "generate_domain_handoff_plan.js",
       "generate_replay_delivery_client.js",
@@ -112,7 +113,6 @@
       "extract_vm_state_table.js",
       "extract_vm_string_corpus.js",
       "fingerprint_env_gated_crypto.js",
-      "function_diff.js",
       "generate_capability_scorecard.js",
       "generate_default_receiver_probe.js",
       "generate_market_gap_scorecard.js",
@@ -190,14 +190,14 @@
     "complete": true
   },
   "tests": {
-    "total": 23,
-    "passed": 23,
+    "total": 24,
+    "passed": 24,
     "failed": []
   },
   "counts": {
     "real-sample": 12,
-    "input-not-from-a-tool": 44,
-    "untested": 113
+    "input-not-from-a-tool": 45,
+    "untested": 112
   },
   "scripts": {
     "analyze_external_static.js": {
@@ -688,10 +688,14 @@
       "inputs": {}
     },
     "function_diff.js": {
-      "tier": "untested",
-      "runs": 0,
-      "tests": [],
-      "inputs": {}
+      "tier": "input-not-from-a-tool",
+      "runs": 14,
+      "tests": [
+        "tests/unit/function-diff.test.js"
+      ],
+      "inputs": {
+        "temp": 13
+      }
     },
     "generate_capability_scorecard.js": {
       "tier": "untested",
@@ -879,7 +883,7 @@
     },
     "inspect_obfuscation_family.js": {
       "tier": "real-sample",
-      "runs": 369,
+      "runs": 411,
       "tests": [
         "tests/integration/end-to-end.test.js",
         "tests/unit/eval-packer.test.js",
@@ -1123,15 +1127,16 @@
     },
     "run_ast_pipeline.js": {
       "tier": "real-sample",
-      "runs": 30,
+      "runs": 112,
       "tests": [
         "tests/integration/end-to-end.test.js",
         "tests/unit/run-ast-pipeline.test.js"
       ],
       "inputs": {
-        "real": 7,
-        "temp": 17,
-        "reimplemented": 1
+        "real": 17,
+        "temp": 87,
+        "reimplemented": 1,
+        "plain": 2
       }
     },
     "run_composite_workflow.js": {
