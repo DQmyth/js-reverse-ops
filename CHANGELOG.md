@@ -2,6 +2,16 @@
 
 All notable changes to the public `js-reverse-ops` repository will be recorded in this file.
 
+## [1.9.11] - 2026-11-29
+
+### Fixed — the CI of 1.9.10 was red on both lines
+
+The usage test that 1.9.10 added asks every Python script for `--help`, and `scripts/verify_recaptcha_capability.py` imported selenium at its top: wherever selenium is not installed, the script answered `--help` with an ImportError traceback — as on the public CI, which installs curl_cffi and nothing else. On the machine that made the release selenium is installed, so every rehearsal there had passed. CI run 46237196119: one failure on each line, this test; every other step green.
+
+- selenium is imported after the arguments are read: `--help` answers without it, and a run that needs it says so and exits 2.
+- the release pipeline's rehearsal (private, not in this bundle) runs the two test files that start Python scripts once more under a Python that has no third-party package, a bare venv first on PATH. Under it the 1.9.10 bundle fails as it did on CI — the same script, the same traceback, reproduced on the release machine — and this one passes.
+- nothing else changes: no JavaScript, no test, no fixture. 300 tests over the four layers, as in 1.9.10.
+
 ## [1.9.10] - 2026-11-29
 
 ### Measured first — what the tests held, and what every script answered — then changed

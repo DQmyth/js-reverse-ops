@@ -22,10 +22,6 @@ import argparse
 import sys
 import time
 
-from selenium import webdriver
-from selenium.webdriver.chrome.options import Options
-from selenium.webdriver.chrome.service import Service
-
 DEMO = 'https://www.google.com/recaptcha/api2/demo?hl=en'
 
 
@@ -37,6 +33,17 @@ def main() -> int:
     ap.add_argument('--attempts', type=int, default=3)
     ap.add_argument('--solver-pkg', default=None, help='path to recaptcha_ia_solver checkout (sys.path insert)')
     args = ap.parse_args()
+
+    # selenium is wanted only from here: `--help` answers without it. (Imported at the top until
+    # v1.9.11, the script answered `--help` with an ImportError traceback wherever selenium was not
+    # installed — on the public CI, where the usage test asks every script.)
+    try:
+        from selenium import webdriver
+        from selenium.webdriver.chrome.options import Options
+        from selenium.webdriver.chrome.service import Service
+    except ImportError:
+        print('selenium is not importable — pip install selenium, and pass --driver', file=sys.stderr)
+        return 2
 
     if args.solver_pkg:
         sys.path.insert(0, args.solver_pkg)

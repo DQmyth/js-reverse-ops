@@ -13,7 +13,9 @@
 #   4. export                — allowlist copy + sensitive-token scan (hard gate)
 #   5. dist check            — make check inside the exported public bundle
 #   5b. CI rehearsal         — a clean copy of the export: npm install, then the release
-#                              check script and the test suite exactly as CI runs them
+#                              check script and the test suite exactly as CI runs them; and the
+#                              two test files that start Python scripts once more under a Python
+#                              without a third-party package (the release machine's has them all)
 #   6. dist release-scan     — banned-token scan on the public tree (hard gate)
 #   7. git commit            — only after 1-6 are all green
 #   8. git tag vX.Y.Z
@@ -93,6 +95,10 @@ step "5b/9 CI rehearsal: a clean copy of the export, npm install, then CI's own 
 # node_modules/ — 24 red releases that every local run was blind to. The rehearsal is CI's order
 # on a clean copy: npm install, the release check with ripgrep off PATH (the CI image has none),
 # the tests. Under these conditions 1.8.5 fails and 1.8.6 passes.
+# And once more with a Python that has no third-party package (v1.9.11): the release machine has
+# selenium and requests installed, the public CI has not — v1.9.10 passed every rehearsal here and
+# went red on its CI line, on one script that imported selenium at the top and so could not answer
+# `--help`. The two test files that start Python scripts are run with a bare venv first on PATH.
 REHEARSAL="$(mktemp -d)"
 mkdir -p "$REHEARSAL/bin"
 ln -s "$(command -v node)" "$REHEARSAL/bin/node"
@@ -100,10 +106,13 @@ ln -s "$(command -v node)" "$REHEARSAL/bin/node"
   && cd "$REHEARSAL/repo" && git init -q && git add -A \
   && npm install --no-audit --no-fund --loglevel=error > /tmp/mr_rehearsal_npm.log 2>&1 \
   && PATH="$REHEARSAL/bin:/usr/bin:/bin" bash scripts/check_public_release.sh > /tmp/mr_rehearsal_check.log 2>&1 \
-  && node --test tests/unit/*.test.js tests/property/*.test.js > /tmp/mr_rehearsal_tests.log 2>&1 ) \
-  || { rm -rf "$REHEARSAL"; die "CI rehearsal (see /tmp/mr_rehearsal_{npm,check,tests}.log)"; }
+  && PATH="$REHEARSAL/bin:/usr/bin:/bin" node --test tests/unit/*.test.js tests/property/*.test.js > /tmp/mr_rehearsal_tests.log 2>&1 \
+  && python3 -m venv "$REHEARSAL/venv" \
+  && PATH="$REHEARSAL/venv/bin:$REHEARSAL/bin:/usr/bin:/bin" node --test tests/unit/cli-usage.test.js tests/unit/scripts-syntax.test.js > /tmp/mr_rehearsal_barepython.log 2>&1 ) \
+  || { rm -rf "$REHEARSAL"; die "CI rehearsal (see /tmp/mr_rehearsal_{npm,check,tests,barepython}.log)"; }
 rm -rf "$REHEARSAL"
-echo "  on a clean copy: npm install, check_public_release.sh (no ripgrep on PATH) and the tests all pass"
+echo "  on a clean copy: npm install, check_public_release.sh (no ripgrep on PATH) and the tests all pass;"
+echo "  and every script still answers --help and parses under a Python without a third-party package"
 
 step "6/9 dist release-scan (banned tokens in the public tree)"
 # the public tree with the whole list: the patterns written in the public check script, and the
