@@ -20,7 +20,7 @@ const vm = require('vm');
 const crypto = require('crypto');
 
 const USAGE = 'Usage: gym_generic_solver.js [--targets <dir>] [--json]';
-const { help } = require('./lib/usage');
+const { help, finish } = require('./lib/usage');
 help(USAGE);
 
 const argv = process.argv.slice(2);
@@ -143,6 +143,19 @@ async function solveGeneric(targetFile) {
     steps.push('empty outputs -> M3: wait for timers, retry');
     await new Promise(r => setTimeout(r, 120));
     await callAll();
+  }
+  // M3 again (v1.10.0): an entry that still answers 200-but-fake after the first wait may only
+  // need more time — a timer chain that has not ticked three times yet, or whose ticks all fell
+  // on one cadence. (The release preflight failed once on a telemetry gate that wants two distinct
+  // intervals: three answers a few microseconds apart, all the same fake, and it did not come
+  // back in twenty runs.) Asked again every 100 ms for up to 400 ms more, until one answers real
+  const decoyed = () => Object.values(results).some(r => r.out && typeof r.out === 'object' && r.out.real === false);
+  if (sawEmpty && decoyed()) {
+    for (let waited = 0; waited < 400 && decoyed(); waited += 100) {
+      await new Promise(r => setTimeout(r, 100));
+      await callAll();
+    }
+    if (!decoyed()) steps.push('still fake after the first wait -> M3 again: waited for the timers; answered for real');
   }
   const stillEmpty = Object.values(results).every(r => r.out === '' || r.out === undefined || r.err);
   if (stillEmpty && tier < 2) {
@@ -267,11 +280,12 @@ async function main() {
     }
   }
   const failed = report.filter(r => !r.ok);
-  if (WANT_JSON) console.log(JSON.stringify({ schema: 'js-reverse-ops-gym-generic-solver-v1', report }, null, 2));
-  else {
-    for (const r of report) console.log(`${r.ok ? 'PASS' : 'FAIL'} ${r.flavor} (tier${r.tier}, ${r.ms}ms, det=${r.deterministic}) — ${r.findings.map(f => f.kind).slice(0, 3).join('/')}`);
-    console.log(failed.length ? `\n${failed.length} FAILED` : '\ngeneric solver: all challenges navigated with ONE recipe tree');
-  }
-  process.exit(failed.length ? 1 : 0);
+  // written, and the process ends once it is out: `console.log` then `process.exit` cut this report
+  // to its first 8 KB on Node 18 and 20, with the realms' timers still pending (v1.10.0)
+  const out = WANT_JSON
+    ? JSON.stringify({ schema: 'js-reverse-ops-gym-generic-solver-v1', report }, null, 2)
+    : report.map(r => `${r.ok ? 'PASS' : 'FAIL'} ${r.flavor} (tier${r.tier}, ${r.ms}ms, det=${r.deterministic}) — ${r.findings.map(f => f.kind).slice(0, 3).join('/')}`).join('\n')
+      + (failed.length ? `\n\n${failed.length} FAILED` : '\n\ngeneric solver: all challenges navigated with ONE recipe tree');
+  finish(out, failed.length ? 1 : 0);
 }
 main();

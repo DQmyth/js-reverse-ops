@@ -17,6 +17,9 @@ const jobs = [
   ['esbuild-around-one-bundle.js', 'src/wrap-one.js', { format: 'cjs' }],
   // the same written as an ES module
   ['esbuild-around-one-bundle.mjs', 'src/wrap-one-esm.js', { format: 'esm' }],
+  // the same, minified: esbuild renames its helpers, so nothing names the bundler — it is known by
+  // the shape of their bodies (v1.10.0; until then the inspector said unknown)
+  ['esbuild-around-one-bundle.min.js', 'src/wrap-one.js', { format: 'cjs', minify: true }],
   // esbuild around two webpack bundles: not one tree's worth
   ['esbuild-around-two-bundles.js', 'src/wrap-two.js', { format: 'cjs' }],
 ];

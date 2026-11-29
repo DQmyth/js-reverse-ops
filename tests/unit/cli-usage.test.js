@@ -116,3 +116,26 @@ test('usage() on a wrong argument: the usage on stderr, the exit code the script
     assert.doesNotMatch(run.stderr, STACK, name);
   }
 });
+
+test('finish(): the whole report arrives before the exit code, with timers still pending', OPT, () => {
+  // `console.log(…)` followed by `process.exit(…)` cut the gym solver's JSON report to its first
+  // 8 KB on Node 18 and 20, when stdout was a pipe and the realms' timers were still pending —
+  // until v1.10.0. (On Node 22 and 24 the same two lines lost nothing, so the old way is not
+  // asserted to fail here: what is asserted is that the helper's report arrives whole, everywhere)
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'finish-'));
+  try {
+    const script = path.join(dir, 'reports.js');
+    const helper = path.join(SCRIPTS, 'lib', 'usage.js');
+    const report = 'x'.repeat(300000);
+    fs.writeFileSync(script, [
+      `const { finish } = require(${JSON.stringify(helper)});`,
+      `const report = ${JSON.stringify(report)};`,
+      'setInterval(() => {}, 20);   // pending for good, as the gym realms are',
+      'finish(JSON.stringify({ report }), 3);',
+      '',
+    ].join('\n'));
+    const r = spawnSync(process.execPath, [script], { encoding: 'utf8', timeout: 20000, maxBuffer: 1 << 22 });
+    assert.strictEqual(r.status, 3, r.stderr);
+    assert.strictEqual(r.stdout, `${JSON.stringify({ report })}\n`, `${r.stdout.length} bytes arrived`);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});

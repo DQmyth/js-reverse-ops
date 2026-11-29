@@ -60,7 +60,7 @@ const vm = require('vm');
 const { spawnSync } = require('child_process');
 const {
   factoryMaps, webpackBootstrap, webpackChunkFile, memberRanges, stripComments, tokenAt, skipToken,
-  KEY, MODULE_ID, unquote, chunkId, enclosingBlock,
+  KEY, MODULE_ID, unquote, chunkId, enclosingBlock, detectBundles, unescapeForMatching,
 } = require('./inspect_obfuscation_family.js');
 
 const USAGE = 'Usage: unbundle.js <bundle.js> [<chunk.js> ...] --out <dir> [--json <report.json>]';
@@ -586,7 +586,10 @@ function unbundle(raw, source, chunkFiles = []) {
   const given = chunkFiles.map((file) => path.basename(file.source)).join(', ');
   if (bootstrap) {
     if (bootstrap.in_file > 1) {
-      return { error: `${bootstrap.in_file} webpack bundles stand in this one file: bundles that were bundled again (${/\b__commonJS\s*=\s*\(/.test(raw) ? 'esbuild' : 'another bundler'} around webpack output). This tool cuts a file with one bundle; cutting the first and saying "done" was what it did before v1.9.3 — nothing was written` };
+      // esbuild or another bundler around webpack output: said by the inspector, by the names of
+    // esbuild's helpers or — minified — by the shape of them (until v1.10.0 only the name was read)
+    const around = detectBundles(unescapeForMatching(raw)).bundles.esbuild ? 'esbuild' : 'another bundler';
+    return { error: `${bootstrap.in_file} webpack bundles stand in this one file: bundles that were bundled again (${around} around webpack output). This tool cuts a file with one bundle; cutting the first and saying "done" was what it did before v1.9.3 — nothing was written` };
     }
     if (!bootstrap.map) return { error: 'a webpack bootstrap was found, but its module map was not recognised as a whole — nothing was written' };
     if (bootstrap.chunk_loading) {

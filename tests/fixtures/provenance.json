@@ -614,6 +614,12 @@
       "built_from": "tests/fixtures/static-toolchain/esbuild/src/wrap-one-esm.js",
       "options": "bundle, format esm; an ES module around a webpack bundle"
     },
+    "tests/fixtures/static-toolchain/esbuild/esbuild-around-one-bundle.min.js": {
+      "kind": "real",
+      "generator": "esbuild@0.27.2",
+      "built_from": "tests/fixtures/static-toolchain/esbuild/src/wrap-one.js",
+      "options": "bundle, format cjs, minify; a minified bundler around a webpack bundle, its helpers renamed"
+    },
     "tests/fixtures/static-toolchain/esbuild/esbuild-around-two-bundles.js": {
       "kind": "real",
       "generator": "esbuild@0.27.2",

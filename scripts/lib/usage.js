@@ -25,4 +25,12 @@ function usage(text, code = 2) {
   process.exit(code);
 }
 
-module.exports = { help, usage };
+// the last output of a script, then its exit code — once the output is out. `console.log(…)`
+// followed by `process.exit(…)` cut a report of more than 8 KB to its first 8 KB on Node 18 and 20,
+// when stdout was a pipe and timers were still pending (the gym solver's JSON report, read by its
+// test: v1.10.0). The callback runs when the write is done
+function finish(text, code = 0) {
+  process.stdout.write(`${String(text).trimEnd()}\n`, () => process.exit(code));
+}
+
+module.exports = { help, usage, finish };

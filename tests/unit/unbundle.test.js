@@ -64,6 +64,11 @@ const BUNDLES = [
   { file: 'esbuild/esbuild-around-one-bundle.js', bundler: 'webpack', modules: 3, startup: true,
     entry: (e) => e.kind === 'in-map' && e.id === './src/entry.js',
     requires: { './src/entry.js': ['./src/lib.js', './src/signer.js'], './src/lib.js': [], './src/signer.js': [] } },
+  // the same wrapper minified: esbuild renamed its helpers, and the bundle inside is found as
+  // before and cut the same way (until v1.10.0 such a file was not known as esbuild's)
+  { file: 'esbuild/esbuild-around-one-bundle.min.js', bundler: 'webpack', modules: 3, startup: true,
+    entry: (e) => e.kind === 'in-map' && e.id === './src/entry.js',
+    requires: { './src/entry.js': ['./src/lib.js', './src/signer.js'], './src/lib.js': [], './src/signer.js': [] } },
   // webpack 5 writing an ES module (`experiments.outputModule`): the runtime is runtime.mjs, and
   // gets `require` from node:module for the stubs (that path literal is the tree's one invention)
   { file: 'esm-output-webpack-5.mjs', bundler: 'webpack', modules: 2, startup: true, module: true, invented: ['node:module'],

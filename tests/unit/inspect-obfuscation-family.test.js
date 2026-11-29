@@ -107,8 +107,10 @@ const EXPECTED = [
   ['static-toolchain/esbuild/esbuild-around-one-bundle.js', 'esbuild-bundle', (d) => d.esbuild && d.webpack && d.webpack.bundles_in_file === 1 && d.webpack.module_count === 3],
   ['static-toolchain/esbuild/esbuild-around-one-bundle.mjs', 'esbuild-bundle', (d) => d.esbuild && d.webpack && d.webpack.bundles_in_file === 1],
   ['static-toolchain/esbuild/esbuild-around-two-bundles.js', 'esbuild-bundle', (d) => d.esbuild && d.webpack && d.webpack.bundles_in_file === 2],
-  // minified, esbuild renames its helpers: nothing names the bundler, and the inspector says unknown
-  ['static-toolchain/esbuild/esbuild-plain.iife.min.js', 'unknown', () => true],
+  // minified, esbuild renames its helpers: nothing names the bundler, and it is known by the shape
+  // of their bodies (until v1.9.10 both read "unknown")
+  ['static-toolchain/esbuild/esbuild-plain.iife.min.js', 'esbuild-bundle', (d) => d.esbuild && d.esbuild.helper_names.startsWith('renamed') && d.esbuild.shapes.join() === 'commonJS' && d.webpack === null && d.looks_minified === true],
+  ['static-toolchain/esbuild/esbuild-around-one-bundle.min.js', 'esbuild-bundle', (d) => d.esbuild && d.esbuild.shapes.join() === 'commonJS' && d.webpack && d.webpack.bundles_in_file === 1 && d.webpack.module_count === 3 && d.looks_minified === true],
   ['static-toolchain/browserify-17.js', 'browserify-bundle', (d) => d.browserify.module_count === 3],
   ['static-toolchain/packer-62.js', 'eval-packer', (d) => d.eval_packer.base === 62 && d.eval_packer.shells === 1],
   ['static-toolchain/terser-5.minified.js', 'unknown', (d) => d.looks_minified === true],
@@ -303,4 +305,67 @@ test('stringTableStatus says what the whole report says about its two values, on
   }
   assert.ok(files.length >= 100, `${files.length} files read`);
   assert.ok(tables >= 15, `files with a table still in them: ${tables} (the answer the pipeline refuses on)`);
+});
+
+test('minified esbuild is known by the shape of its helpers — and only where esbuild writes them', OPT, (t) => {
+  const minified = inspect('static-toolchain/esbuild/esbuild-around-one-bundle.min.js');
+  assert.deepStrictEqual(minified.families, ['esbuild-bundle', 'webpack-bundle']);
+  assert.strictEqual(minified.details.esbuild.helper_names, 'renamed — the helpers are known by the shape of their bodies');
+  assert.match(minified.next_tools.find((x) => x.script === 'scripts/unbundle.js').why, /runnable tree \(inside esbuild's wrapper, which the tree keeps\)/);
+  // the same shapes deep inside another bundler's bundle are not esbuild's: a webpack bundle may
+  // hold, far down, a dependency that esbuild bundled (seen once: a 1.7 MB production bundle of an
+  // obfuscator, at 65% of the file — its helpers were webpack's). The first statement of the
+  // minified fixture is esbuild's __commonJS, renamed; put behind 10 KB of code it names nobody
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'inspect-esbuild-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const fixture = fs.readFileSync(path.join(ST, 'esbuild/esbuild-around-one-bundle.min.js'), 'utf8');
+  const shape = fixture.slice(0, fixture.indexOf('i.exports);') + 'i.exports);'.length);
+  assert.match(shape, /^var [\w$]+=\([\w$]+,[\w$]+\)=>\(\)=>\(/);
+  const filler = Array.from({ length: 300 }, (_, i) => `function m${i}(a) { return a + ${i}; }`).join('\n');
+  assert.ok(filler.length > 8192);
+  fs.writeFileSync(path.join(dir, 'deep.js'), `${filler}\n${shape}\nvar used = f(() => ({ a: 1 }));\n`);
+  const deep = JSON.parse(run(path.join(dir, 'deep.js')).stdout);
+  assert.strictEqual(deep.details.esbuild, null);
+  assert.deepStrictEqual(deep.families, []);
+  fs.writeFileSync(path.join(dir, 'top.js'), `${shape}\n${filler}\nvar used = f(() => ({ a: 1 }));\n`);
+  const top = JSON.parse(run(path.join(dir, 'top.js')).stdout);
+  assert.strictEqual(top.family, 'esbuild-bundle');
+  assert.deepStrictEqual(top.details.esbuild.shapes, ['commonJS']);
+});
+
+test('looks_minified goes by the whitespace and the long lines, not by a line count', OPT, () => {
+  const api = require(path.join(__dirname, '..', '..', 'scripts', 'inspect_obfuscation_family.js'));
+  const says = (text) => api.inspect(text).details.looks_minified;
+  // a licence banner over formatted code is not minified, however long its line is
+  assert.strictEqual(says('/*! Copyright (c) someone — permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies. */\nfunction add(a, b) {\n  return a + b;\n}\n'), false);
+  // a minified file with a template literal's line breaks in it has five lines (until v1.9.10
+  // "minified" meant four lines at most, and this read formatted)
+  assert.strictEqual(says(fs.readFileSync(path.join(ST, 'esbuild/esbuild-plain.iife.min.js'), 'utf8')), true);
+  // a hand-written source written in long lines keeps its spaces: not minified
+  assert.strictEqual(says(fs.readFileSync(path.join(ST, 'webpack.commonjs.config.js'), 'utf8')), false);
+  for (const rel of ['webpack-4.production.js', 'webpack-5.production.js', 'webpack-4.scanner.js', 'terser-5.minified.js']) assert.strictEqual(inspect(`static-toolchain/${rel}`).details.looks_minified, true, rel);
+  for (const rel of ['webpack-4.development.js', 'webpack-5.development.js', 'dev-webpack-5/main.js', 'srcmodern/lib.js']) assert.strictEqual(inspect(`static-toolchain/${rel}`).details.looks_minified, false, rel);
+});
+
+test('a file that is one long line after a hashbang is read in time linear in its length', OPT, () => {
+  // until v1.9.11 the place of every character was asked of its line's end, from behind: 140 KB
+  // on one line after a `#!` line took two minutes (70 KB: 15 s), the same line without it 0.1 s.
+  // A minified library repeated to the length, then one bundle line: a file like a minified script
+  // with a shebang — one bootstrap, as a real bundle has
+  const api = require(path.join(__dirname, '..', '..', 'scripts', 'inspect_obfuscation_family.js'));
+  const lib = fs.readFileSync(path.join(ST, 'terser-5.minified.js'), 'utf8').trim();
+  const bundle = fs.readFileSync(path.join(ST, 'webpack-5.scanner.js'), 'utf8').split('\n')[0];
+  const text = lib.repeat(Math.ceil(140000 / lib.length)).slice(0, 139000) + bundle;
+  assert.ok(!text.includes('\n') && text.length > 140000 && text.length < 142000, `${text.length} characters on one line`);
+  const plain = api.inspect(text);
+  const t0 = Date.now();
+  const withHashbang = api.inspect(`#!/usr/bin/env node\n${text}`);
+  const ms = Date.now() - t0;
+  // the hashbang line is a comment, and changes nothing else
+  assert.deepStrictEqual(withHashbang.families, plain.families);
+  assert.deepStrictEqual(withHashbang.details.webpack, plain.details.webpack);
+  assert.deepStrictEqual(withHashbang.signals, plain.signals);
+  assert.ok(ms < 3000, `${ms} ms for 140 KB on one line after a hashbang`);
+  // the scanners drop the hashbang line as a comment; its line break stays
+  assert.strictEqual(api.stripComments(`#!/usr/bin/env node\n${text}`), `\n${api.stripComments(text)}`);
 });

@@ -45,6 +45,8 @@
       "generate_replay_delivery_client.js",
       "generate_scripts_catalog.js",
       "generate_task_lane_plan.js",
+      "gym_generate_targets.js",
+      "gym_generic_solver.js",
       "har_to_bundle.js",
       "hook_vm_interpreter_catch.js",
       "js_reverse_ops.js",
@@ -119,8 +121,6 @@
       "generate_market_gap_scorecard.js",
       "generate_public_router_docs.js",
       "generate_report.py",
-      "gym_generate_targets.js",
-      "gym_generic_solver.js",
       "gym_run.js",
       "harvest_pattern_case.js",
       "ingest_external_challenge_success.js",
@@ -192,14 +192,14 @@
     "complete": true
   },
   "tests": {
-    "total": 29,
-    "passed": 29,
+    "total": 30,
+    "passed": 30,
     "failed": []
   },
   "counts": {
     "real-sample": 12,
-    "input-not-from-a-tool": 45,
-    "usage-only": 112,
+    "input-not-from-a-tool": 47,
+    "usage-only": 110,
     "untested": 0
   },
   "scripts": {
@@ -1086,20 +1086,28 @@
       ]
     },
     "gym_generate_targets.js": {
-      "tier": "usage-only",
-      "runs": 0,
-      "tests": [],
-      "inputs": {},
+      "tier": "input-not-from-a-tool",
+      "runs": 4,
+      "tests": [
+        "tests/unit/gym-generic-solver.test.js"
+      ],
+      "inputs": {
+        "temp": 4
+      },
       "usage_runs": 2,
       "usage_tests": [
         "tests/unit/cli-usage.test.js"
       ]
     },
     "gym_generic_solver.js": {
-      "tier": "usage-only",
-      "runs": 0,
-      "tests": [],
-      "inputs": {},
+      "tier": "input-not-from-a-tool",
+      "runs": 4,
+      "tests": [
+        "tests/unit/gym-generic-solver.test.js"
+      ],
+      "inputs": {
+        "temp": 4
+      },
       "usage_runs": 2,
       "usage_tests": [
         "tests/unit/cli-usage.test.js"
@@ -1266,7 +1274,7 @@
     },
     "inspect_obfuscation_family.js": {
       "tier": "real-sample",
-      "runs": 569,
+      "runs": 597,
       "tests": [
         "tests/integration/collection-behaviour.test.js",
         "tests/integration/end-to-end.test.js",
@@ -1281,10 +1289,10 @@
         "tests/unit/unbundle.test.js"
       ],
       "inputs": {
-        "real": 238,
+        "real": 256,
         "reimplemented": 4,
-        "plain": 12,
-        "temp": 12,
+        "plain": 14,
+        "temp": 16,
         "unregistered": 2
       },
       "usage_runs": 10,
@@ -1641,7 +1649,7 @@
     },
     "run_ast_pipeline.js": {
       "tier": "real-sample",
-      "runs": 438,
+      "runs": 440,
       "tests": [
         "tests/integration/collection-behaviour.test.js",
         "tests/integration/end-to-end.test.js",
@@ -1651,8 +1659,8 @@
         "tests/unit/run-ast-pipeline.test.js"
       ],
       "inputs": {
-        "temp": 648,
-        "real": 150,
+        "temp": 650,
+        "real": 152,
         "reimplemented": 4,
         "plain": 52
       },
@@ -2004,14 +2012,14 @@
     },
     "unbundle.js": {
       "tier": "real-sample",
-      "runs": 108,
+      "runs": 110,
       "tests": [
         "tests/unit/module-graph.test.js",
         "tests/unit/unbundle.test.js"
       ],
       "inputs": {
-        "real": 172,
-        "temp": 110,
+        "real": 174,
+        "temp": 112,
         "plain": 6,
         "reimplemented": 2
       },

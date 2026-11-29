@@ -1,6 +1,6 @@
 {
   "name": "js-reverse-ops",
-  "version": "1.9.11",
+  "version": "1.10.0",
   "description": "Agent-oriented JavaScript reverse-engineering workflow, playbook runner, and delivery artifact toolkit.",
   "license": "MIT",
   "type": "commonjs",

@@ -23,7 +23,7 @@ means a passing test ran it on output of the tool named in tests/fixtures/proven
   look like the next one, and why it is not for the file, is listed under `not_offered`). Found
   by shape means found by a scanner: `tests/unit/token-scanner.test.js` holds that scanner to a
   real parser on every file of the collection the parser can read. Real-sample evidence (48
-  outputs of five tools — javascript-obfuscator ×11, webpack ×31, esbuild ×5, browserify ×1,
+  outputs of five tools — javascript-obfuscator ×11, webpack ×31, esbuild ×6, browserify ×1,
   terser ×1 — one rebuilt payload, three plain sources)
 - `unbundle.js` — webpack (4 / 5) and browserify output: a bundle on its own when every module is
   in it; a bundle with the chunk files it loads, `unbundle.js main.js <chunk.js>…`, as one tree
@@ -34,7 +34,7 @@ means a passing test ran it on output of the tool named in tests/fixtures/proven
   gets a `runtime.mjs`; one bundle inside another bundler's wrapper is cut with the wrapper kept;
   a file of several bundles is refused. Real-sample evidence (webpack 4.47 and 5.113 in
   production, development and as ES module; browserify 17; four bundles hard for a token scanner;
-  esbuild around one bundle; eleven bundle + chunk file sets — default splitting, splitChunks,
+  esbuild around one bundle (minified and not); eleven bundle + chunk file sets — default splitting, splitChunks,
   runtimeChunk, development mode — each tree prints what the source prints, which is what the
   files print on a page; and esprima's distribution file, built by nobody here: its tree parses
   to the same AST)

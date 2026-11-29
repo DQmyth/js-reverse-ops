@@ -96,9 +96,10 @@ rebuilds the outputs (esbuild is not a dependency of this package).
 | File | Built by | What it shows |
 |---|---|---|
 | `esbuild/esbuild-plain.cjs.js` | esbuild 0.27.2, `bundle`, format `cjs`, not minified | plain esbuild output; its runtime helper `__commonJS` names the bundler |
-| `esbuild/esbuild-plain.iife.min.js` | esbuild 0.27.2, format `iife`, minified | minified, esbuild renames its helpers: nothing names the bundler, and the inspector says `unknown` |
+| `esbuild/esbuild-plain.iife.min.js` | esbuild 0.27.2, format `iife`, minified | minified, esbuild renames its helpers: nothing names the bundler by name — the inspector knows it by the shape of their bodies (v1.10.0; until then `unknown`) |
 | `esbuild/esbuild-around-one-bundle.js` | esbuild 0.27.2, format `cjs` | one bundle inside a wrapper: esbuild named first, the bundle second. The unbundler cuts the bundle; the wrapper stays in `runtime.js` |
 | `esbuild/esbuild-around-one-bundle.mjs` | esbuild 0.27.2, format `esm` | the same written as an ES module (`import { createRequire }` at the top): the tree is `runtime.mjs` |
+| `esbuild/esbuild-around-one-bundle.min.js` | esbuild 0.27.2, format `cjs`, minified | one bundle inside a wrapper whose helpers are renamed: esbuild is known by the shape of its helpers, the bundle found as before, and the unbundler cuts it the same way |
 | `esbuild/esbuild-around-two-bundles.js` | esbuild 0.27.2, format `cjs` | two bundles in one file: `several-webpack-bundles`. The unbundler refuses it |
 
 ## What is real here and what is not
@@ -119,7 +120,7 @@ rebuilds the outputs (esbuild is not a dependency of this package).
 - No sample of: a site-sized build (hundreds of chunks), non-ASCII module ids, source maps, CSS or
   worker chunks, webpack `target: node` chunk loading, webpack `devtool: eval` output (factories in
   `eval(…)`), a chunk file holding `[factory, deps]` pairs, a chunk file registering several
-  chunk ids, parcel or rollup output, a **minified** esbuild bundle around webpack bundles.
+  chunk ids, parcel or rollup output, a minified esbuild bundle around two webpack bundles.
 
 ## How it grew
 
@@ -147,6 +148,13 @@ Each review built what had been claimed without a sample, and kept what broke:
   (`run_ast_pipeline.js` on acorn since), thirteen files of this collection that the old pipeline
   had answered with a raw stack trace — the unminified builds with their banners among them — are
   cleaned as well, and a `#!` line (`esbuild/build.js`) is no longer read as code by the scanner.
+- **v1.10.0 — minified esbuild, and a long line after a `#!`.** `esbuild-around-one-bundle.min.js`:
+  the inspector's own header said a minified esbuild bundle was not told from any other file, and
+  the fixture that says so (`esbuild-plain.iife.min.js`) had been in the collection all along.
+  esbuild renames its helpers when it minifies; they are known by the shape of their bodies now,
+  where esbuild writes them (first in the file) — a webpack bundle that holds esbuild-made code
+  deep inside it is not taken for esbuild's. On the way: a file that is one long line after a
+  `#!` line was read in time quadratic in the length of that line (140 KB took two minutes).
 
 ## Regenerating
 
