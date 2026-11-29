@@ -17,7 +17,8 @@ What changed:
 - **the public scan is two halves now.** The patterns everyone knows to look for — credentials in header form, token shapes, home paths — stay written in `scripts/check_public_release.sh`. The half that names particular targets is handed to the script by the pipeline that exports, as a file of one pattern per line (`JSRO_BANNED_PATTERNS_FILE`), and the release pipeline runs the scan on the exported tree with all of it before anything is committed. In a clone, in CI, the scan looks for the first half and says so: the names are not there to be found, and a tree that must not spell them cannot scan for them on its own.
 - **a tripwire in the pipeline**: the distinctive words of the list, read from it, must not appear in the exported tree as a quoted string of their own — the form the earlier hiding took. A tripwire, not a proof: a word cut into unquoted pieces is not seen by it.
 - `make release-scan` calls the scan instead of spelling four pieces of its own.
-- also, by the owner's decision: the proxy address in the usage example of `scripts/verify_recaptcha_capability.py` (`127.0.0.1:7890`, the release machine's) is `127.0.0.1:8080`.
+- also, by the owner's decision: the proxy address in the usage example of `scripts/verify_recaptcha_capability.py`, which was the release machine's, is `127.0.0.1:8080`.
+- and with the same reason, without a decision asked for: the public release-risk policy (`assets/release-risk-policy.json`) listed three URL path shapes of that site among the content patterns it checks. They are not written there any more; the private scan holds them with the rest of the list.
 
 What stays, by the owner's decision: the history of the public repository, from v1.3.3 to v1.9.8, has the words and — to v1.9.7 — a path of the release machine; it is not rewritten.
 

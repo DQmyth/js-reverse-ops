@@ -13,9 +13,9 @@ Mac arm64 gotchas baked into the notes below (each one cost a failed run):
   3. selenium 4 wants Service(driver_path), not executable_path=
 
 Usage:
-  HTTPS_PROXY=http://127.0.0.1:7890 python3 verify_recaptcha_capability.py \
+  HTTPS_PROXY=http://127.0.0.1:8080 python3 verify_recaptcha_capability.py \
       --driver /path/to/chromedriver --chrome '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' \
-      --proxy http://127.0.0.1:7890 --attempts 3
+      --proxy http://127.0.0.1:8080 --attempts 3
 Exit: prints per-attempt page-verified state + final SCORE: n/N.
 """
 import argparse
@@ -33,7 +33,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument('--driver', required=True, help='chromedriver binary (match your Chrome version + arch)')
     ap.add_argument('--chrome', default='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')
-    ap.add_argument('--proxy', default=None, help='browser-level proxy, e.g. http://127.0.0.1:7890')
+    ap.add_argument('--proxy', default=None, help='browser-level proxy, e.g. http://127.0.0.1:8080')
     ap.add_argument('--attempts', type=int, default=3)
     ap.add_argument('--solver-pkg', default=None, help='path to recaptcha_ia_solver checkout (sys.path insert)')
     args = ap.parse_args()

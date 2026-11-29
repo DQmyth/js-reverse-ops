@@ -30,10 +30,7 @@
       "scope": "content",
       "rationale": "Named challenge hosts, private endpoints, and case-specific URLs can disclose customer, target, or research context.",
       "content_patterns": [
-        "sess(?:ion)?id",
-        "/topic/[0-9]+",
-        "/match/[0-9]+",
-        "/api/question/[0-9]+"
+        "sess(?:ion)?id"
       ],
       "recommended_action": "Generalize the host, route, and case name before export; keep concrete target notes in a private workspace."
     },
