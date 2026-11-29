@@ -5,9 +5,11 @@
 // the function, calls made, size), so that drift analysis starts from the helpers that matter.
 // Read by acorn (v1.9.4; esprima 4.0 before, which read syntax up to ES2019 and — tolerant — half
 // of what it could not): a script, or an ES module when the text has import / export; a file that
-// is not JavaScript as written is refused with the position.
+// is not JavaScript as written is refused with the position. Options that are not what they should
+// be are said (a word where --top wants a number, --output without a file, an option nobody knows).
 // Usage: node scripts/function_diff.js <old.js> <new.js> [--top N] [--output result.json]
-// Exit 0 with the report on stdout or in --output; 1 unreadable input.
+// Exit 0 with the report on stdout or in --output; 1 unreadable input, an output that cannot be
+// written, or usage (a note on what was wrong precedes the usage line).
 const fs = require('fs');
 const crypto = require('crypto');
 const acorn = require('acorn');
@@ -19,7 +21,8 @@ const astring = require('astring');
 estraverse.VisitorKeys.StaticBlock = ['body'];
 estraverse.VisitorKeys.AccessorProperty = ['key', 'value'];
 
-function usage() {
+function usage(note) {
+  if (note) console.error(`function_diff: ${note}`);
   console.error('Usage: function_diff.js <old.js> <new.js> [--top N] [--output result.json]');
   process.exit(1);
 }
@@ -33,10 +36,26 @@ if (process.argv.length < 4) usage();
 
 const oldPath = process.argv[2];
 const newPath = process.argv[3];
-const topIndex = process.argv.indexOf('--top');
-const topN = topIndex !== -1 ? Number(process.argv[topIndex + 1] || '10') : 10;
-const outIndex = process.argv.indexOf('--output');
-const outPath = outIndex !== -1 ? process.argv[outIndex + 1] : null;
+
+// the options, one by one. Until v1.9.7 `--top` took anything (a word, a negative or a fractional
+// number: an empty list came out of it, and exit 0), `--output` without a value wrote nothing and
+// said nothing, an option nobody knows was passed over
+let topN = 10;
+let outPath = null;
+for (let i = 4; i < process.argv.length; i += 1) {
+  const arg = process.argv[i];
+  const value = process.argv[i + 1];
+  if (arg === '--top' || arg === '--output') {
+    if (!value || value.startsWith('--')) usage(`${arg} needs ${arg === '--top' ? 'a whole number of 1 or more' : 'a file'}`);
+    i += 1;
+    if (arg === '--top') {
+      if (!/^\d+$/.test(value) || Number(value) < 1) usage(`--top needs a whole number of 1 or more, not ${value}`);
+      topN = Number(value);
+    } else outPath = value;
+    continue;
+  }
+  usage(`unknown option ${arg}`);
+}
 
 const KEYWORD_RE = /sign|signature|token|nonce|encrypt|decrypt|cookie|timestamp|md5|sha|hmac|aes|rsa|crypto|digest|payload|headers|authorization/i;
 
@@ -232,5 +251,11 @@ if (result.top_added.some((x) => (x.new_score || 0) >= 8)) {
 }
 
 const json = JSON.stringify(result, null, 2);
-if (outPath) fs.writeFileSync(outPath, json + '\n', 'utf8');
-else console.log(json);
+if (outPath) {
+  try {
+    fs.writeFileSync(outPath, json + '\n', 'utf8');
+  } catch (err) {
+    console.error(`function_diff: cannot write ${outPath} — ${err.message}`);
+    process.exit(1);
+  }
+} else console.log(json);

@@ -49,7 +49,7 @@ git clone https://github.com/DQmyth/js-reverse-ops ~/.agents/skills/js-reverse-o
 - **分歧自动判定器**：喂入多次运行捕获（时钟 + 密钥串），自动分类随机 IV / 时间派生 / 定时器自检 / 真环境门控；`--plan` 先给出有序对照实验计划再动手
 - **JSVMP catch 钩子**：一条命令让字节码 VM 记录所有被吞异常，区分"异常"与"静默分支"
 - **文件是什么，按结构判定；拆包不靠解析器**：`inspect_obfuscation_family.js` 按工具实际产出的结构判断——javascript-obfuscator 字符串表（布局与纯文本 / base64 / rc4）、控制流平坦化、经典 eval 打包壳、webpack 4/5 包与 chunk 文件、esbuild 的包装、browserify 包——测试以 53 个文件核对它；`unbundle.js` 把模块都在一个文件里的包、或主包连同它加载的 chunk 文件（带 `runtimeChunk` 的连同 runtime 文件），拆成每模块一个文件、运行结果与输入一致的目录（webpack 4.47 / 5.113 的生产、开发、ES 模块、懒加载 chunk、共享 chunk、runtimeChunk 形态，browserify 17，esbuild 0.27 包着一个 webpack 包，以及一个不是本仓库构建的包——esprima 的发行文件，拆出的树解析出的 AST 与原包相同）
-- **认得当前语法的清洗管线，回读不过就不落盘**：`run_ast_pipeline.js`（acorn + astring）在 `?.`、`??`、类字段、BigInt 上照样折叠、剪枝、拆序列、内联；十二个 pass 各有样本钉住；注释原样保留；印出的文件回读不回原树就拒绝写出、不落盘。已安装包里的 9 个真实包（含一个 3.2 MB 的 ES 模块）全部清洗通过，清洗前后探针结果一致
+- **认得当前语法的清洗管线，回读不过就不落盘**：`run_ast_pipeline.js`（acorn + astring）在 `?.`、`??`、类字段、BigInt 上照样折叠、剪枝、拆序列、内联；十二个 pass 各有样本钉住；注释原样保留；印出的文件回读不回原树就拒绝写出、不落盘。已安装包里的 9 个真实包（含一个 3.2 MB 的 ES 模块）全部清洗通过，清洗前后探针结果一致；另有一条属性测试每次清洗 40 个随机程序、逐一比对输出与注释
 - **三层测试 + 双评估**：unit/property/integration（node:test，不引入测试框架；被测工具依赖 acorn / astring / estraverse 三个各自零依赖的小包，`npm install` 即装，webcrack 为可选依赖），property 层用随机参数验证生成器铁律不变量；另有 50 项公开回归 benchmark 与 24 条触发评估——`make check` 一键全绿
 - **发布安全门**：导出白名单 + 敏感词扫描（含端到端拦截测试：种入脏内容导出必须失败）+ 跨运行稳定 total 验收标准
 - **零依赖执行面**：内置 CDP minibrowser（list/new/eval/capture）与 harness 脚手架生成器（vm/jsdom × call/handler/click），无任何 MCP 也能完成最小闭环；装了社区逆向 MCP 时自动形成"执行面 + 方法论"分工

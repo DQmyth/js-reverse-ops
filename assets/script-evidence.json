@@ -190,8 +190,8 @@
     "complete": true
   },
   "tests": {
-    "total": 24,
-    "passed": 24,
+    "total": 25,
+    "passed": 25,
     "failed": []
   },
   "counts": {
@@ -587,14 +587,15 @@
     },
     "extract_module_entry_contract.js": {
       "tier": "real-sample",
-      "runs": 22,
+      "runs": 26,
       "tests": [
         "tests/unit/module-graph.test.js"
       ],
       "inputs": {
         "real": 8,
         "plain": 1,
-        "temp": 2
+        "temp": 3,
+        "unregistered": 1
       }
     },
     "extract_packed_eval_payload.js": {
@@ -689,12 +690,12 @@
     },
     "function_diff.js": {
       "tier": "input-not-from-a-tool",
-      "runs": 14,
+      "runs": 30,
       "tests": [
         "tests/unit/function-diff.test.js"
       ],
       "inputs": {
-        "temp": 13
+        "temp": 30
       }
     },
     "generate_capability_scorecard.js": {
@@ -883,9 +884,10 @@
     },
     "inspect_obfuscation_family.js": {
       "tier": "real-sample",
-      "runs": 411,
+      "runs": 469,
       "tests": [
         "tests/integration/end-to-end.test.js",
+        "tests/property/pipeline-behaviour.test.js",
         "tests/unit/eval-packer.test.js",
         "tests/unit/inspect-obfuscation-family.test.js",
         "tests/unit/module-graph.test.js",
@@ -1127,14 +1129,15 @@
     },
     "run_ast_pipeline.js": {
       "tier": "real-sample",
-      "runs": 112,
+      "runs": 238,
       "tests": [
         "tests/integration/end-to-end.test.js",
+        "tests/property/pipeline-behaviour.test.js",
         "tests/unit/run-ast-pipeline.test.js"
       ],
       "inputs": {
         "real": 17,
-        "temp": 87,
+        "temp": 209,
         "reimplemented": 1,
         "plain": 2
       }
@@ -1331,15 +1334,15 @@
     },
     "trace_module_graph.js": {
       "tier": "real-sample",
-      "runs": 24,
+      "runs": 28,
       "tests": [
         "tests/unit/module-graph.test.js"
       ],
       "inputs": {
         "plain": 3,
-        "unregistered": 8,
+        "unregistered": 9,
         "real": 5,
-        "temp": 9
+        "temp": 10
       }
     },
     "trace_script_evidence.js": {

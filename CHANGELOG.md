@@ -2,6 +2,58 @@
 
 All notable changes to the public `js-reverse-ops` repository will be recorded in this file.
 
+## [1.9.7] - 2026-11-29
+
+### Three reviews of 1.9.4–1.9.6
+
+Asked to "review it three times" again. Each pass went at the work from a different side; each found real defects. All are fixed here, and the things below are still open.
+
+#### Pass 1 — what was written, against what the repository says
+
+- **two numbers in the 1.9.4 entry were wrong.** The token-scanner comparison was quoted as 103 files / 4,689 tokens; measured again at the commit that was shipped, it is 104 / 4,799 (the last helper had been added after the count). And "where esprima could read 89 / 2,210" came from the notes of the 1.9.3 session: the test of that release prints 84 files / 1,994 tokens. With this release's helpers the comparison covers 105 files / 5,293 tokens. The rule that follows is in the lesson of 1.9.4 already and was not followed: a number goes into a changelog only from a command run on the finished commit.
+- **one comment came out twice.** Comparing every cleaned file of the collection with its input comment for comment (not only "is the text somewhere in the output"): astring prints a block's `comments` inside the block, and the list the block stands in prints them in front of it — a comment in front of a block statement was printed twice. It goes in front of the block, on an empty statement of its own.
+
+#### Pass 2 — random programs through the pipeline, and each pass asked what it can remove or reorder
+
+800 random programs built from what the passes touch (one-line functions, tables and writes to them, sequences in every kind of statement list, flattened switch loops, edge values, unique comments), each run before and after cleaning: **2 of 777 printed something else** — `function f0(a, b) { return a + free + b }` called as `f0(x, (free = 9))`: 48 where the file says 54. The rule that let it through checked that the parameters were used in their declared order and that the body did not skip a side; neither stops the body from reading `free` before the argument writes it.
+
+With that found, every rewritten pass was asked the same question. The pipeline of 1.9.6 silently changed what these files do (each is a test now):
+
+| pass | what it did | the language says |
+|---|---|---|
+| `if-prune` | `if (false) { var x = 1 }` → removed; a later read of `x` became a ReferenceError | the `var` is hoisted: `x` exists, `undefined` |
+| `if-prune` | `if (0) { function g() {} }` in sloppy code → removed; `g` became undeclared | sloppy code hoists a `var g` (strict code does not: a file with `"use strict"` at its head, ES modules, a function with the directive of its own) |
+| `if-prune` | `if (0) function g() {}` → removed | bound its own way; left as it is now |
+| inliners | a table declared **after** a statement that runs was read as a constant | the use before it reads `undefined` or throws (temporal dead zone); a table counts only when it is declared before anything runs |
+| `proxy-inline` | `function f(a, b) { return a ?? b }` called as `f(1, notThere)` → `1` | both arguments are evaluated at the call: the ReferenceError is thrown; inlined only with literal arguments, or with names when the body does not skip a side and its other parts write and run nothing. `-x` and `a + b` count as no names (a `valueOf` may run) |
+| `empty-prune`, `if-prune` | `; "use strict"` lost its `;`; a branch's `"use strict"` came first | the file, or the function, turned strict; a string that was no directive does not become one — an empty statement is put in front of it |
+| `normalize-literals`, `fold-constants` | `function f(undefined) { return void 0 }`, cleaned, answered its argument; `undefined ││ x` folded | `undefined` is a name of its own there; written as `void 0`, and not folded |
+| `switch-loop-unroll` | the states were put flat into the function | the cases of one run of a switch share one lexical scope, a new one each run: each state goes in a block of its own now; a name declared in one case and read in another is not unrolled |
+| `if-prune`, `switch-loop-unroll` | comments inside a removed branch, or before the switch, were lost | every comment of what goes stays with what takes its place |
+
+Sweeps with the finished tool, the generator covering all ten structural passes: **7,077 more random programs cleaned, 0 with another output, 0 with a comment not exactly once** (1,758 loop unrolls, 4,684 string-array and 6,008 object-map inlines, 1,441 function inlines). 923 seeds of that range made programs the generator itself broke and were not used. A property test now cleans 40 random programs on every test run and compares (`tests/property/pipeline-behaviour.test.js`; the generator is `tests/helpers/random-program.js`).
+
+#### Pass 3 — a stranger's place: wrong command lines
+
+- **the output naming the input wrote the cleaned file over the input, exit 0.** Refused now (usage, exit 2): the same file by another path too.
+- `--passes` or `--labels` without a value, `--passes ""`, a labels file that is not there or not JSON, an option nobody knows: all were passed over in silence (all passes ran, or no labels were put in). Each is said now; usage for the command-line ones, exit 1 for a labels file that cannot be read.
+- a label that is no identifier (`MY LABEL`, `class`) ended as a tree that did not read back, **and the message blamed the printer**. Refused as usage before anything is done.
+- `function_diff.js`: `--top abc`, `--top -3`, `--top 2.7` gave an empty list with exit 0; `--output` without a file wrote nothing and said nothing; an output into a directory that is not there ended in the fs stack; an unknown option was ignored. Each is said now.
+- `trace_module_graph.js` given a directory, `extract_module_entry_contract.js` given a directory or a missing file: the fs stack (the second said so in its header). Said now, exit 1.
+
+### Verified
+
+- tests: 258 → **276** at the unit layer (275 pass, 1 skipped by design in the workspace); **289** over the four layers, 0 fail
+- against the 1.9.6 code, from a clean checkout, the new and changed tests fail: pipeline 12 of 57, `function_diff` 1 of 6, module graph 1 of 14, the property test 1 of 1
+- the collection: 94 of 94 files written as before, and every comment of every file exactly once in the output
+- nine bundles from installed packages (not shipped), cleaned by this release's tool as before: each still answers the same as the original to its probe (parse trees, three obfuscations byte for byte, validation answers, a status line)
+- public CI on this commit and fresh clones from GitHub: see the release notes of this tag
+
+### Not done
+
+- still open from 1.9.4: writes to a table by a method call are not seen by the inliners; a comment inside an expression waits for the next statement; `sequence-split` splits statements only
+- the generator of the random programs makes about a tenth of programs that do not run (it moves a declaration below a use); they are left out, not counted
+
 ## [1.9.6] - 2026-11-29
 
 ### Fixed — one test helper, found by the Node 24 line of CI on its first run

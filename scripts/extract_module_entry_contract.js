@@ -9,7 +9,8 @@
 // Usage: node scripts/extract_module_entry_contract.js <input.js-or-graph.json> [--output <result.json>]
 // Output: JSON — inferred (import_bindings, aliased_imports, dynamic_imports, global_assignments,
 // request_field_hints, route_hints, bootstrap_hints), excerpts.lead_block, recommendations.
-// Exit 1 usage; an unreadable input or a graph without a ranked module ends in the error thrown.
+// Exit 1 usage; 1 too for an input that cannot be read (said, since v1.9.7: a missing file or a
+// directory used to end in the fs stack), or a graph without a ranked module (the error is thrown).
 
 const fs = require('fs');
 const { tokenAt, skipToken } = require('./inspect_obfuscation_family.js');
@@ -35,9 +36,19 @@ function uniq(items) {
   return [...new Set(items)];
 }
 
+function readText(file) {
+  try {
+    return fs.readFileSync(file, 'utf8');
+  } catch (err) {
+    console.error(`extract_module_entry_contract: cannot read ${file} — ${err.message}`);
+    process.exit(1);
+  }
+  return null;
+}
+
 function loadGraph(inputPath) {
   if (!inputPath.endsWith('.json')) return null;
-  return JSON.parse(fs.readFileSync(inputPath, 'utf8'));
+  return JSON.parse(readText(inputPath));
 }
 
 function resolveTarget(inputPath) {
@@ -50,7 +61,7 @@ function resolveTarget(inputPath) {
 
 const graph = loadGraph(input);
 const target = resolveTarget(input);
-const code = fs.readFileSync(target, 'utf8');
+const code = readText(target);
 
 // what follows `=`, up to where the assigned expression surely ends: `;`, or a `,`, `:` or an
 // unbalanced `)` at depth zero — minified code writes `cond?window.X=fn:other`, and `fn` is what

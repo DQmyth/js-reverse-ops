@@ -50,7 +50,10 @@ means a passing test ran it on output of the tool named in tests/fixtures/proven
   refuses rc4. Real-sample evidence
 - `run_ast_pipeline.js` — refuses a file that still carries its table; cleans what is decoded and
   keeps behaviour. Real-sample evidence: every pass has a sample, and the two chunk-loading sets
-  of the collection are cleaned with their chunk files. Since v1.9.4 (acorn + astring) it reads the
+  of the collection are cleaned with their chunk files; since v1.9.7 also the edge shapes a review
+  found (a removed branch's `var`, a table declared after its use, `"use strict"` that must not
+  become a directive, `undefined` as a name, the order arguments are evaluated in), and a property
+  test cleans random programs and compares (tests/property/pipeline-behaviour.test.js). Since v1.9.4 (acorn + astring) it reads the
   syntax of current code — `?.`, `??`, class fields, BigInt — and refuses to write a file whose
   printed text does not read back as the tree that was printed
 - `extract_iocs.js`, `extract_request_contract.js`, `extract_request_neighborhood.js`,

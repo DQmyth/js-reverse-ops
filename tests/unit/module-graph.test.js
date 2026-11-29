@@ -236,3 +236,22 @@ test('extract_module_entry_contract.js: known miss, still a miss — chunks a bu
   const j = report('extract_module_entry_contract.js', [path.join(ST, 'split-webpack-5', 'main.js')]);
   assert.deepStrictEqual(j.inferred.dynamic_imports, []);
 });
+
+// --- what a stranger types (v1.9.7 review) ---------------------------------------------------
+
+test('a file that is not there and a directory where a file should be: said, exit 1 — not the fs stack (both scripts)', OPT, () => {
+  // extract_module_entry_contract.js ended in the fs stack for both, trace_module_graph.js for
+  // the directory (its header said so: "ends in the error thrown")
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mg-cli-'));
+  try {
+    for (const tool of ['trace_module_graph.js', 'extract_module_entry_contract.js']) {
+      for (const [input, expected] of [[path.join(dir, 'none.js'), /cannot read|entry not found/], [ST, /is not a file|cannot read/]]) {
+        const r = spawnSync(process.execPath, [path.join(SCRIPTS, tool), input], { encoding: 'utf8', timeout: 20000 });
+        assert.strictEqual(r.status, 1, `${tool} ${input}: ${r.stderr.slice(0, 200)}`);
+        assert.match(r.stderr, new RegExp(`^${tool.replace('.js', '')}: `), `${tool}: names itself`);
+        assert.match(r.stderr, expected, `${tool} ${input}`);
+        assert.doesNotMatch(r.stderr, /^\s+at /m, `${tool} ${input}: a reason, not a stack`);
+      }
+    }
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});

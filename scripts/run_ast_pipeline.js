@@ -13,18 +13,27 @@
 // when the text has import / export; a file that is not JavaScript as written is refused with the
 // position — never half-read. Before anything is written the printed text is parsed again and must
 // be the tree that was printed: a printer that dropped or mangled a node refuses instead.
-// Comments are kept as written — before the statement, case, block or object entry they stand
-// before (a bundle's banner between a key and its function: at the top of that function); the
-// comments of a statement a pass removes travel to what comes next; one that stands inside an
-// expression waits for the next statement. The inliners (string arrays, object maps, one-line
-// functions) take a top-level name for what it was declared as: any write to it stops them — one
+// Comments are kept as written, each once — before the statement, case, block or object entry they
+// stand before (a bundle's banner between a key and its function: at the top of that function); the
+// comments of what a pass removes travel to what takes its place; one that stands inside an
+// expression waits for the next statement. A string literal that was no directive does not become
+// one by a pass moving or removing what stood before it.
+// What the passes remove or put in place of something keeps what the language counts on (v1.9.7):
+// a removed branch's `var`, and its functions where the code is not strict, stay declared; a table
+// counts as a constant only when it is declared before anything runs; a one-line function is
+// inlined only where the order of evaluation — the arguments at the call, a body that skips a
+// side — cannot be noticed; `undefined` is written as the name only where the name is nobody's.
+// The inliners take a top-level name for what it was declared as: any write to it stops them — one
 // made by a method call such as push is not seen (a known miss).
 // Usage: node scripts/run_ast_pipeline.js <input.js> <output.js> [--passes p1,p2,…] [--labels <semantics.json>] [--force]
 // Exit 0 written; 1 refused (string table still present), unreadable input, a pass that could not
 // print its result, a printed file that does not read back as its tree, an output that cannot be
-// written — nothing is written then; 2 usage.
+// written, a labels file that is not there or not JSON — nothing is written then; 2 usage: the
+// output naming the input, an option without its value or one nobody knows, a label that is no
+// name.
 
 const fs = require('fs');
+const path = require('path');
 const acorn = require('acorn');
 const estraverse = require('estraverse');
 const astring = require('astring');
@@ -34,7 +43,16 @@ const astring = require('astring');
 estraverse.VisitorKeys.StaticBlock = ['body'];
 estraverse.VisitorKeys.AccessorProperty = ['key', 'value'];
 
-function usage() {
+// a name JavaScript can write where a member expression stood: letters, digits, `_` and `$`, not
+// starting with a digit, and none of the words the language keeps
+const RESERVED_WORDS = new Set('break case catch class const continue debugger default delete do else enum export extends false finally for function if import in instanceof new null return super switch this throw true try typeof var void while with as implements interface let package private protected public static yield await'.split(' '));
+function isWritableName(label) {
+  return /^[$A-Z_a-z][$\w]*$/.test(label) && !RESERVED_WORDS.has(label);
+}
+
+
+function usage(note) {
+  if (note) console.error(`run_ast_pipeline: ${note}`);
   console.error('Usage: run_ast_pipeline.js <input.js> <output.js> [--passes pass1,pass2,...] [--labels <labeled-semantics.json>] [--force]');
   process.exit(2);
 }
@@ -45,14 +63,41 @@ if (process.argv.length < 4) {
 
 const inputPath = process.argv[2];
 const outputPath = process.argv[3];
-const passesArgIndex = process.argv.indexOf('--passes');
-const labelsArgIndex = process.argv.indexOf('--labels');
-const requestedPasses = passesArgIndex !== -1 && process.argv[passesArgIndex + 1]
-  ? process.argv[passesArgIndex + 1].split(',').map((x) => x.trim()).filter(Boolean)
-  : null;
-const labelsPath = labelsArgIndex !== -1 && process.argv[labelsArgIndex + 1]
-  ? process.argv[labelsArgIndex + 1]
-  : '';
+
+// the options, one by one: each known one takes what it takes, anything else is said (until
+// v1.9.7 `--passes` or `--labels` without a value, an empty pass list, a labels file that was not
+// there or not JSON, and options nobody knows were all passed over in silence)
+let requestedPasses = null;
+let labelsPath = '';
+for (let i = 4; i < process.argv.length; i += 1) {
+  const arg = process.argv[i];
+  if (arg === '--force' && !process.argv.includes('--force=')) continue;
+  if (arg === '--passes' || arg === '--labels') {
+    const value = process.argv[i + 1];
+    if (!value || value.startsWith('--')) usage(`${arg} needs ${arg === '--passes' ? 'a list of passes' : 'a file'}`);
+    i += 1;
+    if (arg === '--passes') requestedPasses = value.split(',').map((x) => x.trim()).filter(Boolean);
+    else labelsPath = value;
+    continue;
+  }
+  usage(`unknown option ${arg}`);
+}
+if (process.argv.includes('--passes') && (!requestedPasses || !requestedPasses.length)) usage('--passes needs at least one pass');
+
+// the cleaned file is not written over the file it comes from (this was not refused before
+// v1.9.7: the command ran, said 0, and the input was the cleaned file from then on)
+const sameFile = (a, b) => {
+  try {
+    const x = fs.statSync(a);
+    const y = fs.statSync(b);
+    return x.dev === y.dev && x.ino === y.ino;
+  } catch (_err) {
+    return path.resolve(a) === path.resolve(b);
+  }
+};
+if (fs.existsSync(outputPath) && fs.existsSync(inputPath) && sameFile(inputPath, outputPath)) {
+  usage('the output is the input — name another file for the cleaned one');
+}
 
 const ALL_PASSES = [
   'normalize-literals',
@@ -134,7 +179,7 @@ function attachComments(program, all) {
     },
   });
   for (const c of all) {
-    const comment = { type: c.type === 'Line' ? 'Line' : 'Block', value: c.value };
+    const comment = { type: c.type === 'Line' ? 'Line' : 'Block', value: c.value, start: c.start, end: c.end };
     // innermost list first: the one that starts latest, and of two that start alike the shorter.
     // The program holds a comment before its first token too
     const holders = lists
@@ -205,6 +250,24 @@ try {
   }
 }
 // `#!…` at the top is not a comment to place: the first line is written back as it was
+// whether `undefined` is a name of its own in this file — a parameter, a declared variable,
+// something assigned to. Then the identifier `undefined` is not the undefined value, and nothing
+// that assumes it is may be folded or printed as that name (found in the 1.9.7 review:
+// `function f(undefined) { return void 0 }`, cleaned, answered its argument)
+const undefinedIsAName = (function () {
+  let bound = false;
+  estraverse.traverse(ast, {
+    enter(node, parent) {
+      if (node.type === 'Identifier' && node.name === 'undefined' && isBindingPosition(node, parent)) bound = true;
+      if ((node.type === 'AssignmentExpression' || node.type === 'UpdateExpression')) {
+        const written = new Set();
+        writtenNames(node.left || node.argument, written);
+        if (written.has('undefined')) bound = true;
+      }
+    },
+  });
+  return bound;
+})();
 const shebang = /^#![^\n]*/.exec(source);
 if (shebang) comments = comments.filter((c) => !(c.type === 'Line' && c.start === 0));
 ast = attachComments(ast, comments);
@@ -225,24 +288,43 @@ function clone(node) {
   return structuredClone(node);
 }
 
+
+// the labels of --labels. A file that is not there, not JSON, without a label list — said, not
+// passed over in silence; a label that is no name JavaScript can write is refused before anything
+// is done with it (it used to end as a tree that did not read back, and the blame was put on the
+// printer)
 function loadRuntimeLabels(filePath) {
-  if (!filePath || !fs.existsSync(filePath)) {
+  if (!filePath) {
     return {
       slots: new Map(),
       patterns: new Map(),
       defaultCases: [],
     };
+  }
+  let text;
+  try {
+    text = fs.readFileSync(filePath, 'utf8');
+  } catch (err) {
+    console.error(`run_ast_pipeline: cannot read the labels file ${filePath} — ${err.message}`);
+    process.exit(1);
   }
   let data;
   try {
-    data = JSON.parse(fs.readFileSync(filePath, 'utf8'));
-  } catch (_err) {
-    return {
-      slots: new Map(),
-      patterns: new Map(),
-      defaultCases: [],
-    };
+    data = JSON.parse(text);
+  } catch (err) {
+    console.error(`run_ast_pipeline: the labels file ${filePath} is not JSON — ${err.message}`);
+    process.exit(1);
   }
+  if (!data || typeof data !== 'object' || !Array.isArray(data.label_map)) {
+    console.error(`run_ast_pipeline: the labels file ${filePath} has no "label_map" list`);
+    process.exit(1);
+  }
+  const notNames = [];
+  for (const entry of data.label_map) {
+    const label = entry && typeof entry.label === 'string' ? entry.label : '';
+    if (label && entry.pattern && !isWritableName(label)) notNames.push(label);
+  }
+  if (notNames.length) usage(`a label has to be a name JavaScript can write — not one of these, in ${filePath}: ${notNames.join(', ')}`);
   const slots = new Map();
   const patterns = new Map();
   const defaultCases = [];
@@ -295,6 +377,8 @@ function inferDefaultBranchFamily(label) {
 }
 
 function literalNode(value) {
+  // `undefined` the value, not the name: `void 0` where the name is somebody's variable
+  if (value === undefined && undefinedIsAName) return { type: 'UnaryExpression', operator: 'void', prefix: true, argument: { type: 'Literal', value: 0, raw: '0' } };
   if (value === undefined) return identifier('undefined');
   if (Number.isNaN(value)) {
     return {
@@ -350,7 +434,7 @@ function evaluate(node) {
   if (!node) return { confident: false };
   // a regex literal's node carries its pattern and flags; its value is not a thing to fold
   if (node.type === 'Literal') return node.regex ? { confident: false } : known(node.value);
-  if (node.type === 'Identifier' && node.name === 'undefined') return { confident: true, value: undefined };
+  if (node.type === 'Identifier' && node.name === 'undefined' && !undefinedIsAName) return { confident: true, value: undefined };
 
   if (node.type === 'UnaryExpression') {
     const arg = evaluate(node.argument);
@@ -513,6 +597,13 @@ function inherit(from, to) {
   return to;
 }
 
+// the comments a removed node leaves, on the node that takes its place: before the place's own
+// ones, in the order they had in the file
+function leadWith(to, lost) {
+  if (to && typeof to === 'object' && lost.length) to.comments = byPlace([...lost, ...(to.comments || [])]);
+  return to;
+}
+
 // estraverse.replace, with comments carried over to whatever a visitor puts in a node's place.
 // In a visitor `this.parents()` gives the ancestors of the node, the program first
 function replace(tree, visitor) {
@@ -537,14 +628,153 @@ function substitute(node, bindings) {
   return out;
 }
 
-// an expression that can be evaluated twice, or later, or not at all, without anyone noticing: a
-// name or a literal, optionally behind unary or binary arithmetic on those
+// an argument that writes nothing and runs nothing when it is evaluated: a literal, or a name being
+// read. (Not `-x` or `a + b`: the name may hold an object whose valueOf runs — the 1.9.7 review)
 function isSimple(node) {
+  return Boolean(node) && (node.type === 'Literal' || node.type === 'Identifier');
+}
+
+// a part of a function's body that holds no parameter: what the body does besides reading its
+// arguments. Pure when it writes nothing and runs nothing — a literal, a name, arithmetic and
+// logic over those. Anything else (a call, a member read that may be a getter, an assignment,
+// `in`, `instanceof`) can depend on, or change, what an argument sees
+function isPureExpression(node) {
   if (!node) return false;
   if (node.type === 'Literal' || node.type === 'Identifier') return true;
-  if (node.type === 'UnaryExpression' && node.operator !== 'delete') return isSimple(node.argument);
-  if (node.type === 'BinaryExpression' && !['in', 'instanceof'].includes(node.operator)) return isSimple(node.left) && isSimple(node.right);
+  if (node.type === 'UnaryExpression' && node.operator !== 'delete') return isPureExpression(node.argument);
+  if (node.type === 'BinaryExpression' && !['in', 'instanceof'].includes(node.operator)) return isPureExpression(node.left) && isPureExpression(node.right);
   return false;
+}
+
+// whether every part of a body that holds no parameter is pure (so that a read of an argument
+// put there sees what it saw at the call)
+function frameIsPure(node, params) {
+  if (Array.isArray(node)) return node.every((item) => frameIsPure(item, params));
+  if (!node || typeof node !== 'object' || typeof node.type !== 'string') return true;
+  if (node.type === 'Identifier') return true;
+  if (node.type === 'PrivateIdentifier') return true;
+  if (!holdsParameter(node, params)) return isPureExpression(node);
+  for (const key of Object.keys(node)) {
+    if (key === 'comments' || key === 'trailingComments' || key === 'loc' || key === 'range' || key === 'regex' || key === 'value' || key === 'raw') continue;
+    if (!frameIsPure(node[key], params)) return false;
+  }
+  return true;
+}
+const holdsParameterCache = new WeakMap();
+function holdsParameter(node, params) {
+  if (Array.isArray(node)) return node.some((item) => holdsParameter(item, params));
+  if (!node || typeof node !== 'object' || typeof node.type !== 'string') return false;
+  if (node.type === 'Identifier') return params.includes(node.name);
+  let cached = holdsParameterCache.get(node);
+  if (cached === undefined) {
+    cached = false;
+    for (const key of Object.keys(node)) {
+      if (key === 'comments' || key === 'trailingComments' || key === 'loc' || key === 'range' || key === 'regex' || key === 'value' || key === 'raw') continue;
+      if (holdsParameter(node[key], params)) { cached = true; break; }
+    }
+    holdsParameterCache.set(node, cached);
+  }
+  return cached;
+}
+
+// every comment of a subtree — the `comments` and `trailingComments` of each node in it
+function commentsInside(node, found = []) {
+  if (Array.isArray(node)) {
+    for (const item of node) commentsInside(item, found);
+    return found;
+  }
+  if (!node || typeof node !== 'object' || typeof node.type !== 'string') return found;
+  for (const key of ['comments', 'trailingComments']) for (const c of node[key] || []) found.push(c);
+  for (const key of Object.keys(node)) {
+    if (key === 'comments' || key === 'trailingComments') continue;
+    commentsInside(node[key], found);
+  }
+  return found;
+}
+// comments by where they stand in the file (a comment without a place, one a pass made up, last)
+function byPlace(list) {
+  return [...list].filter(Boolean).sort((a, b) => (a.start || 0) - (b.start || 0));
+}
+
+// whether the scope a node is in runs strict: the file is an ES module or says "use strict" at its
+// head, or one of the functions up from the node does
+function hasUseStrict(scope) {
+  const list = scope.type === 'Program' ? scope.body : scope.body && scope.body.type === 'BlockStatement' ? scope.body.body : null;
+  if (!list) return false;
+  for (const stmt of list) {
+    if (stmt.type !== 'ExpressionStatement') return false;
+    const e = stmt.expression;
+    if (e.type === 'Literal' && typeof e.value === 'string' && e.value === 'use strict') return true;
+    if (!(e.type === 'Literal' && typeof e.value === 'string')) return false;
+  }
+  return false;
+}
+function scopeIsStrict(ancestors) {
+  for (const node of ancestors) {
+    if (node.type === 'Program') {
+      if (sourceType === 'module' || hasUseStrict(node)) return true;
+    } else if (node.type !== 'ArrowFunctionExpression' && /Function/.test(node.type) && hasUseStrict(node)) return true;
+  }
+  return false;
+}
+
+// the names a piece of code declares for the function or file around it, which go on existing
+// when the code is removed: `var` of every depth, and — where the code is not strict — the
+// functions declared in it. (`let`, `const`, `class` and the functions of strict code are bound
+// to their block and go with it.)
+function hoistedNamesOf(nodes, ancestors) {
+  const names = [];
+  const sloppy = !scopeIsStrict(ancestors);
+  const walk = (node, nested) => {
+    if (Array.isArray(node)) {
+      node.forEach((item) => walk(item, nested));
+      return;
+    }
+    if (!node || typeof node !== 'object' || typeof node.type !== 'string') return;
+    if (!nested) {
+      if (node.type === 'VariableDeclaration' && node.kind === 'var') {
+        for (const decl of node.declarations) {
+          const set = new Set();
+          writtenNames(decl.id, set);
+          set.forEach((name) => names.push(name));
+        }
+      } else if (sloppy && node.type === 'FunctionDeclaration' && node.id) names.push(node.id.name);
+    }
+    const below = nested || /^(FunctionDeclaration|FunctionExpression|ArrowFunctionExpression|ClassDeclaration|ClassExpression)$/.test(node.type);
+    for (const key of Object.keys(node)) {
+      if (key === 'comments' || key === 'trailingComments') continue;
+      walk(node[key], below);
+    }
+  };
+  walk(nodes, false);
+  return [...new Set(names)];
+}
+
+// an initializer that runs nothing and writes nothing when its declaration executes: a literal,
+// a literal list or object, a function expression
+function inertInitializer(node) {
+  if (!node) return true;
+  if (node.type === 'FunctionExpression' || node.type === 'ArrowFunctionExpression') return true;
+  if (node.type === 'Literal') return true;
+  if (node.type === 'ArrayExpression') return node.elements.every((el) => el === null || (el.type !== 'SpreadElement' && inertInitializer(el)));
+  if (node.type === 'ObjectExpression') return node.properties.every((prop) => prop.type === 'Property' && !prop.computed && prop.kind === 'init' && inertInitializer(prop.key) && inertInitializer(prop.value));
+  return false;
+}
+
+// whether nothing that runs stands before the statement at `index` of the program: only
+// declarations without effect, string literals used as directives, empty statements and function
+// declarations do. A table put in place only after them exists before any statement that could
+// read it — a table declared further down is read as undefined, or not at all (the temporal dead
+// zone), by what runs first, and its uses must stay as they are (the 1.9.7 review)
+function declaredBeforeAnythingRuns(tree, index) {
+  for (let i = 0; i < index; i += 1) {
+    const stmt = tree.body[i];
+    if (stmt.type === 'EmptyStatement' || stmt.type === 'FunctionDeclaration') continue;
+    if (stmt.type === 'ExpressionStatement' && stmt.expression.type === 'Literal' && typeof stmt.expression.value === 'string') continue;
+    if (stmt.type === 'VariableDeclaration' && stmt.declarations.every((d) => inertInitializer(d.init))) continue;
+    return false;
+  }
+  return true;
 }
 
 // the names a scope declares directly: its parameters, the variable, function and class
@@ -578,6 +808,19 @@ function shadowed(name, ancestors) {
     if (scope.type === 'Program') continue;
     if (namesDeclaredIn(scope).includes(name)) return true;
   }
+  return false;
+}
+
+// whether an identifier is where a name is declared rather than read: a variable, a parameter,
+// a catch variable, a function or class of its own, a position in a pattern
+function isBindingPosition(node, parent) {
+  if (!parent) return false;
+  if (parent.type === 'VariableDeclarator' && parent.id === node) return true;
+  if (parent.type === 'CatchClause' && parent.param === node) return true;
+  if ((parent.type === 'FunctionDeclaration' || parent.type === 'ClassDeclaration') && parent.id === node) return true;
+  if (/Function/.test(parent.type) && parent.params.includes(node)) return true;
+  if (parent.type === 'RestElement' || parent.type === 'AssignmentPattern') return true;
+  if (parent.type === 'ArrayPattern' || parent.type === 'ObjectPattern') return true;
   return false;
 }
 
@@ -621,8 +864,10 @@ function isWrittenAt(node, parent) {
 function collectConstStringArrays(tree) {
   const assigned = assignedNames(tree);
   const arrays = new Map();
-  for (const stmt of tree.body) {
+  for (let index = 0; index < tree.body.length; index += 1) {
+    const stmt = tree.body[index];
     if (stmt.type !== 'VariableDeclaration') continue;
+    if (!declaredBeforeAnythingRuns(tree, index)) continue;
     for (const decl of stmt.declarations) {
       if (!decl.id || decl.id.type !== 'Identifier' || !decl.init || decl.init.type !== 'ArrayExpression') continue;
       if (assigned.has(decl.id.name)) continue;
@@ -642,8 +887,10 @@ function collectConstStringArrays(tree) {
 function collectConstObjectMaps(tree) {
   const assigned = assignedNames(tree);
   const maps = new Map();
-  for (const stmt of tree.body) {
+  for (let index = 0; index < tree.body.length; index += 1) {
+    const stmt = tree.body[index];
     if (stmt.type !== 'VariableDeclaration') continue;
+    if (!declaredBeforeAnythingRuns(tree, index)) continue;
     for (const decl of stmt.declarations) {
       if (!decl.id || decl.id.type !== 'Identifier' || !decl.init || decl.init.type !== 'ObjectExpression') continue;
       if (assigned.has(decl.id.name)) continue;
@@ -663,9 +910,13 @@ function collectConstObjectMaps(tree) {
 //     exhausted the memory)
 //   - the function does not call itself, directly or through another of these (the copy would
 //     hold the call again, forever)
-//   - and at the call: as many arguments as parameters, none spread, none shadowing; where the
-//     parameters are not used in the order they are declared — or the body branches on one —
-//     only arguments that are names or literals
+//   - and at the call: as many arguments as parameters, none spread, none shadowing. A call
+//     evaluates its arguments first and the body after; inlined, each argument is evaluated where
+//     its parameter is read. That is the same thing only when nothing can notice the order:
+//     every argument is a literal; or — where the body does not skip a side — every argument is a
+//     literal or a name and every part of the body that holds no parameter writes nothing and
+//     runs nothing. (The 1.9.7 review: `f0(a, b) { return a + free + b }` called as
+//     `f0(x, (free = 9))` answered 48 where the file said 54.)
 function collectProxyFunctions(tree) {
   const bodyTypes = new Set(['BinaryExpression', 'LogicalExpression', 'CallExpression', 'MemberExpression', 'ChainExpression', 'Identifier', 'Literal', 'PrivateIdentifier', 'ArrayExpression', 'ObjectExpression', 'Property', 'TemplateLiteral', 'TemplateElement']);
   const assigned = assignedNames(tree);
@@ -695,14 +946,14 @@ function collectProxyFunctions(tree) {
       },
     });
     if (seen.other || params.some((p) => (seen.uses.get(p) || 0) > 1)) continue;
-    const order = [...new Set(seen.order)];
     found.push({
       name: stmt.id.name,
       params,
       expr,
       calls: seen.calls,
-      // left to right as declared, and nothing skipped: any argument may stand in
-      anyArguments: !seen.branching && order.join() === params.join(),
+      // both sides evaluated whatever happens (`&&`, `||`, `??` skip one), and the parts of the
+      // body that hold no parameter are pure: then a literal or a name may stand in for an argument
+      calmArguments: !seen.branching && frameIsPure(expr, params),
     });
   }
   const names = new Set(found.map((f) => f.name));
@@ -724,7 +975,7 @@ function collectProxyFunctions(tree) {
   for (const f of found) visit(f.name, []);
   const proxies = new Map();
   for (const f of found) {
-    if (!cyclic.has(f.name)) proxies.set(f.name, { params: f.params, expr: f.expr, anyArguments: f.anyArguments });
+    if (!cyclic.has(f.name)) proxies.set(f.name, { params: f.params, expr: f.expr, calmArguments: f.calmArguments });
   }
   return proxies;
 }
@@ -744,21 +995,24 @@ function flattenSequence(expr) {
 // else holds one statement, which nothing splits
 const STATEMENT_LISTS = { Program: 'body', BlockStatement: 'body', StaticBlock: 'body', SwitchCase: 'consequent' };
 
-// every list of statements of a tree, outer lists first; `visit` gets the node and the key of its
-// list. (Until v1.9.4 the passes built on this walked a program, plain blocks and the arms of an
+// every list of statements of a tree, outer lists first; `visit` gets the node, the key of its
+// list, and the scopes the list is in — the function or program whose code it is, innermost last.
+// (Until v1.9.4 the passes built on this walked a program, plain blocks and the arms of an
 // if / while only: inside a function — where obfuscators put their sequences and their flattened
 // loops — none of them ran)
-function statementLists(node, visit) {
+const SCOPE_NODES = new Set(['Program', 'FunctionDeclaration', 'FunctionExpression', 'ArrowFunctionExpression']);
+function statementLists(node, visit, scopes = []) {
   if (Array.isArray(node)) {
-    for (const item of node) statementLists(item, visit);
+    for (const item of node) statementLists(item, visit, scopes);
     return;
   }
   if (!node || typeof node !== 'object' || typeof node.type !== 'string') return;
+  if (SCOPE_NODES.has(node.type)) scopes = [...scopes, node];
   const key = STATEMENT_LISTS[node.type];
-  if (key && Array.isArray(node[key])) visit(node, key);
+  if (key && Array.isArray(node[key])) visit(node, key, scopes);
   for (const name of Object.keys(node)) {
     if (name === 'comments' || name === 'trailingComments') continue;
-    statementLists(node[name], visit);
+    statementLists(node[name], visit, scopes);
   }
 }
 
@@ -845,7 +1099,47 @@ function referencesTo(tree, name) {
   return count;
 }
 
-function unrollSwitchLoop(body, whileIndex, stateDeclIndex, stateName, initialState, tree) {
+// the names the statements right at the top of a case of a switch declare to the switch itself
+// — `let`, `const`, `class`, a function — as a block of their own would (deeper ones belong to
+// their own blocks and move with those)
+function namesDeclaredInCase(statements) {
+  const names = [];
+  for (const stmt of statements) {
+    if (stmt.type === 'VariableDeclaration' && (stmt.kind === 'let' || stmt.kind === 'const')) {
+      const found = new Set();
+      for (const decl of stmt.declarations) writtenNames(decl.id, found);
+      found.forEach((name) => names.push(name));
+    } else if ((stmt.type === 'ClassDeclaration' || stmt.type === 'FunctionDeclaration') && stmt.id) {
+      names.push(stmt.id.name);
+    }
+  }
+  return names;
+}
+
+// how often a name is read or written in some statements — counted as `referencesTo` counts
+function mentions(nodes, name) {
+  let count = 0;
+  const walk = (node, parent) => {
+    if (Array.isArray(node)) {
+      node.forEach((item) => walk(item, parent));
+      return;
+    }
+    if (!node || typeof node !== 'object' || typeof node.type !== 'string') return;
+    if (node.type === 'Identifier' && node.name === name) {
+      const asName = (parent && parent.type === 'MemberExpression' && parent.property === node && !parent.computed)
+        || (parent && parent.type === 'Property' && parent.key === node && !parent.computed);
+      if (!asName) count += 1;
+    }
+    for (const key of Object.keys(node)) {
+      if (key === 'comments' || key === 'trailingComments') continue;
+      walk(node[key], node);
+    }
+  };
+  walk(nodes, null);
+  return count;
+}
+
+function unrollSwitchLoop(body, whileIndex, stateDeclIndex, stateName, initialState, scope) {
   const whileStmt = body[whileIndex];
   if (!whileStmt || whileStmt.type !== 'WhileStatement') return null;
   const test = evaluate(whileStmt.test);
@@ -855,65 +1149,75 @@ function unrollSwitchLoop(body, whileIndex, stateDeclIndex, stateName, initialSt
   if (!switchStmt || switchStmt.type !== 'SwitchStatement' || switchStmt.discriminant.type !== 'Identifier' || switchStmt.discriminant.name !== stateName) return null;
 
   // each case with the statements it keeps: the breaks at its end and the assignment of the next
-  // state are left out — their comments travel in `leftOut`, to the next statement kept
+  // state are left out (their comments are gathered after, with the rest of the loop's)
   const cases = new Map();
   const nextStates = new Map();
-  const leftOut = new Map();
   // the state variable may be met in three places only — its declaration, the switch, an
   // assignment at the end of a case — for it to go with the loop
   const expectedReferences = 2 + switchStmt.cases.filter((c) => getStateAssignment(stripTrailingBreaks(c.consequent, null), stateName)).length;
-  if (referencesTo(tree, stateName) !== expectedReferences) return null;
+  if (referencesTo(scope, stateName) !== expectedReferences) return null;
   for (const c of switchStmt.cases) {
     if (!c.test) return null;
     const key = getCaseKey(c.test);
     if (key === null || cases.has(key)) return null;
-    const breaks = [];
-    const consequent = stripTrailingBreaks(c.consequent.map(clone), breaks);
+    const consequent = stripTrailingBreaks(c.consequent.map(clone), null);
     const stateAssign = getStateAssignment(consequent, stateName);
     const kept = stateAssign ? consequent.filter((_, idx) => idx !== stateAssign.index) : consequent;
     if (hasAnotherWayOut(kept, stateName)) return null;
+    // a `let`, `const`, `class` or function declared at the top of a case belongs to the switch:
+    // one scope for every case in a run of it, a new one each run. In the unrolled code each state
+    // has a scope of its own, so a name declared here must have every reader here — a reader in
+    // another state saw a binding of one run or of the next
+    for (const name of namesDeclaredInCase(kept)) {
+      // counted in the scope the loop is in: the same name in another function is another binding
+      if (mentions(kept, name) !== referencesTo(scope, name)) return null;
+    }
     cases.set(key, kept);
     nextStates.set(key, stateAssign ? stateAssign.nextState : null);
-    leftOut.set(key, stateAssign ? breaks.concat(consequent[stateAssign.index].comments || []) : breaks);
   }
 
-  // the states in the order the loop runs them from the first. A state met twice is a loop of its
-  // own: the piece is not straight-line code then, and stays as it is
+  // the order the loop runs its states in, from the first. A state met twice is a loop of its own:
+  // the piece is not straight-line code then, and stays as it is
   const visited = new Set();
-  const states = [];
+  const order = [];
   let current = initialState;
   while (cases.has(current) && visited.size <= 100) {
     if (visited.has(current)) return null;
     visited.add(current);
-    states.push(current);
+    order.push(current);
     const consequent = cases.get(current);
     const nextState = nextStates.get(current);
-    const terminal = consequent.some((stmt) => stmt.type === 'ReturnStatement' || stmt.type === 'ThrowStatement');
+    const terminal = consequent.some((top) => top.type === 'ReturnStatement' || top.type === 'ThrowStatement');
     if (terminal || nextState === null) break;
     current = nextState;
   }
-
-  const orphans = [];
-  const out = [];
-  for (const state of states) {
-    for (const stmt of cases.get(state)) {
-      if (orphans.length) {
-        stmt.comments = orphans.concat(stmt.comments || []);
-        orphans.length = 0;
-      }
-      out.push(stmt);
-    }
-    orphans.push(...leftOut.get(state));
-  }
-  if (!out.length) return null;
+  if (!order.length) return null;
   bump('switch-loop-unroll');
-  // the comments still waiting at the end: for the statement that follows the loop
-  out.orphans = orphans;
-  return out;
+
+  // each state's statements in a block of their own, as each case of a switch is a scope of its
+  // own: what one declares is neither declared by another nor by the list the loop stood in
+  // (the 1.9.7 review: unrolled flat into the function, a `let` of one case collided with one
+  // declared there, and the file was refused)
+  const blocks = order.map((state) => ({ type: 'BlockStatement', body: cases.get(state) }));
+
+  // the comments of the loop that no kept statement carries — the one before the switch, those
+  // between cases, those on the breaks and on the assignments of the state — stay: the ones up to
+  // the end of the last statement kept go in front, the ones after it to what follows the loop
+  const carried = new Set();
+  for (const block of blocks) for (const c of commentsInside(block)) carried.add(c.start);
+  const loose = byPlace(commentsInside(whileStmt).filter((c) => !carried.has(c.start)));
+  const lastKept = Math.max(0, ...order.flatMap((state) => cases.get(state).map((top) => top.end || 0)));
+  return {
+    blocks,
+    head: loose.filter((c) => (c.start || 0) < lastKept),
+    tail: loose.filter((c) => (c.start || 0) >= lastKept),
+  };
 }
 
 function applySwitchLoopUnroll(tree) {
-  statementLists(tree, (container, key) => {
+  statementLists(tree, (container, key, scopes) => {
+    // the function or the program this list is the code of
+    const scope = SCOPE_NODES.has(container.type) ? container : scopes[scopes.length - 1];
     const list = container[key];
     const next = [];
     for (let i = 0; i < list.length; i += 1) {
@@ -924,15 +1228,16 @@ function applySwitchLoopUnroll(tree) {
         if (decl.id && decl.id.type === 'Identifier' && decl.init) {
           const initial = evaluate(decl.init);
           if (initial.confident) {
-            const unrolled = unrollSwitchLoop(list, i, i - 1, decl.id.name, initial.value, tree);
+            const unrolled = unrollSwitchLoop(list, i, i - 1, decl.id.name, initial.value, scope);
             if (unrolled) {
               next.pop();
-              // the state variable and the loop hand their comments to the first statement
-              // kept; the ones still waiting, to what follows the loop
-              inherit(stmt, inherit(prev, unrolled[0]));
+              const [first, ...rest] = unrolled.blocks;
+              // the state variable and the loop hand their comments to the first block kept, the
+              // loose ones of the loop with them; the ones after the end, to what follows
+              leadWith(first, [...(prev.comments || []), ...(stmt.comments || []), ...unrolled.head]);
               const after = list[i + 1];
-              if (unrolled.orphans.length && after) after.comments = unrolled.orphans.concat(after.comments || []);
-              next.push(...unrolled);
+              if (unrolled.tail.length && after) after.comments = unrolled.tail.concat(after.comments || []);
+              next.push(first, ...rest);
               continue;
             }
           }
@@ -980,10 +1285,33 @@ const passImpl = {
         if (node.type !== 'IfStatement') return;
         const truthy = isTruthyNode(node.test);
         if (truthy === null) return;
+        // a function declaration standing bare as a branch is bound in its own way where the code
+        // is not strict — taken or not: left as it is
+        for (const branch of [node.consequent, node.alternate]) if (branch && branch.type === 'FunctionDeclaration') return;
         bump('if-prune');
-        if (truthy) return clone(node.consequent);
-        if (node.alternate) return clone(node.alternate);
-        return { type: 'EmptyStatement' };
+        const gone = truthy ? (node.alternate ? [node.alternate] : []) : [node.consequent];
+        const kept = truthy ? node.consequent : node.alternate;
+        // every comment of the if (the if's own too) stays with what takes its place: comments
+        // inside a removed branch included, in the order of the file
+        const keptComments = kept ? commentsInside(kept) : [];
+        const lost = byPlace(commentsInside(node).filter((c) => !keptComments.includes(c)));
+        node.comments = undefined;
+        node.trailingComments = undefined;
+        if (kept) return leadWith(clone(kept), lost);
+        // what the removed branch declared for the function or the file around it is still
+        // declared there after the branch is gone (the 1.9.7 review: `if (false) { var x = 1 }`
+        // turned a later read of `x` from undefined into a ReferenceError)
+        const hoisted = hoistedNamesOf(gone, this.parents());
+        if (!hoisted.length) return { type: 'EmptyStatement', comments: lost.length ? lost : undefined };
+        return {
+          type: 'BlockStatement',
+          comments: lost.length ? lost : undefined,
+          body: [{
+            type: 'VariableDeclaration',
+            kind: 'var',
+            declarations: hoisted.map((name) => ({ type: 'VariableDeclarator', id: identifier(name), init: null })),
+          }],
+        };
       },
     });
   },
@@ -1067,7 +1395,9 @@ const passImpl = {
         // would be dropped on the floor. And a spread argument is no expression to put in place
         if (node.arguments.length !== meta.params.length || node.arguments.some((arg) => arg.type === 'SpreadElement')) return;
         if (shadowed(node.callee.name, this.parents())) return;
-        if (!meta.anyArguments && !node.arguments.every(isSimple)) return;
+        const args = node.arguments;
+        const literalsOnly = args.every((arg) => arg.type === 'Literal');
+        if (!literalsOnly && !(meta.calmArguments && args.every(isSimple))) return;
         const bindings = {};
         for (let i = 0; i < meta.params.length; i += 1) bindings[meta.params[i]] = node.arguments[i];
         bump('proxy-inline');
@@ -1173,8 +1503,9 @@ const passImpl = {
     ast = rewriteBodies(ast, (stmt) => {
       if (!stmt) return null;
       // an empty statement or block that carries a comment is a comment: it stays
-      if (stmt.type === 'EmptyStatement' && !stmt.comments) { bump('empty-prune'); return null; }
-      if (stmt.type === 'BlockStatement' && stmt.body.length === 0 && !stmt.comments && !stmt.trailingComments) { bump('empty-prune'); return null; }
+      const silent = !(stmt.comments || []).length && !(stmt.trailingComments || []).length;
+      if (stmt.type === 'EmptyStatement' && silent) { bump('empty-prune'); return null; }
+      if (stmt.type === 'BlockStatement' && stmt.body.length === 0 && silent) { bump('empty-prune'); return null; }
       return stmt;
     });
   },
@@ -1186,6 +1517,38 @@ for (const pass of activePasses) {
     process.exit(2);
   }
   passImpl[pass]();
+}
+settleComments(ast);
+
+// the last word on comments and on directives, before anything is printed:
+//   - astring prints the `comments` of a block inside the block, and the list the block stands in
+//     prints them in front of it: one comment in front of a block came out twice (found by
+//     comparing cleaned files with their inputs comment for comment). It goes in front of the
+//     block now, on an empty statement of its own
+//   - a string literal at the head of a list is a directive there. When a pass brought a string
+//     that was no directive into that place — `; "use strict"` without its `;`, a branch without
+//     its `if` — the file would have turned strict. An empty statement is put in front of it
+function settleComments(tree) {
+  statementLists(tree, (container, key) => {
+    const next = [];
+    for (const stmt of container[key]) {
+      if ((stmt.type === 'BlockStatement' || stmt.type === 'StaticBlock') && stmt.comments && stmt.comments.length) {
+        next.push({ type: 'EmptyStatement', comments: stmt.comments });
+        delete stmt.comments;
+      }
+      next.push(stmt);
+    }
+    for (let i = 0; i < next.length; i += 1) {
+      const stmt = next[i];
+      if (stmt.type !== 'ExpressionStatement') break;
+      if (stmt.expression.type === 'Literal' && typeof stmt.expression.value === 'string' && stmt.directive === undefined) {
+        next.splice(i, 0, { type: 'EmptyStatement' });
+        break;
+      }
+    }
+    container[key] = next;
+  });
+  return tree;
 }
 
 // two readings of one text compared node by node — type, labels, values, children — leaving out

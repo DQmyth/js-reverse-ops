@@ -13,7 +13,8 @@
 // left as text inside a bundle makes an edge, marked unresolved: the file is in the bundle.
 // Usage: node scripts/trace_module_graph.js <entry1> [entry2 ...] [--root <dir>] [--json <result.json>]
 // Output: JSON — summary (files_analyzed, edges_by_kind), likely_request_modules, nodes, edges,
-// unresolved_imports. Exit 1 for a usage error or an entry that is not there.
+// unresolved_imports. Exit 1 for a usage error, an entry that is not there, or one that is not a
+// file (a directory: said since v1.9.7, where it ended in the fs stack).
 
 const fs = require('fs');
 const path = require('path');
@@ -52,6 +53,11 @@ for (const entry of entries) {
     console.error(`trace_module_graph: entry not found: ${entry}`);
     process.exit(1);
   }
+  // a directory is found and is no file to read: it used to end in the fs stack (1.9.7 review)
+  if (!fs.statSync(entry).isFile()) {
+    console.error(`trace_module_graph: entry is not a file: ${entry}`);
+    process.exit(1);
+  }
 }
 // no aliases from directories that do not exist
 
@@ -60,7 +66,13 @@ function uniq(items) {
 }
 
 function read(file) {
-  return fs.readFileSync(file, 'utf8');
+  try {
+    return fs.readFileSync(file, 'utf8');
+  } catch (err) {
+    console.error(`trace_module_graph: cannot read ${file} — ${err.message}`);
+    process.exit(1);
+  }
+  return null;
 }
 
 function fileKind(text, file) {

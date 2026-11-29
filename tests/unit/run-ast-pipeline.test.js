@@ -668,6 +668,225 @@ test('usage is 2; a missing file is 1 with the reason, and no output; an output 
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
+// 7. the 1.9.7 review: behaviour is kept where it is easy to lose it. Each program below printed
+// something else — or threw where the input did not — when cleaned by the 1.9.4 pipeline. Most
+// were found by running random programs through the pipeline and comparing
+// (tests/property/pipeline-behaviour.test.js holds the generator); the rest by asking, for each
+// rewritten pass, what a pass could remove or reorder that the language still counts on
+const EDGE = [
+  { name: 'what a removed branch declares for the function around it: var', source: [
+      'function f() { if (false) { var x = 1; } return "x:" + x; }',
+      'if (0) { var y = 2; }',
+      'for (let i = 0; i < 0; i++) { if (0) { var deep = 3; } }',
+      'console.log(f(), "y:" + y, "deep:" + deep);',
+    ], out: 'x:undefined y:undefined deep:undefined' },
+  { name: 'what a removed branch declares for the function around it: a function, where the code is not strict', source: [
+      'function f() { if (0) { function g() {} } return "g:" + g; }',
+      'if (0) { function h() { var inner = 1; } }',
+      'console.log(f(), "h:" + h);',
+    ], out: 'g:undefined h:undefined' },
+  { name: 'a function declared in a removed branch is bound to the block where the function says "use strict"', source: [
+      'function f() { if (0) { function g() {} } try { return "g:" + g; } catch (e) { return e.constructor.name; } }',
+      'function own() { "use strict"; if (0) { function m() {} } try { return "m:" + m; } catch (e) { return e.constructor.name; } }',
+      'function nested() { if (0) { { "use strict"; function q() {} } } return "q:" + q; }',
+      'console.log(f(), own(), nested());',
+    ], out: 'g:undefined ReferenceError q:undefined' },
+  { name: 'the same in a file that says "use strict" at its head: every function in it is strict', source: [
+      '"use strict";',
+      'function f() { if (0) { function g() {} } try { return "g:" + g; } catch (e) { return e.constructor.name; } }',
+      'function deep() { if (0) { while (false) { if (0) { function h() {} } } } try { return "h:" + h; } catch (e) { return e.constructor.name; } }',
+      'console.log(f(), deep());',
+    ], out: 'ReferenceError ReferenceError' },
+  { name: 'the same in an ES module — which is still written as an ES module', source: [
+      'function f() { if (0) { function g() {} } try { return "g:" + g; } catch (e) { return e.constructor.name; } }',
+      'export const answer = f();',
+    ], module: true, out: 'ReferenceError' },
+  { name: 'a function standing bare as a branch: bound in its own way, and left as it is', source: [
+      'function f() { if (0) function g() {} ; try { return "g:" + g; } catch (e) { return e.constructor.name; } }',
+      'function t() { if (1) function g() { return 3; } return "g():" + g(); }',
+      'console.log(f(), t());',
+    ], out: 'g:undefined g():3' },
+  { name: 'a table declared after its first use: undefined, or the temporal dead zone, as the file has it', source: [
+      'function f() { try { return T[0]; } catch (e) { return "T:" + e.constructor.name; } var T = ["a"]; }',
+      'function g() { try { return M.k; } catch (e) { return "M:" + e.constructor.name; } const M = { k: 1 }; }',
+      'function h() { try { return U[0]; } catch (e) { return "U:" + e.constructor.name; } function U() {} }',
+      'console.log(f(), g(), h());',
+    ], out: 'T:TypeError M:ReferenceError undefined' },
+  { name: 'a table declared after a statement that runs: nothing of it is treated as a constant, and the file answers as it did', source: [
+      'let side = 0;',
+      'function before() { side += 1; return 0; }',
+      'before();',
+      'const T = ["a"], M = { k: "v" };',
+      'const run = () => { try { return T[0] + M.k + T[side]; } catch (e) { return e.constructor.name; } };',
+      'Object.defineProperty(M, "k", { get() { side += 1; return "got"; } });',
+      'console.log(run(), side);',
+    ], out: 'agotundefined 2' },
+  { name: 'a string that was no directive does not become one: a `;` removed before "use strict", a branch without its if', source: [
+      '; "use strict"; try { a1 = 1; out.push("top-sloppy"); } catch (e) { out.push("top-strict"); }',
+      '"dir"; ; "use strict"; try { a2 = 1; out.push("second-sloppy"); } catch (e) { out.push("second-strict"); }',
+      'function f() { if (true) "use strict"; try { a3 = 1; return "branch-sloppy"; } catch (e) { return "branch-strict"; } }',
+      'function g() { if (true) { "use strict"; } try { a4 = 1; return "block-sloppy"; } catch (e) { return "block-strict"; } }',
+      'function h() { if (0) { done = 1; } "use strict"; try { a5 = 1; return "after-sloppy"; } catch (e) { return "after-strict"; } }',
+      'out.push(f(), g(), h()); console.log(out.join(","));',
+    ], head: 'const out = [];', out: 'top-sloppy,second-sloppy,branch-sloppy,block-sloppy,after-sloppy' },
+  { name: '`undefined` as a name of its own', source: [
+      'function f(undefined) { return void 0; }',
+      'const g = function (undefined) { return undefined || "or"; };',
+      'function h(undefined) { return false ? 1 : undefined; }',
+      'console.log(f(5), g(7), h(9));',
+    ], out: 'undefined 7 9' },
+  { name: 'a one-line function whose body reads a free name between its parameters, called with an argument that writes that name', source: [
+      'let free = 3;',
+      'function f0(a, b) { return a + free + b; }',
+      'function f2(a, b) { return free + a * b; }',
+      'function f1(a, b) { return free * 10 + a + b; }',
+      'console.log(f0(30, (free = 9)), f2("5", (free = 9)), f1((free = 1), 2));',
+    ], out: '48 54 13' },
+  { name: 'a body with &&, || or ?? does not evaluate both arguments: a name that is not there must still throw', source: [
+      'function f(a, b) { return a ?? b; }',
+      'function g(a, b) { return a || b; }',
+      'try { console.log(f(1, neverDeclared)); } catch (e) { console.log("f:" + e.constructor.name); }',
+      'try { console.log(g(1, later)); } catch (e) { console.log("g:" + e.constructor.name); } let later = 2;',
+    ], out: 'f:ReferenceError\ng:ReferenceError' },
+  { name: 'what is still inlined, and answers the same: literals, names, an object with a valueOf, a getter in the body left with its call', source: [
+      'let counter = 0;',
+      'const obj = { valueOf() { counter += 10; return 1; } };',
+      'const dep = { get v() { counter += 5; return 1; } };',
+      'function add(a, b) { return a + b; }',
+      'function via(a) { return dep.v + a; }',
+      'function lazy(a, b) { return a ?? b; }',
+      'console.log(add(obj, 2), via((dep.v, 4)), lazy(1, 2), lazy(null, "d"), counter);',
+    ], out: '3 5 1 d 20' },
+  { name: 'a flattened loop whose case declares a name another case reads is left alone; one whose names stay in their case is unrolled', source: [
+      'function across() { var state = "a", log = []; while (true) { switch (state) {',
+      '  case "a": let x = 1; state = "b"; break;',
+      '  case "b": log.push("b" + x); return log.join("");',
+      '} } }',
+      'function local() { var log = []; var outer = 9; var state = "a"; while (true) { switch (state) {',
+      '  case "a": const x = 1; let y = x + 1; log.push(y); state = "b"; break;',
+      '  case "b": return log.join("") + outer;',
+      '} } }',
+      'try { console.log(across()); } catch (e) { console.log("across:" + e.constructor.name); }',
+      'console.log(local());',
+    ], out: 'across:ReferenceError\n29', unrolls: 1 },
+];
+for (const edge of EDGE) {
+  test(`keeps behaviour: ${edge.name}`, OPT, (t) => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ast-edge-'));
+    rm(t, dir);
+    const input = path.join(dir, edge.module ? 'edge.mjs' : 'edge.js');
+    // an ES module prints what it exports; a script prints what it prints
+    const textOf = (file) => spawnSync(process.execPath, edge.module
+      ? ['--input-type=module', '--eval', `import(${JSON.stringify(pathToFileURL(file).href)}).then((m) => console.log(m.answer)).catch((e) => { console.error(e); process.exit(1); })`]
+      : [file], { encoding: 'utf8', timeout: 20000 });
+    fs.writeFileSync(input, [edge.head || '', ...edge.source].filter(Boolean).join('\n') + '\n');
+    const before = textOf(input);
+    assert.strictEqual(before.status, 0, before.stderr);
+    const r = clean(input);
+    rm(t, r.dir);
+    if (edge.module) assert.ok(/\.mjs$/.test(r.output), 'an ES module is written as one');
+    // what the test says the input prints is what the input prints
+    assert.strictEqual(before.stdout.trim(), edge.out, 'the input');
+    const after = textOf(r.output);
+    assert.strictEqual(after.status, 0, after.stderr);
+    assert.strictEqual(after.stdout, before.stdout);
+  });
+}
+
+test('kept in line with what removes: the loop of the unrolled sample is unrolled (the other one of it is refused by its own rule)', OPT, (t) => {
+  // two loops in one file: `across` must stay (it throws), `local` must open (one unroll)
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ast-edge-'));
+  rm(t, dir);
+  const input = path.join(dir, 'edge.js');
+  fs.writeFileSync(input, EDGE[EDGE.length - 1].source.join('\n') + '\n');
+  const r = clean(input, '--passes', 'switch-loop-unroll');
+  rm(t, r.dir);
+  const text = fs.readFileSync(r.output, 'utf8');
+  assert.strictEqual(r.report().stats['switch-loop-unroll'], EDGE[EDGE.length - 1].unrolls, JSON.stringify(r.report().stats));
+  // `local` came apart into a block per state; `across` is still a loop
+  assert.match(text, /function local\(\) \{\n  var log = \[\];\n  var outer = 9;\n  \{\n    const x = 1;/, text.slice(text.indexOf('function local'), text.indexOf('function local') + 160));
+  assert.match(text, /function across\(\) \{\n  var state = "a", log = \[\];\n  while \(true\) \{/);
+});
+
+test('comments: each comment exactly once — before a bare block at the top, in a function, in an if, and in a branch that is removed', OPT, (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ast-once-'));
+  rm(t, dir);
+  const input = path.join(dir, 'once.js');
+  // block comments in the middle of a line, so that a line comment cannot swallow the rest
+  fs.writeFileSync(input, [
+    'const log = [];',
+    'function done(v) { log.push(v); return false; }',
+    '/* c1 */ { done("bare"); }',
+    'function bare() { /* c2 */ { done("in-function"); } } bare();',
+    'if (true) { /* c3 */ { done("then"); } }',
+    'done("side");',
+    'if (false) { /* c4 */ done("never"); }',
+    'console.log(log.join(","));',
+  ].join('\n') + '\n');
+  const before = run(input);
+  const r = clean(input);
+  rm(t, r.dir);
+  const after = run(r.output);
+  assertSameOutput(t, r, before, after);
+  assert.strictEqual(after.stdout.trim(), 'bare,in-function,then,side');
+  const text = fs.readFileSync(r.output, 'utf8');
+  for (const c of [1, 2, 3, 4]) {
+    const count = (text.match(new RegExp(`c${c}\\b`, 'g')) || []).length;
+    assert.strictEqual(count, 1, `comment ${c} is in the cleaned file ${count} times:\n${text}`);
+  }
+  // the comment of the removed branch stays with what takes the branch's place
+  assert.match(text, /\/\* c4 \*\/\n;/);
+});
+
+test('wrong and destructive command lines are refused before anything is written', OPT, (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ast-cli-'));
+  rm(t, dir);
+  const input = path.join(dir, 'in.js');
+  const original = 'const a = 6 * 7, b = 1 + 1;\nconsole.log("hi", a, b);\n';
+  fs.writeFileSync(input, original);
+  const runTool = (args) => spawnSync(process.execPath, [TOOL, ...args], { encoding: 'utf8', timeout: 20000 });
+  // the output naming the input: until v1.9.7 this wrote the cleaned file over the input, exit 0
+  const same = runTool([input, input]);
+  assert.strictEqual(same.status, 2, same.stderr);
+  assert.match(same.stderr, /the output is the input/);
+  fs.symlinkSync(input, path.join(dir, 'link.js'));
+  const viaLink = runTool([path.join(dir, 'link.js'), input]);
+  assert.strictEqual(viaLink.status, 2, viaLink.stderr);
+  fs.rmSync(path.join(dir, 'link.js'));
+  assert.strictEqual(fs.readFileSync(input, 'utf8'), original, 'the input is as it was');
+  // an option without its value, a value that is nothing, an option nobody knows: usage, said
+  for (const [args, expected] of [
+    [[input, 'o.js', '--passes'], /--passes needs a list of passes/],
+    [[input, 'o.js', '--passes', ''], /--passes needs a list of passes/],
+    [[input, 'o.js', '--labels'], /--labels needs a file/],
+    [[input, 'o.js', '--json', 'report.json'], /unknown option --json/],
+    [[input, 'o.js', '--extra'], /unknown option --extra/],
+  ]) {
+    const r = runTool(args);
+    assert.strictEqual(r.status, 2, `${args.join(' ')}: ${r.stderr}`);
+    assert.match(r.stderr, expected, args.join(' '));
+    assert.doesNotMatch(r.stderr, /^\s+at /m, 'a reason, not a stack');
+  }
+  // a labels file that is not there, or not JSON: refused with the reason
+  const none = runTool([input, 'o.js', '--labels', path.join(dir, 'none.json')]);
+  assert.strictEqual(none.status, 1, none.stderr);
+  assert.match(none.stderr, /cannot read the labels file/);
+  fs.writeFileSync(path.join(dir, 'bad.json'), '{ not json');
+  const bad = runTool([input, 'o.js', '--labels', path.join(dir, 'bad.json')]);
+  assert.strictEqual(bad.status, 1, bad.stderr);
+  assert.match(bad.stderr, /is not JSON/);
+  // a label that is no name: said before anything is done about it
+  fs.writeFileSync(path.join(dir, 'labels.json'), JSON.stringify({ label_map: [{ pattern: 'Z.$[5]', label: 'MY LABEL' }, { pattern: 'Z.$[6]', label: 'class' }] }));
+  fs.writeFileSync(path.join(dir, 'z.js'), 'const Z = { $: [] };\nZ.$[5] = function (v) { return v * 5; };\nconsole.log(Z.$[5](2));\n');
+  const z = path.join(dir, 'z.js');
+  const zOut = path.join(dir, 'z.out.js');
+  const labelled = runTool([z, zOut, '--labels', path.join(dir, 'labels.json')]);
+  assert.strictEqual(labelled.status, 2, labelled.stderr);
+  assert.match(labelled.stderr, /MY LABEL, class/);
+  assert.ok(!fs.existsSync(zOut), 'nothing written');
+  assert.ok(!fs.existsSync(path.join(dir, 'o.js')), 'nothing written by any of the refused calls');
+});
+
 // a file nobody here built, as installed with the pipeline's own packages: esprima's distribution
 // file (webpack output, banner comments; kept as a dev dependency for this). Cleaned, it parses and
 // tokenizes what the original does, to the same AST

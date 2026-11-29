@@ -126,8 +126,32 @@ test('a file that is not JavaScript as written: exit 1 with the place, to stderr
   assert.match(missing.stderr, /cannot read/);
 });
 
-test('usage is 1', () => {
-  const r = spawnSync(process.execPath, [TOOL], { encoding: 'utf8' });
-  assert.strictEqual(r.status, 1);
-  assert.match(r.stderr, /^Usage: function_diff\.js/m);
+test('usage is 1: nothing given, and what is wrong is named (the 1.9.7 review: `--top abc`, `--output` without a file and an unknown option were passed over in silence)', () => {
+  const bare = spawnSync(process.execPath, [TOOL], { encoding: 'utf8' });
+  assert.strictEqual(bare.status, 1);
+  assert.match(bare.stderr, /^Usage: function_diff\.js/m);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fdiff-cli-'));
+  try {
+    const a = path.join(dir, 'a.js');
+    fs.writeFileSync(a, 'function sign(x) { return x; }\n');
+    for (const [args, expected] of [
+      [['--top', 'abc'], /--top needs a whole number of 1 or more, not abc/],
+      [['--top', '0'], /whole number of 1 or more, not 0/],
+      [['--top', '-3'], /whole number of 1 or more, not -3/],
+      [['--top', '2.7'], /whole number of 1 or more, not 2\.7/],
+      [['--top'], /--top needs a whole number/],
+      [['--output'], /--output needs a file/],
+      [['--json', 'r.json'], /unknown option --json/],
+    ]) {
+      const r = spawnSync(process.execPath, [TOOL, a, a, ...args], { encoding: 'utf8' });
+      assert.strictEqual(r.status, 1, `${args.join(' ')}: ${r.stderr}`);
+      assert.match(r.stderr, expected, args.join(' '));
+      assert.ok(!/^[^\n]*node:fs/m.test(r.stderr), 'a reason, not a stack');
+    }
+    // an output that cannot be written: said, and the report is not lost on stdout either
+    const r = spawnSync(process.execPath, [TOOL, a, a, '--output', path.join(dir, 'no-such-dir', 'r.json')], { encoding: 'utf8' });
+    assert.strictEqual(r.status, 1);
+    assert.match(r.stderr, /cannot write .*r\.json/);
+    assert.match(r.stderr, /did the report print|ENOENT/);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
