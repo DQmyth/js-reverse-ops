@@ -9,6 +9,14 @@ on:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # 20 is the floor the rest of the repo is checked on. 24 is a line webcrack's native
+        # part is built for (its engines field: Node 22 or 24), so the webcrack-backed
+        # string-table cases are real there. On 20 npm silently skips the optional
+        # dependency and those cases are skipped with that reason; everything else runs.
+        node-version: [20, 24]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -16,13 +24,19 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: ${{ matrix.node-version }}
 
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
+      - name: Install Python dependencies
+        # the cf_* tests need curl_cffi; without it three of them were skipped on every run.
+        # Into the Python that the step above put on PATH (the tests start `python3` by name)
+        run: |
+          python -m pip install -r requirements.txt
+          python3 -c "import curl_cffi, sys; print('curl_cffi', curl_cffi.__version__, 'on Python', sys.version.split()[0])"
       - name: Install Node dependencies
         run: npm install --no-audit --no-fund
 
@@ -49,6 +63,9 @@ jobs:
 
       - name: Unit / property / integration tests
         run: node --test tests/unit/*.test.js tests/property/*.test.js
+
+      - name: Scripts catalog is what the recorded evidence says
+        run: node scripts/generate_scripts_catalog.js --check
 
       - name: Capability gym (M1-M8 end-to-end)
         run: |

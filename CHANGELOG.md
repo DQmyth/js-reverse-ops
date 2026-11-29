@@ -2,6 +2,20 @@
 
 All notable changes to the public `js-reverse-ops` repository will be recorded in this file.
 
+## [1.9.5] - 2026-11-29
+
+### Changed — CI on Node 20 and Node 24
+
+No script and no test changes in this release: the workflow file does. `.github/workflows/public-release-check.yml` runs as a matrix:
+
+- **Node 20 and Node 24.** webcrack, the engine behind `recover_string_table.js` (an optional dependency), declares Node 22 or 24. On the Node 20 line `npm install` skips it silently, so every test that needs it was skipped — on every CI run since v1.8.5. On the Node 24 line they run.
+- **the Python dependency is installed** (`requirements.txt`: curl_cffi). The three tests of `cf_fetch_with_clearance.py` need it and were skipped on every run for the same reason.
+- **the scripts catalog is checked** against the recorded evidence, as the release pipeline checks it.
+
+What was skipped on the Node 20 line of v1.9.4, 17 of 261, and what becomes of it: 9 that need webcrack — 8 run on the Node 24 line (the ninth wants a Node outside webcrack's engines, and stays skipped there); 3 that need curl_cffi run on both lines; 5 are skipped in the public bundle by design (two of a generator and two of an exporter that ship with the private workspace only, and one that needs a manifest the bundle does not carry).
+
+Until this release the workflow file could not be pushed from the machine that releases: its HTTPS credential is an OAuth token without the `workflow` scope. The push went over SSH, with the account's own key.
+
 ## [1.9.4] - 2026-11-29
 
 ### Changed — the AST pipeline reads the syntax of current code
