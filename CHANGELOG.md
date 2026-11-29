@@ -2,6 +2,18 @@
 
 All notable changes to the public `js-reverse-ops` repository will be recorded in this file.
 
+## [1.9.6] - 2026-11-29
+
+### Fixed — one test helper, found by the Node 24 line of CI on its first run
+
+`the documented chain holds: recover_string_table.js → run_ast_pipeline.js, on real javascript-obfuscator output` was skipped on the Node 24 line of v1.9.5 with "needs webcrack", while seven other tests that need webcrack ran and passed on the same runner.
+
+The test looked for webcrack in the npx cache first, and took a missing cache directory for "not installed" — which it is on every clean clone and every runner. It ran on the machine that wrote it only because an npx cache exists there.
+
+webcrack installed under the repo (`npm install`) is found first now. Reproduced and checked on a clone of v1.9.5 with webcrack in its `node_modules` and a HOME without an npx cache: the v1.9.5 test skips there, the v1.9.6 one runs and passes; with webcrack absent, it skips with its reason.
+
+No script changes.
+
 ## [1.9.5] - 2026-11-29
 
 ### Changed — CI on Node 20 and Node 24

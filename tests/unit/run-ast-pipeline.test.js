@@ -511,16 +511,23 @@ test('an ES module (import / export in it): cleaned as an ES module, with a word
 
 // 5. the documented chain
 
-// locate webcrack the way recover-string-table.test.js does, without importing that file
+// where the subject's `require('webcrack')` lands: under the repo after `npm install` (the path the
+// script is given), else in an npx cache. The first run of the Node 24 line of CI (v1.9.5) found
+// this test skipped there with webcrack installed in the checkout: the npx cache was looked into
+// first, and a missing cache directory meant "not found" — on every clean clone and every runner.
+// It had run on the machine that writes these tests only because that machine has such a cache
 function webcrackNodePath() {
-  const npx = path.join(os.homedir(), '.npm', '_npx');
+  try {
+    createRequire(path.join(__dirname, '..', '..', 'noop.js')).resolve('webcrack');
+    return '';
+  } catch (_err) { /* not under the repo: an npx cache, if there is one */ }
   let caches = [];
-  try { caches = fs.readdirSync(npx); } catch (_err) { return null; }
+  try { caches = fs.readdirSync(path.join(os.homedir(), '.npm', '_npx')); } catch (_err) { return null; }
   for (const cache of caches) {
-    const modules = path.join(npx, cache, 'node_modules');
+    const modules = path.join(os.homedir(), '.npm', '_npx', cache, 'node_modules');
     if (fs.existsSync(path.join(modules, 'webcrack', 'package.json'))) return modules;
   }
-  try { createRequire(path.join(__dirname, '..', '..', 'noop.js')).resolve('webcrack'); return ''; } catch (_err) { return null; }
+  return null;
 }
 function onSupportedNode() {
   const major = Number(process.versions.node.split('.')[0]);
