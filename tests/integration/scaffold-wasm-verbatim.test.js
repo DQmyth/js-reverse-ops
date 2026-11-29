@@ -10,10 +10,12 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 
 const ROOT = path.join(__dirname, '..', '..');
-// banned-token-safe path assembly (leak gate): the recorded module lives under
-// a private case dir whose name must not appear literally in this file
-const CASE31 = ['yuanren', 'xue_', 'match'].join(''); // case-workspace dir name (split literal)
-const CASE31_WASM = path.join(os.homedir(), 'Desktop', 'code', 'zhipu', 'codex', CASE31, 'match31', 'challenge.wasm');
+// where the recorded module is: from the environment (JSRO_CASE31_WASM=/path/to/challenge.wasm),
+// or — in the workspace that writes this collection, never in the public copy — from a helper
+// the export leaves out (tests/helpers/private-samples.js). Nothing of any machine's file layout
+// is written here (until v1.9.7 a path under a home directory was, with the name of a private
+// directory beside it split into parts so that the scanner would not see it)
+const CASE31_WASM = (process.env.JSRO_CASE31_WASM || (() => { try { return require('../helpers/private-samples').topic31Wasm; } catch (_err) { return ''; } })());
 const TOOL = path.join(ROOT, 'scripts', 'scaffold_wasm_verbatim.js');
 
 function buildSyntheticWasm() {
@@ -52,7 +54,7 @@ test('scaffold_wasm_verbatim: synthetic module -> harness runs, stubs enumerated
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('scaffold_wasm_verbatim: recorded topic-31 module (when cached locally) end-to-end', { skip: !fs.existsSync(CASE31_WASM) ? 'topic-31 module not present on this machine' : false }, () => {
+test('scaffold_wasm_verbatim: recorded topic-31 module (when its file is given) end-to-end', { skip: !CASE31_WASM || !fs.existsSync(CASE31_WASM) ? 'the recorded topic-31 module is not here: set JSRO_CASE31_WASM to its file' : false }, () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wv31-'));
   try {
     const meta = JSON.parse(execFileSync('node', [TOOL, CASE31_WASM, '--out', dir], { encoding: 'utf8' }));

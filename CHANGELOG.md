@@ -2,6 +2,16 @@
 
 All notable changes to the public `js-reverse-ops` repository will be recorded in this file.
 
+## [1.9.8] - 2026-11-29
+
+### Fixed — the data scan of the review, after v1.9.7 was pushed
+
+Scanning every file of the pushed tree for what belongs to the machine that writes this repository — not only for the words the leak gate bans — found one integration test that held a path of this machine, under a home directory, with the name of a private directory beside it; that name was split into string parts so that the scanner would not read it. It had been in the public repository since v1.3.3 (the 9th of November).
+
+The path is not in the file any more. Where the recorded module is comes from the environment (`JSRO_CASE31_WASM=/path/to/challenge.wasm`), and in the workspace that writes this collection from a helper the export leaves out (`tests/helpers/private-samples.js`); where neither is given, the test skips and says what to set. This test passes on that workspace as before.
+
+What the scan leaves open, for the owner of the repository to decide: the path is out of the files, but **the history of the public repository keeps it from v1.3.3 to v1.9.7** — it goes away only if the history is rewritten. And the public tree still carries, split into string parts, the names its leak scanner bans — in the scanner's own list of patterns, and in tests that hold something against those names. A reader puts the parts together in a moment; splitting them keeps a keyword search from finding the names, and does nothing more. Nothing was changed there in this release.
+
 ## [1.9.7] - 2026-11-29
 
 ### Three reviews of 1.9.4–1.9.6
