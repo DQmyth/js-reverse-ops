@@ -12,6 +12,10 @@ const fs = require('fs');
 const path = require('path');
 const { connect, getJson, pickTarget } = require('./cdp_minibrowser.js');
 
+const USAGE = 'usage: session_snapshot.js dump|restore|list --label <name> [--target substr]';
+const { help, usage } = require('./lib/usage');
+help(USAGE);
+
 const SNAP_DIR = path.join(__dirname, '..', 'session-snapshots');
 const argv = process.argv.slice(2);
 const cmd = argv[0];
@@ -76,6 +80,6 @@ function list() {
   if (cmd === 'dump') await dump();
   else if (cmd === 'restore') await restore();
   else if (cmd === 'list') list();
-  else { console.error('usage: session_snapshot.js dump|restore|list --label <name> [--target substr]'); process.exit(2); }
+  else { usage(USAGE, 2); }
   process.exit(0);
 })().catch(e => { console.error('ERR:', e.message); process.exit(1); });

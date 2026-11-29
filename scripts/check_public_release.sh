@@ -6,6 +6,16 @@ set -euo pipefail
 repo_root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$repo_root"
 
+# `--help` on the line: the usage on stdout, exit 0, and nothing else runs — as every script of
+# this collection answers (scripts/lib/usage.js for the JavaScript ones)
+case "${1:-}" in
+  --help|-h)
+    echo "Usage: bash scripts/check_public_release.sh [--scan-only]"
+    echo "  (no option)   the whole check: repository state, the sensitive scan, the required files, each script's syntax"
+    echo "  --scan-only   the sensitive scan alone; JSRO_BANNED_PATTERNS_FILE hands over the patterns that are not written here"
+    exit 0 ;;
+esac
+
 sensitive_scan() {
   # What anyone knows to look for is written here: credentials in header form, token shapes, home
   # paths. What names anything particular — the words, hosts and URL shapes a target of this

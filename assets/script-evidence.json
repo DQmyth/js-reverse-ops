@@ -1,9 +1,10 @@
 {
   "schema": "js-reverse-ops-script-evidence-v1",
-  "method": "Each test file run with tests/helpers/trace-script-spawns.js preloaded: one line per child process started and per scripts/ file require()d; records from failing test files dropped. A script is graded by the best input any surviving record shows it was run on.",
+  "method": "Each test file run with tests/helpers/trace-script-spawns.js preloaded: one line per child process started and per scripts/ file require()d; records from failing test files dropped. A start counts as a run unless the line held nothing but --help (a request for the usage: the tier below the runs) or was a syntax check (node --check, bash -n, py_compile: counted as nothing). A script is graded by the best input any surviving record shows it was run on.",
   "tier_definitions": {
     "real-sample": "run by a passing test on output of a third-party tool (tests/fixtures/provenance.json names it)",
     "input-not-from-a-tool": "run by a passing test, but only on plain, hand-written, temporary or rebuilt input",
+    "usage-only": "started by a passing test only as `--help`: it loads and prints its usage; no test ever gave it an input (it says the script starts, not what it does)",
     "untested": "no test starts it"
   },
   "tiers": {
@@ -68,7 +69,7 @@
       "verify_browser_mcp_smoke_record.js",
       "wasm_triage.js"
     ],
-    "untested": [
+    "usage-only": [
       "analyze_external_static.js",
       "annotate_vm_slots.js",
       "apply_vm_labels.js",
@@ -181,7 +182,8 @@
       "validate_vm_trampoline_patch.js",
       "verify_cf_solve_capability.sh",
       "verify_recaptcha_capability.py"
-    ]
+    ],
+    "untested": []
   },
   "environment": {
     "node": "v24.2.0",
@@ -190,33 +192,46 @@
     "complete": true
   },
   "tests": {
-    "total": 25,
-    "passed": 25,
+    "total": 29,
+    "passed": 29,
     "failed": []
   },
   "counts": {
     "real-sample": 12,
     "input-not-from-a-tool": 45,
-    "untested": 112
+    "usage-only": 112,
+    "untested": 0
   },
   "scripts": {
     "analyze_external_static.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "annotate_vm_slots.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "apply_vm_labels.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "assess_delivery_readiness.js": {
       "tier": "input-not-from-a-tool",
@@ -225,14 +240,22 @@
         "tests/integration/end-to-end.test.js"
       ],
       "inputs": {
-        "temp": 6
-      }
+        "temp": 12
+      },
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "assess_external_bundle.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "assess_static_recovery_truth.js": {
       "tier": "input-not-from-a-tool",
@@ -241,72 +264,117 @@
         "tests/integration/end-to-end.test.js"
       ],
       "inputs": {
-        "temp": 2
-      }
+        "temp": 4
+      },
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "audit_browser_free.py": {
       "tier": "input-not-from-a-tool",
-      "runs": 6,
+      "runs": 7,
       "tests": [
-        "tests/unit/audit-browser-free.test.js"
+        "tests/unit/audit-browser-free.test.js",
+        "tests/unit/scripts-syntax.test.js"
       ],
       "inputs": {
-        "temp": 10
-      }
+        "temp": 11
+      },
+      "usage_runs": 1,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "augment_vm_opcode_semantics.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "benchmark_external_corpus.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "benchmark_reverse_skill.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "bootstrap_external_bundle.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "build_archival_antidebug_report.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "build_archival_evidence_package.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "build_archival_solver_provenance.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "build_benchmark_corpus.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "build_claim_set.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "build_hook_action_plan.js": {
       "tier": "input-not-from-a-tool",
@@ -315,8 +383,12 @@
         "tests/integration/end-to-end.test.js"
       ],
       "inputs": {
-        "temp": 14
-      }
+        "temp": 28
+      },
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "build_hook_execution_runbook.js": {
       "tier": "input-not-from-a-tool",
@@ -325,50 +397,82 @@
         "tests/integration/end-to-end.test.js"
       ],
       "inputs": {
-        "temp": 14
-      }
+        "temp": 28
+      },
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "build_mcp_execution_context.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "build_mcp_execution_guide.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "build_provenance_graph.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "build_risk_summary.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "capture_default_receiver_runtime.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "cdp_minibrowser.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 4,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "cf_clearance_harvest.py": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 1,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "cf_fetch_with_clearance.py": {
       "tier": "input-not-from-a-tool",
@@ -378,7 +482,11 @@
       ],
       "inputs": {
         "temp": 5
-      }
+      },
+      "usage_runs": 1,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "cf_gate_triage.js": {
       "tier": "input-not-from-a-tool",
@@ -386,49 +494,81 @@
       "tests": [
         "tests/unit/cf-gate-triage.test.js"
       ],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "check_debug_browser.sh": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 1,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "check_js_reverse_ops_deps.py": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 1,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "check_local_js_reverse_mcp.py": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 1,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "check_public_release.sh": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 1,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "classify_reverse_pattern.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "collect_target_code.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "compare_external_replay_to_runtime.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "compare_external_skill_matrix.js": {
       "tier": "input-not-from-a-tool",
@@ -436,13 +576,21 @@
       "tests": [
         "tests/integration/end-to-end.test.js"
       ],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "compare_mcp_execution_records.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "decode_eval_wrapper.js": {
       "tier": "input-not-from-a-tool",
@@ -451,10 +599,14 @@
         "tests/unit/eval-packer.test.js"
       ],
       "inputs": {
-        "reimplemented": 2,
-        "temp": 11,
-        "plain": 1
-      }
+        "reimplemented": 4,
+        "temp": 22,
+        "plain": 2
+      },
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "decode_string_array_runtime.js": {
       "tier": "real-sample",
@@ -464,16 +616,24 @@
         "tests/unit/decode-string-array-runtime.test.js"
       ],
       "inputs": {
-        "real": 11,
-        "temp": 6,
-        "plain": 7
-      }
+        "real": 22,
+        "temp": 12,
+        "plain": 14
+      },
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "detect_env_divergence.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "detect_indirect_eval_scope.js": {
       "tier": "input-not-from-a-tool",
@@ -483,8 +643,12 @@
         "tests/unit/core-surfaces.test.js"
       ],
       "inputs": {
-        "temp": 2
-      }
+        "temp": 4
+      },
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "detect_obfuscation_family.js": {
       "tier": "input-not-from-a-tool",
@@ -492,7 +656,11 @@
       "tests": [
         "tests/performance/perf-smoke.test.js"
       ],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "diagnose_replay_failure.js": {
       "tier": "input-not-from-a-tool",
@@ -501,8 +669,12 @@
         "tests/integration/end-to-end.test.js"
       ],
       "inputs": {
-        "example": 4
-      }
+        "example": 8
+      },
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "diagnose_runtime_capture_gaps.js": {
       "tier": "input-not-from-a-tool",
@@ -511,38 +683,62 @@
         "tests/integration/end-to-end.test.js"
       ],
       "inputs": {
-        "temp": 2
-      }
+        "temp": 4
+      },
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "diff_builds.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "diff_claim_sets.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "dispatch_composite_workflow.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "drift_summary.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "execute_adapter_branches.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "explain_public_release_risk.js": {
       "tier": "input-not-from-a-tool",
@@ -550,7 +746,11 @@
       "tests": [
         "tests/integration/end-to-end.test.js"
       ],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "export_public_skill.js": {
       "tier": "input-not-from-a-tool",
@@ -561,19 +761,31 @@
       ],
       "inputs": {
         "temp": 1
-      }
+      },
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "export_runtime_evidence.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "extract_dispatch_adapter_contract.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "extract_iocs.js": {
       "tier": "real-sample",
@@ -582,8 +794,12 @@
         "tests/unit/locate-extractors.test.js"
       ],
       "inputs": {
-        "real": 6
-      }
+        "real": 12
+      },
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "extract_module_entry_contract.js": {
       "tier": "real-sample",
@@ -592,11 +808,15 @@
         "tests/unit/module-graph.test.js"
       ],
       "inputs": {
-        "real": 8,
-        "plain": 1,
-        "temp": 3,
-        "unregistered": 1
-      }
+        "real": 16,
+        "plain": 2,
+        "temp": 6,
+        "unregistered": 2
+      },
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "extract_packed_eval_payload.js": {
       "tier": "input-not-from-a-tool",
@@ -605,16 +825,24 @@
         "tests/unit/eval-packer.test.js"
       ],
       "inputs": {
-        "reimplemented": 2,
-        "temp": 3,
-        "plain": 1
-      }
+        "reimplemented": 4,
+        "temp": 6,
+        "plain": 2
+      },
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "extract_page_contract.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "extract_request_contract.js": {
       "tier": "real-sample",
@@ -623,8 +851,12 @@
         "tests/unit/locate-extractors.test.js"
       ],
       "inputs": {
-        "real": 6
-      }
+        "real": 12
+      },
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "extract_request_neighborhood.js": {
       "tier": "real-sample",
@@ -633,14 +865,22 @@
         "tests/unit/locate-extractors.test.js"
       ],
       "inputs": {
-        "real": 2
-      }
+        "real": 4
+      },
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "extract_second_stage_dispatcher.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "extract_tail_contract.js": {
       "tier": "real-sample",
@@ -649,60 +889,97 @@
         "tests/unit/locate-extractors.test.js"
       ],
       "inputs": {
-        "real": 6
-      }
+        "real": 12
+      },
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "extract_vm_flag_schema.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "extract_vm_object_provenance.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "extract_vm_opcode_semantics.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "extract_vm_state_table.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "extract_vm_string_corpus.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "fingerprint_env_gated_crypto.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "function_diff.js": {
       "tier": "input-not-from-a-tool",
-      "runs": 30,
+      "runs": 32,
       "tests": [
+        "tests/unit/cli-usage.test.js",
         "tests/unit/function-diff.test.js"
       ],
       "inputs": {
-        "temp": 30
-      }
+        "temp": 60
+      },
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "generate_capability_scorecard.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "generate_capability_truth_scorecard.js": {
       "tier": "input-not-from-a-tool",
@@ -710,13 +987,21 @@
       "tests": [
         "tests/unit/capability-truth-scorecard.test.js"
       ],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "generate_default_receiver_probe.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "generate_domain_handoff_plan.js": {
       "tier": "input-not-from-a-tool",
@@ -724,19 +1009,31 @@
       "tests": [
         "tests/integration/end-to-end.test.js"
       ],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "generate_market_gap_scorecard.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "generate_public_router_docs.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "generate_replay_delivery_client.js": {
       "tier": "input-not-from-a-tool",
@@ -745,14 +1042,22 @@
         "tests/integration/end-to-end.test.js"
       ],
       "inputs": {
-        "temp": 1
-      }
+        "temp": 2
+      },
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "generate_report.py": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 1,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "generate_scripts_catalog.js": {
       "tier": "input-not-from-a-tool",
@@ -760,7 +1065,11 @@
       "tests": [
         "tests/unit/scripts-catalog.test.js"
       ],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "generate_task_lane_plan.js": {
       "tier": "input-not-from-a-tool",
@@ -769,42 +1078,67 @@
         "tests/integration/end-to-end.test.js"
       ],
       "inputs": {
-        "example": 3
-      }
+        "example": 6
+      },
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "gym_generate_targets.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "gym_generic_solver.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "gym_run.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "har_to_bundle.js": {
       "tier": "input-not-from-a-tool",
-      "runs": 2,
+      "runs": 4,
       "tests": [
-        "tests/integration/capability-additions.test.js"
+        "tests/integration/capability-additions.test.js",
+        "tests/unit/cli-usage.test.js"
       ],
       "inputs": {
-        "temp": 2
-      }
+        "temp": 4
+      },
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "harvest_pattern_case.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "hook_vm_interpreter_catch.js": {
       "tier": "input-not-from-a-tool",
@@ -813,102 +1147,160 @@
         "tests/property/iron-rules.test.js"
       ],
       "inputs": {
-        "temp": 10
-      }
+        "temp": 20
+      },
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "ingest_external_challenge_success.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "ingest_external_public_facts.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "ingest_external_replay_validation.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "ingest_external_runtime_evidence.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "ingest_external_source_snapshot.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "ingest_hook_evidence.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "ingest_local_harness_result.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "ingest_mcp_execution_record.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "init_bundle_worklog.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "init_external_sample.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "inspect_module_hybrid.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "inspect_obfuscation_family.js": {
       "tier": "real-sample",
-      "runs": 469,
+      "runs": 569,
       "tests": [
+        "tests/integration/collection-behaviour.test.js",
         "tests/integration/end-to-end.test.js",
         "tests/property/pipeline-behaviour.test.js",
         "tests/unit/eval-packer.test.js",
         "tests/unit/inspect-obfuscation-family.test.js",
         "tests/unit/module-graph.test.js",
+        "tests/unit/pipeline-current-syntax.test.js",
         "tests/unit/plan-static-toolchain.test.js",
         "tests/unit/run-ast-pipeline.test.js",
         "tests/unit/token-scanner.test.js",
         "tests/unit/unbundle.test.js"
       ],
       "inputs": {
-        "real": 119,
-        "reimplemented": 2,
-        "plain": 6,
-        "temp": 6,
-        "unregistered": 1
-      }
+        "real": 238,
+        "reimplemented": 4,
+        "plain": 12,
+        "temp": 12,
+        "unregistered": 2
+      },
+      "usage_runs": 10,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "install_local.sh": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 1,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "js_reverse_ops.js": {
       "tier": "input-not-from-a-tool",
@@ -917,32 +1309,52 @@
         "tests/integration/end-to-end.test.js"
       ],
       "inputs": {
-        "example": 13
-      }
+        "example": 26
+      },
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "jsro.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "label_vm_semantics.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "make_release.sh": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 1,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "manage_external_corpus.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "map_case_to_pattern.js": {
       "tier": "input-not-from-a-tool",
@@ -952,37 +1364,61 @@
         "tests/performance/perf-smoke.test.js",
         "tests/unit/core-surfaces.test.js"
       ],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "materialize_mcp_call_payload.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "normalize_external_bundle_state.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "normalize_paused_request_locals.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "normalize_task_artifacts.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "operator_review.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "plan_browser_mcp_smoke.js": {
       "tier": "input-not-from-a-tool",
@@ -990,7 +1426,11 @@
       "tests": [
         "tests/integration/end-to-end.test.js"
       ],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "plan_env_patch_from_divergence.js": {
       "tier": "input-not-from-a-tool",
@@ -998,7 +1438,11 @@
       "tests": [
         "tests/integration/end-to-end.test.js"
       ],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "plan_static_toolchain.js": {
       "tier": "real-sample",
@@ -1009,39 +1453,63 @@
         "tests/unit/plan-static-toolchain.test.js"
       ],
       "inputs": {
-        "real": 14,
-        "temp": 2
-      }
+        "real": 28,
+        "temp": 4
+      },
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "prepare_external_replay_validation.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "prepare_local_harness_plan.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "prepare_mcp_execution_record_template.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "prepare_request_var_capture.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "profile_page_family.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "promote_delivery_evidence.js": {
       "tier": "input-not-from-a-tool",
@@ -1050,21 +1518,33 @@
         "tests/integration/end-to-end.test.js"
       ],
       "inputs": {
-        "temp": 5,
-        "example": 7
-      }
+        "temp": 10,
+        "example": 14
+      },
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "publish_release.sh": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 1,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "re_loop_bundle.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "recommend_next_action.js": {
       "tier": "input-not-from-a-tool",
@@ -1073,26 +1553,42 @@
         "tests/integration/end-to-end.test.js"
       ],
       "inputs": {
-        "temp": 1
-      }
+        "temp": 2
+      },
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "reconcile_external_replay_verification.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "record_local_harness_result.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "record_mcp_execution_results.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "recover_string_table.js": {
       "tier": "real-sample",
@@ -1103,56 +1599,87 @@
       ],
       "inputs": {
         "plain": 8,
-        "temp": 57,
-        "real": 21,
+        "temp": 58,
+        "real": 22,
         "synthetic": 5,
         "unregistered": 1
-      }
+      },
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "refresh_public_release.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "render_labeled_vm_snippet.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "replay_scaffold.py": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 1,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "run_ast_pipeline.js": {
       "tier": "real-sample",
-      "runs": 238,
+      "runs": 438,
       "tests": [
+        "tests/integration/collection-behaviour.test.js",
         "tests/integration/end-to-end.test.js",
         "tests/property/pipeline-behaviour.test.js",
+        "tests/unit/cli-usage.test.js",
+        "tests/unit/pipeline-current-syntax.test.js",
         "tests/unit/run-ast-pipeline.test.js"
       ],
       "inputs": {
-        "real": 17,
-        "temp": 209,
-        "reimplemented": 1,
-        "plain": 2
-      }
+        "temp": 648,
+        "real": 150,
+        "reimplemented": 4,
+        "plain": 52
+      },
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "run_composite_workflow.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "run_live_validation.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "run_mcp_delivery_loop.js": {
       "tier": "input-not-from-a-tool",
@@ -1161,9 +1688,13 @@
         "tests/integration/end-to-end.test.js"
       ],
       "inputs": {
-        "example": 2,
-        "temp": 1
-      }
+        "example": 4,
+        "temp": 2
+      },
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "run_playbook.js": {
       "tier": "input-not-from-a-tool",
@@ -1172,9 +1703,13 @@
         "tests/integration/end-to-end.test.js"
       ],
       "inputs": {
-        "temp": 8,
-        "example": 7
-      }
+        "temp": 16,
+        "example": 14
+      },
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "run_public_benchmarks.js": {
       "tier": "input-not-from-a-tool",
@@ -1182,7 +1717,11 @@
       "tests": [
         "tests/integration/end-to-end.test.js"
       ],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "run_trigger_evals.js": {
       "tier": "input-not-from-a-tool",
@@ -1191,31 +1730,51 @@
         "tests/integration/end-to-end.test.js",
         "tests/performance/perf-smoke.test.js"
       ],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "sample_via_fetch_injection.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "scaffold_env_prelude.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "scaffold_external_replay.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "scaffold_form_obfuscation_replay.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "scaffold_hook_profile.js": {
       "tier": "input-not-from-a-tool",
@@ -1224,15 +1783,23 @@
         "tests/integration/end-to-end.test.js"
       ],
       "inputs": {
-        "example": 7,
-        "temp": 7
-      }
+        "example": 14,
+        "temp": 14
+      },
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "scaffold_proxy_rpc_delivery.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "scaffold_signer_service.js": {
       "tier": "input-not-from-a-tool",
@@ -1241,8 +1808,12 @@
         "tests/integration/capability-additions.test.js"
       ],
       "inputs": {
-        "temp": 1
-      }
+        "temp": 2
+      },
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "scaffold_verbatim_harness.js": {
       "tier": "input-not-from-a-tool",
@@ -1251,8 +1822,12 @@
         "tests/property/iron-rules.test.js"
       ],
       "inputs": {
-        "temp": 12
-      }
+        "temp": 24
+      },
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "scaffold_wasm_verbatim.js": {
       "tier": "input-not-from-a-tool",
@@ -1261,8 +1836,12 @@
         "tests/integration/scaffold-wasm-verbatim.test.js"
       ],
       "inputs": {
-        "temp": 3
-      }
+        "temp": 6
+      },
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "select_anti_detection_profile.js": {
       "tier": "input-not-from-a-tool",
@@ -1270,67 +1849,111 @@
       "tests": [
         "tests/integration/end-to-end.test.js"
       ],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "select_executable_mcp_actions.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "serve_form_challenge_fixture.py": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 1,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "session_snapshot.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "simulate_vm_slots.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "start_debug_browser.sh": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 1,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "start_local_js_reverse_mcp.sh": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 1,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "suggest_js_reverse_ops_repairs.py": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 1,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "summarize_default_branch_helpers.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "summarize_paused_request_locals.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "test_scaffold_verbatim_harness.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "trace_module_graph.js": {
       "tier": "real-sample",
@@ -1339,29 +1962,45 @@
         "tests/unit/module-graph.test.js"
       ],
       "inputs": {
-        "plain": 3,
-        "unregistered": 9,
-        "real": 5,
-        "temp": 10
-      }
+        "plain": 6,
+        "unregistered": 18,
+        "real": 10,
+        "temp": 20
+      },
+      "usage_runs": 6,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "trace_script_evidence.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "trace_vm_receiver_flow.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "triage_js.sh": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 1,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "unbundle.js": {
       "tier": "real-sample",
@@ -1371,17 +2010,25 @@
         "tests/unit/unbundle.test.js"
       ],
       "inputs": {
-        "real": 86,
-        "temp": 55,
-        "plain": 3,
-        "reimplemented": 1
-      }
+        "real": 172,
+        "temp": 110,
+        "plain": 6,
+        "reimplemented": 2
+      },
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "update_pattern_index_stats.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "validate_delivery_artifacts.js": {
       "tier": "input-not-from-a-tool",
@@ -1390,8 +2037,12 @@
         "tests/integration/end-to-end.test.js"
       ],
       "inputs": {
-        "temp": 6
-      }
+        "temp": 12
+      },
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "validate_domain_handoff_record.js": {
       "tier": "input-not-from-a-tool",
@@ -1399,7 +2050,11 @@
       "tests": [
         "tests/integration/end-to-end.test.js"
       ],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "validate_evidence_state_transitions.js": {
       "tier": "input-not-from-a-tool",
@@ -1408,8 +2063,12 @@
         "tests/integration/end-to-end.test.js"
       ],
       "inputs": {
-        "temp": 4
-      }
+        "temp": 8
+      },
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "validate_replay_delivery_client.js": {
       "tier": "input-not-from-a-tool",
@@ -1418,20 +2077,32 @@
         "tests/integration/end-to-end.test.js"
       ],
       "inputs": {
-        "temp": 1
-      }
+        "temp": 2
+      },
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "validate_vm_bind_patch.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "validate_vm_trampoline_patch.js": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "verify_browser_mcp_smoke_record.js": {
       "tier": "input-not-from-a-tool",
@@ -1439,19 +2110,31 @@
       "tests": [
         "tests/integration/end-to-end.test.js"
       ],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "verify_cf_solve_capability.sh": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 1,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "verify_recaptcha_capability.py": {
-      "tier": "untested",
+      "tier": "usage-only",
       "runs": 0,
       "tests": [],
-      "inputs": {}
+      "inputs": {},
+      "usage_runs": 1,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     },
     "wasm_triage.js": {
       "tier": "input-not-from-a-tool",
@@ -1460,8 +2143,12 @@
         "tests/integration/capability-additions.test.js"
       ],
       "inputs": {
-        "temp": 1
-      }
+        "temp": 2
+      },
+      "usage_runs": 2,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js"
+      ]
     }
   }
 }

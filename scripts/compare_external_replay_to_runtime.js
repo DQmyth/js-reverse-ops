@@ -1,11 +1,14 @@
 #!/usr/bin/env node
+// compare_external_replay_to_runtime — compare method, URL, fields and status of a replay validation JSON with the runtime request in a bundle dir's evidence.json; prints match flags and parity_candidate as JSON.
 const fs = require('fs');
 const path = require('path');
 
+const USAGE = 'Usage: compare_external_replay_to_runtime.js --bundle-dir <dir> --validation-json <file> [--output <file>]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: compare_external_replay_to_runtime.js --bundle-dir <dir> --validation-json <file> [--output <file>]');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 const args = process.argv.slice(2);
 if (!args.length) usage();

@@ -1,10 +1,14 @@
 #!/usr/bin/env node
+// label_vm_semantics — tag the dispatcher excerpts of a second-stage-dispatcher JSON with semantic labels (fixed patterns plus
+// sibling opcode-semantics and object-provenance labels) and print (also saved with --output) the label map and tagged excerpts as JSON.
 const fs = require('fs');
 
+const USAGE = 'Usage: label_vm_semantics.js <dispatcher.json> [--output <result.json>]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: label_vm_semantics.js <dispatcher.json> [--output <result.json>]');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 if (process.argv.length < 3) usage();
 

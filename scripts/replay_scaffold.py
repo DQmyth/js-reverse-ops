@@ -5,6 +5,13 @@ import json
 import sys
 from pathlib import Path
 
+USAGE = 'Usage: replay_scaffold.py <evidence.json> <output.py>'
+# `--help` anywhere on the line: the usage on stdout, exit 0, and nothing else runs — as every
+# script of this collection answers (scripts/lib/usage.js for the JavaScript ones)
+if '--help' in sys.argv[1:] or '-h' in sys.argv[1:]:
+    print(USAGE)
+    sys.exit(0)
+
 TEMPLATE = '''import json
 import time
 import hashlib
@@ -56,7 +63,7 @@ if __name__ == "__main__":
 
 def main():
     if len(sys.argv) != 3:
-        print("Usage: replay_scaffold.py <evidence.json> <output.py>", file=sys.stderr)
+        print(USAGE, file=sys.stderr)
         return 1
 
     evidence = json.loads(Path(sys.argv[1]).read_text(encoding='utf-8'))

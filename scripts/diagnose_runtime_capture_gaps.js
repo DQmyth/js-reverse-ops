@@ -1,14 +1,17 @@
 #!/usr/bin/env node
+// diagnose_runtime_capture_gaps — match notes, a hook profile and hook evidence against the runtime-capture surface model to rank uncaptured surfaces and recommend hook presets; prints Markdown, or JSON with --json.
 
 const fs = require('fs');
 const path = require('path');
 
 const rootDir = path.resolve(__dirname, '..');
 
+const USAGE = 'Usage: diagnose_runtime_capture_gaps.js [--notes <text-or-file>] [--profile <hook-profile.json>] [--evidence <evidence.json>] [--json]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: diagnose_runtime_capture_gaps.js [--notes <text-or-file>] [--profile <hook-profile.json>] [--evidence <evidence.json>] [--json]');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 function parseArgs(argv) {
   const args = { notes: '', profile: '', evidence: '', json: false };

@@ -4,8 +4,13 @@
 // Usage: node scripts/detect_obfuscation_family.js <file> [--json]
 const fs = require('fs');
 const path = require('path');
+
+const USAGE = 'usage: detect_obfuscation_family.js <file> [--json]';
+const { help, usage } = require('./lib/usage');
+help(USAGE);
+
 const file = process.argv[2];
-if (!file) { console.error('usage: detect_obfuscation_family.js <file> [--json]'); process.exit(2); }
+if (!file) { usage(USAGE, 2); }
 const src = fs.readFileSync(file, 'utf8');
 const lib = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'obfuscation-family-signatures.json'), 'utf8'));
 const hits = [];

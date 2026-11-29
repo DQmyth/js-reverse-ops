@@ -1,13 +1,14 @@
 #!/usr/bin/env node
+// prepare_local_harness_plan — read a bundle's evidence, maturity and task files and write a five-step local-harness plan (optional JSON/markdown) and an optional result template, with a JSON summary on stdout.
 const fs = require('fs');
 const path = require('path');
 
+const USAGE = 'Usage: prepare_local_harness_plan.js <bundle-dir> [--output-json <file>] [--output-md <file>] [--result-template <file>]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error(
-    'Usage: prepare_local_harness_plan.js <bundle-dir> [--output-json <file>] [--output-md <file>] [--result-template <file>]'
-  );
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 const args = process.argv.slice(2);
 if (!args.length) usage();

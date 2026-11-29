@@ -8,12 +8,17 @@
 //        [--outcome solved|failed|partial] [--note "..."] [--drafts <file>]
 const fs = require('fs');
 const path = require('path');
+
+const USAGE = 'usage: harvest_pattern_case.js --symptom "<text>" --pattern <id> [--outcome solved] [--note "..."]';
+const { help, usage } = require('./lib/usage');
+help(USAGE);
+
 const argv = process.argv.slice(2);
 const argOf = (k) => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : null; };
 
 const symptom = argOf('--symptom');
 const pattern = argOf('--pattern');
-if (!symptom || !pattern) { console.error('usage: harvest_pattern_case.js --symptom "<text>" --pattern <id> [--outcome solved] [--note "..."]'); process.exit(2); }
+if (!symptom || !pattern) { usage(USAGE, 2); }
 const outcome = argOf('--outcome');
 const note = argOf('--note');
 const draftsFile = argOf('--drafts') || path.join(process.cwd(), 'pattern-case-drafts.jsonl');

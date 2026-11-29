@@ -1,13 +1,14 @@
 #!/usr/bin/env node
+// prepare_mcp_execution_record_template — build an MCP execution-record template from a workflow execution guide JSON with one pending entry per step; prints the JSON, writes it to --output when given.
 const fs = require('fs');
 const path = require('path');
 
+const USAGE = 'Usage: prepare_mcp_execution_record_template.js <workflow-mcp-execution-guide.json> [--output <file>]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error(
-    'Usage: prepare_mcp_execution_record_template.js <workflow-mcp-execution-guide.json> [--output <file>]'
-  );
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 const args = process.argv.slice(2);
 if (!args.length) usage();

@@ -1,14 +1,17 @@
 #!/usr/bin/env node
+// generate_domain_handoff_plan — match the skill's handoff model against operator notes and an artifact label or file, and print a ranked cross-domain handoff plan as markdown, or JSON with --json.
 
 const fs = require('fs');
 const path = require('path');
 
 const rootDir = path.resolve(__dirname, '..');
 
+const USAGE = 'Usage: generate_domain_handoff_plan.js [--notes <text-or-file>] [--artifact <path-or-label>] [--json]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: generate_domain_handoff_plan.js [--notes <text-or-file>] [--artifact <path-or-label>] [--json]');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 function parseArgs(argv) {
   const args = { notes: '', artifact: '', json: false };

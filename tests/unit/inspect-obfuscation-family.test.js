@@ -283,3 +283,24 @@ test('a file with no structural marker is decided in a bounded time even when la
     assert.ok(Date.now() - t0 < 20000, `${Date.now() - t0} ms`);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('stringTableStatus says what the whole report says about its two values, on every sample and fixture', OPT, () => {
+  // run_ast_pipeline.js asks whether a string table is still in the file. Until v1.9.10 it took
+  // the whole report for those two values; the search for bundles in that report was a third of
+  // the time a 3.2 MB file took there, and nothing in the pipeline read it
+  const api = require(path.join(__dirname, '..', '..', 'scripts', 'inspect_obfuscation_family.js'));
+  const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === 'node_modules' ? [] : walk(path.join(dir, e.name))) : (/\.(js|mjs)$/.test(e.name) ? [path.join(dir, e.name)] : [])));
+  const files = walk(FIX);
+  let tables = 0;
+  for (const file of files) {
+    const raw = fs.readFileSync(file, 'utf8');
+    const whole = api.inspect(raw);
+    const part = api.stringTableStatus(raw);
+    assert.deepStrictEqual(Object.keys(part), ['table', 'hex_dispatch_calls'], path.relative(FIX, file));
+    assert.strictEqual(JSON.stringify(part.table), JSON.stringify(whole.details.string_table), `${path.relative(FIX, file)}: the table`);
+    assert.strictEqual(part.hex_dispatch_calls, whole.signals.hex_dispatch_calls, `${path.relative(FIX, file)}: hex-indexed lookups`);
+    if (part.table && part.hex_dispatch_calls > 0) tables += 1;
+  }
+  assert.ok(files.length >= 100, `${files.length} files read`);
+  assert.ok(tables >= 15, `files with a table still in them: ${tables} (the answer the pipeline refuses on)`);
+});

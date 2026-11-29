@@ -1,11 +1,14 @@
 #!/usr/bin/env node
+// build_archival_solver_provenance — trace an archival challenge solve (writeup facts, symbol map, solver, success) in a bundle's evidence.json as a provenance chain; prints JSON, writes JSON and Markdown on request.
 const fs = require('fs');
 const path = require('path');
 
+const USAGE = 'Usage: build_archival_solver_provenance.js <evidence.json> [--output-json <solver-provenance-report.json>] [--output-md <solver-provenance-report.md>]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: build_archival_solver_provenance.js <evidence.json> [--output-json <solver-provenance-report.json>] [--output-md <solver-provenance-report.md>]');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 const args = process.argv.slice(2);
 if (!args.length) usage();

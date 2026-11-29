@@ -1,13 +1,15 @@
 #!/usr/bin/env node
+// scaffold_form_obfuscation_replay — derive a form's endpoint, fields and char-code shift transform from a page's HTML and
+// page-contract JSON, write a Python replay script plus notes into a bundle directory, record it in evidence.json, claim-set.json and artifact-index.json, and print a JSON summary.
 const fs = require('fs');
 const path = require('path');
 
+const USAGE = 'Usage: scaffold_form_obfuscation_replay.js --source-html <page.html> --page-contract <page-contract.json> --bundle-dir <dir>';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error(
-    'Usage: scaffold_form_obfuscation_replay.js --source-html <page.html> --page-contract <page-contract.json> --bundle-dir <dir>'
-  );
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 const args = process.argv.slice(2);
 if (!args.length) usage();

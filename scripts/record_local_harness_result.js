@@ -1,13 +1,14 @@
 #!/usr/bin/env node
+// record_local_harness_result — merge a local-harness plan JSON with a filled-in result template into a normalized result (per-step status, derived run_status); prints JSON, optionally also writes JSON and Markdown.
 const fs = require('fs');
 const path = require('path');
 
+const USAGE = 'Usage: record_local_harness_result.js <local-harness-plan.json> <local-harness-result-template-or-json> [--output-json <file>] [--output-md <file>]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error(
-    'Usage: record_local_harness_result.js <local-harness-plan.json> <local-harness-result-template-or-json> [--output-json <file>] [--output-md <file>]'
-  );
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 const args = process.argv.slice(2);
 if (args.length < 2) usage();

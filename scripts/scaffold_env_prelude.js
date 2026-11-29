@@ -16,6 +16,10 @@
 const fs = require('fs');
 const path = require('path');
 
+const USAGE = "Usage: scaffold_env_prelude.js --profile <id> [--auth-cookie \"name=<value>\"] [--ua \"<ua>\"] [--out prelude.html]\n       scaffold_env_prelude.js --list";
+const { help } = require('./lib/usage');
+help(USAGE);
+
 const args = process.argv.slice(2);
 const argOf = (k, d = null) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 

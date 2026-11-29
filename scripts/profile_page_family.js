@@ -3,9 +3,12 @@
 
 const fs = require('fs');
 
+const USAGE = 'Usage: profile_page_family.js <page.html>';
+const { help, usage } = require('./lib/usage');
+help(USAGE);
+
 if (process.argv.length < 3) {
-  console.error('Usage: profile_page_family.js <page.html>');
-  process.exit(1);
+  usage(USAGE, 1)
 }
 
 const file = process.argv[2];

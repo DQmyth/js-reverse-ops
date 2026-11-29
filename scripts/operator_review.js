@@ -1,11 +1,14 @@
 #!/usr/bin/env node
+// operator_review — read task, evidence, claim-set, risk-summary and maturity JSON from a task directory and print (also saved with --output) a Markdown review: maturity, top claims, top risks, unknowns, next action.
 const fs = require('fs');
 const path = require('path');
 
+const USAGE = 'Usage: operator_review.js <task-dir> [--output <operator-review.md>]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: operator_review.js <task-dir> [--output <operator-review.md>]');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 const args = process.argv.slice(2);
 if (!args.length) usage();

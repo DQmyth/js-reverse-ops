@@ -1,10 +1,13 @@
 #!/usr/bin/env node
+// trace_vm_receiver_flow — order the dispatch key, call trampoline, dispatch adapter and bind slots of an object-provenance JSON into a flow, naming the current failure stage from an optional --trampoline JSON.
 const fs = require('fs');
 
+const USAGE = 'Usage: trace_vm_receiver_flow.js <object-provenance.json> [--trampoline <trampoline-validation.json>] [--output <result.json>]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: trace_vm_receiver_flow.js <object-provenance.json> [--trampoline <trampoline-validation.json>] [--output <result.json>]');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 if (process.argv.length < 3) usage();
 

@@ -1,10 +1,13 @@
 #!/usr/bin/env node
+// summarize_default_branch_helpers — group the default-branch samples of a default-receiver runtime JSON by opcode into a helper map (label, count, receiver previews, argument types); prints JSON, also to --output.
 const fs = require('fs');
 
+const USAGE = 'Usage: summarize_default_branch_helpers.js <default-receiver-runtime.json> [--output <result.json>]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: summarize_default_branch_helpers.js <default-receiver-runtime.json> [--output <result.json>]');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 if (process.argv.length < 3) usage();
 

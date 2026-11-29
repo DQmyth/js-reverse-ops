@@ -1,12 +1,15 @@
 #!/usr/bin/env node
+// drift_summary — compare two task dirs by their evidence.json (request status, fields, URL, risks) and, if both exist, claim-set.json via diff_claim_sets.js, printing a JSON drift summary to stdout or --output.
 const fs = require('fs');
 const path = require('path');
 const cp = require('child_process');
 
+const USAGE = 'Usage: drift_summary.js <old-task-dir> <new-task-dir> [--output <drift-summary.json>]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: drift_summary.js <old-task-dir> <new-task-dir> [--output <drift-summary.json>]');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 const args = process.argv.slice(2);
 if (args.length < 2) usage();

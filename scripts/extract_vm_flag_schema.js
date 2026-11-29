@@ -1,10 +1,13 @@
 #!/usr/bin/env node
+// extract_vm_flag_schema — scan a VM script (or an excerpt taken from a JSON) for `<number> & <name>` bit tests and report the flag bits, each match and a surrounding excerpt as JSON on stdout or in --output.
 const fs = require('fs');
 
+const USAGE = 'Usage: extract_vm_flag_schema.js <input.js-or-json> [--output <result.json>]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: extract_vm_flag_schema.js <input.js-or-json> [--output <result.json>]');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 if (process.argv.length < 3) usage();
 

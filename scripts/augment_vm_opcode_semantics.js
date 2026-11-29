@@ -1,10 +1,13 @@
 #!/usr/bin/env node
+// augment_vm_opcode_semantics — merge a VM opcode-semantics JSON with a runtime default-branch helper map into one opcode family report plus a default-branch table; prints the JSON, writes it to --output when given.
 const fs = require('fs');
 
+const USAGE = 'Usage: augment_vm_opcode_semantics.js <vm-opcode-semantics.json> <default-branch-helper-map.json> [--output <result.json>]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: augment_vm_opcode_semantics.js <vm-opcode-semantics.json> <default-branch-helper-map.json> [--output <result.json>]');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 if (process.argv.length < 4) usage();
 

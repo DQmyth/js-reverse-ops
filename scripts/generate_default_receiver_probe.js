@@ -1,10 +1,13 @@
 #!/usr/bin/env node
+// generate_default_receiver_probe — from a slot simulation and an adapter contract, build a JS probe for the VM's scope that records each default-branch slot candidate's receiver, written to --output or stdout.
 const fs = require('fs');
 
+const USAGE = 'Usage: generate_default_receiver_probe.js <slot-simulation.json> <adapter-contract.json> [--output <probe.js>] [--json <result.json>]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: generate_default_receiver_probe.js <slot-simulation.json> <adapter-contract.json> [--output <probe.js>] [--json <result.json>]');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 if (process.argv.length < 4) usage();
 

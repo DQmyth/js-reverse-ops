@@ -1,13 +1,14 @@
 #!/usr/bin/env node
+// ingest_external_challenge_success — copy challenge-success JSON files into a bundle dir and update its evidence, claim-set, risk-summary, provenance-graph and artifact-index files to match; prints a JSON summary.
 const fs = require('fs');
 const path = require('path');
 
+const USAGE = 'Usage: ingest_external_challenge_success.js --bundle-dir <dir> --success-json <file> [--success-json <file> ...]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error(
-    'Usage: ingest_external_challenge_success.js --bundle-dir <dir> --success-json <file> [--success-json <file> ...]'
-  );
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 const args = process.argv.slice(2);
 if (!args.length) usage();

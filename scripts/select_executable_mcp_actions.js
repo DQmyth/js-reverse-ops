@@ -1,13 +1,15 @@
 #!/usr/bin/env node
+// select_executable_mcp_actions — split the tool uses of a workflow MCP batch JSON into executable and blocked actions
+// (placeholder parameters, missing context, disallowed page mutation) under a capability-based policy, and print (also saved with --output) the plan as JSON.
 const fs = require('fs');
 const path = require('path');
 
+const USAGE = 'Usage: select_executable_mcp_actions.js <workflow-mcp-batch.json> [--context-json <file>] [--output <file>] [--allow-mutating-page-state]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error(
-    'Usage: select_executable_mcp_actions.js <workflow-mcp-batch.json> [--context-json <file>] [--output <file>] [--allow-mutating-page-state]'
-  );
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 const args = process.argv.slice(2);
 if (!args.length) usage();

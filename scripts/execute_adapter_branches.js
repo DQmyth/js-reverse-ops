@@ -1,10 +1,13 @@
 #!/usr/bin/env node
+// execute_adapter_branches — resolve each VM adapter-contract branch against a slot simulation and optional runtime captures (nothing runs), reporting receiver, call site and viability as JSON to stdout or --output.
 const fs = require('fs');
 
+const USAGE = 'Usage: execute_adapter_branches.js <slot-simulation.json> <adapter-contract.json> [--runtime <default-receiver-runtime.json>] [--output <result.json>]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: execute_adapter_branches.js <slot-simulation.json> <adapter-contract.json> [--runtime <default-receiver-runtime.json>] [--output <result.json>]');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 if (process.argv.length < 4) usage();
 

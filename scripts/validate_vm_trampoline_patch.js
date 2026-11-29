@@ -1,11 +1,14 @@
 #!/usr/bin/env node
+// validate_vm_trampoline_patch — patch the call-trampoline and bind bootstrap slots of an eval-packed script, run it in a Node vm sandbox, and report as JSON which patches applied and whether the error moved past bind.
 const fs = require('fs');
 const vm = require('vm');
 
+const USAGE = 'Usage: validate_vm_trampoline_patch.js <input.js-or-graph.json> [--output <result.json>]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: validate_vm_trampoline_patch.js <input.js-or-graph.json> [--output <result.json>]');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 if (process.argv.length < 3) usage();
 

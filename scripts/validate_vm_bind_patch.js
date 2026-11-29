@@ -1,11 +1,14 @@
 #!/usr/bin/env node
+// validate_vm_bind_patch — swap the bind bootstrap slot of an eval-packed script for Function.prototype.bind, run it in a Node vm sandbox, and report as JSON whether the error moved past the bind failure.
 const fs = require('fs');
 const vm = require('vm');
 
+const USAGE = 'Usage: validate_vm_bind_patch.js <input.js-or-graph.json> [--output <result.json>]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: validate_vm_bind_patch.js <input.js-or-graph.json> [--output <result.json>]');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 if (process.argv.length < 3) usage();
 

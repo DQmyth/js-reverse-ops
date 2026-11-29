@@ -7,14 +7,16 @@ const { execFileSync } = require('child_process');
 
 const rootDir = path.resolve(__dirname, '..');
 
-function usage() {
-  console.error([
+const USAGE = [
     'Usage: recommend_next_action.js <run-dir> [--notes <text-or-file>] [--json]',
     '',
     'Reads a playbook run directory and recommends the next smallest operator command.',
-  ].join('\n'));
-  process.exit(1);
+  ].join('\n');
+const { help, usage: printUsage } = require('./lib/usage');
+function usage() {
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 function parseArgs(argv) {
   const args = { runDir: '', notes: '', json: false };

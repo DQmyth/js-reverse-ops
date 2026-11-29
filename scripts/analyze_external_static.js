@@ -1,14 +1,15 @@
 #!/usr/bin/env node
+// analyze_external_static — run the static extractors on each file of a source snapshot, store their JSON and a summary in the bundle, and update its evidence, claims, risks and provenance; prints a JSON summary.
 const childProcess = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
+const USAGE = 'Usage: analyze_external_static.js --sample-dir <dir> --bundle-dir <dir> [--source-root <dir>]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error(
-    'Usage: analyze_external_static.js --sample-dir <dir> --bundle-dir <dir> [--source-root <dir>]'
-  );
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 const args = process.argv.slice(2);
 if (!args.length) usage();

@@ -1,11 +1,14 @@
 #!/usr/bin/env node
+// diff_builds — compare two builds of a script by size, line and crypto/obfuscation/eval marker counts and by IOC sets; writes the JSON diff with hints to --output, or prints it when no output file is given.
 const fs = require('fs');
 const { extractIocsFromFile } = require('./lib/ioc');
 
+const USAGE = 'Usage: diff_builds.js <old.js> <new.js> [--output result.json]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: diff_builds.js <old.js> <new.js> [--output result.json]');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 if (process.argv.length < 4) {
   usage();

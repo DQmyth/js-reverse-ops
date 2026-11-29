@@ -137,7 +137,15 @@ function generate(seed) {
       'done((tick(35), tick(36), s));',
     ];
     const n = 2 + Math.floor(r() * 4);
-    for (let i = 0; i < n; i += 1) body.push(lead(pick(shapes)));
+    // a class is declared once: the shape that declares one is not drawn a second time (seed 63
+    // drew it twice and wrote `class K` twice — a file Node refuses, and the pipeline with it)
+    let classDrawn = false;
+    for (let i = 0; i < n; i += 1) {
+      let shape = pick(shapes);
+      if (classDrawn && shape.startsWith('class K')) shape = pick(shapes.filter((one) => !one.startsWith('class K')));
+      if (shape.startsWith('class K')) classDrawn = true;
+      body.push(lead(shape));
+    }
     body.push(lead('done(s);'));
   }
 

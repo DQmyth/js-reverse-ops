@@ -1,11 +1,14 @@
 #!/usr/bin/env node
+// build_risk_summary — derive a severity-sorted risk list from the static, runtime, hook, challenge-success and MCP-execution sections of an evidence.json, and print it as JSON (also written to --output).
 const fs = require('fs');
 const path = require('path');
 
+const USAGE = 'Usage: build_risk_summary.js <evidence.json> [--output <risk-summary.json>]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: build_risk_summary.js <evidence.json> [--output <risk-summary.json>]');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 const args = process.argv.slice(2);
 if (!args.length) usage();

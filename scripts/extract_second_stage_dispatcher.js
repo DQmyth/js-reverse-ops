@@ -1,10 +1,13 @@
 #!/usr/bin/env node
+// extract_second_stage_dispatcher — scan a script, or the excerpt of a JSON report, for second-stage dispatcher and xor-decoder signals; reports them with excerpts as JSON, writes it to --output when given.
 const fs = require('fs');
 
+const USAGE = 'Usage: extract_second_stage_dispatcher.js <input.js-or-json> [--output <result.json>]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: extract_second_stage_dispatcher.js <input.js-or-json> [--output <result.json>]');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 if (process.argv.length < 3) usage();
 

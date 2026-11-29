@@ -1,10 +1,13 @@
 #!/usr/bin/env node
+// summarize_paused_request_locals — render a normalized paused-frame-locals JSON as a Markdown summary of matched and verified request fields; prints it, and writes it to --output when given.
 const fs = require('fs');
 
+const USAGE = 'Usage: summarize_paused_request_locals.js <paused-frame-locals.json> [--output <paused-frame-locals.md>]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: summarize_paused_request_locals.js <paused-frame-locals.json> [--output <paused-frame-locals.md>]');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 const args = process.argv.slice(2);
 if (!args.length) usage();

@@ -1,11 +1,14 @@
 #!/usr/bin/env node
+// benchmark_reverse_skill — read evidence, claim-set and risk-summary JSON from each topic<N>/match<N> case directory under a root and print (also saved with --output) per-case and summary acceptance metrics as JSON.
 const fs = require('fs');
 const path = require('path');
 
+const USAGE = 'Usage: benchmark_reverse_skill.js <bundles-root> [--output <benchmark-summary.json>]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: benchmark_reverse_skill.js <bundles-root> [--output <benchmark-summary.json>]');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 const args = process.argv.slice(2);
 if (!args.length) usage();

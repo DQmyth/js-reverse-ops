@@ -47,6 +47,10 @@
 const fs = require('fs');
 const vm = require('vm');
 
+const USAGE = 'usage: decode_string_array_runtime.js <input.js> (--indexes 0xd,0x26 | --dump [--max N]) [--known 0xNN=value] [--key TEXT] [--json]';
+const { help } = require('./lib/usage');
+help(USAGE);
+
 const argv = process.argv.slice(2);
 const file = argv[0];
 const argOf = (k, d) => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : d; };
@@ -61,7 +65,7 @@ const say = (text) => fs.writeSync(2, `${text}\n`);
 const finish = (code) => process.exit(code);   // explicit: code the sample ran may leave handles behind
 
 if (!file || (!IDX && !DUMP && !KNOWN)) {
-  say('usage: decode_string_array_runtime.js <input.js> (--indexes 0xd,0x26 | --dump [--max N]) [--known 0xNN=value] [--key TEXT] [--json]');
+  say(USAGE);
   finish(2);
 }
 for (let i = 1; i < argv.length; i += 1) {

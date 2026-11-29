@@ -1,11 +1,14 @@
 #!/usr/bin/env node
+// extract_vm_opcode_semantics — regex-scan a dispatcher JSON (and optional sibling state-table, flag-schema and string-corpus JSONs) for opcode families and flag-bit operand roles, as JSON to stdout or --output.
 const fs = require('fs');
 const path = require('path');
 
+const USAGE = 'Usage: extract_vm_opcode_semantics.js <dispatcher.json-or-source> [--output <result.json>]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: extract_vm_opcode_semantics.js <dispatcher.json-or-source> [--output <result.json>]');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 if (process.argv.length < 3) usage();
 

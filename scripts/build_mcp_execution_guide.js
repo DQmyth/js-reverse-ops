@@ -1,13 +1,14 @@
 #!/usr/bin/env node
+// build_mcp_execution_guide — turn an MCP call payload (plus a sibling exec-plan JSON if present) into a numbered step guide, one invocation per execution group, as JSON on stdout and optional JSON/markdown files.
 const fs = require('fs');
 const path = require('path');
 
+const USAGE = 'Usage: build_mcp_execution_guide.js <workflow-mcp-call-payload.json> [--output-json <file>] [--output-md <file>]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error(
-    'Usage: build_mcp_execution_guide.js <workflow-mcp-call-payload.json> [--output-json <file>] [--output-md <file>]'
-  );
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 const args = process.argv.slice(2);
 if (!args.length) usage();

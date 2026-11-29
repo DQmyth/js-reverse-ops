@@ -45,6 +45,13 @@ import sys
 import threading
 import time
 
+USAGE = 'usage: audit_browser_free.py [--json] [--report <file>] [--interval 0.2] -- <command> [args...]'
+# `--help` anywhere on the line: the usage on stdout, exit 0, and nothing else runs — as every
+# script of this collection answers (scripts/lib/usage.js for the JavaScript ones)
+if '--help' in sys.argv[1:] or '-h' in sys.argv[1:]:
+    print(USAGE)
+    sys.exit(0)
+
 BROWSER_EXECUTABLES = {
     'google chrome', 'google chrome for testing', 'chrome', 'chrome for testing', 'chromium',
     'chromium-browser', 'chrome headless shell', 'chromeheadlessshell', 'headless_shell',
@@ -139,7 +146,7 @@ def main():
         except (IndexError, ValueError):
             interval = -1.0
     if not command or interval <= 0:
-        print('usage: audit_browser_free.py [--json] [--report <file>] [--interval 0.2] -- <command> [args...]', file=sys.stderr)
+        print(USAGE, file=sys.stderr)
         return 2
     if platform.system() not in ('Darwin', 'Linux') or not shutil.which('ps') or not shutil.which('lsof'):
         report = {'verdict': 'INCONCLUSIVE', 'reasons': ['needs ps and lsof on macOS or Linux']}

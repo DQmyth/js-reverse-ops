@@ -1,10 +1,14 @@
 #!/usr/bin/env node
+// extract_vm_string_corpus — collect quoted strings, pipe tokens, identifiers and delimiters from a VM-like script or a JSON
+// file's code excerpt, and print (also saved with --output) that corpus as JSON, with counts and recommendations.
 const fs = require('fs');
 
+const USAGE = 'Usage: extract_vm_string_corpus.js <input.js-or-json> [--output <result.json>]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: extract_vm_string_corpus.js <input.js-or-json> [--output <result.json>]');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 if (process.argv.length < 3) usage();
 

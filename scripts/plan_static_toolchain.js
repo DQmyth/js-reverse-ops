@@ -20,10 +20,12 @@ const { execFileSync } = require('child_process');
 
 const rootDir = path.resolve(__dirname, '..');
 
+const USAGE = 'Usage: plan_static_toolchain.js <target.js> [--notes <text-or-file>] [--json]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: plan_static_toolchain.js <target.js> [--notes <text-or-file>] [--json]');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 // what the suite proves about a script — the catalog's evidence column, same words
 const EVIDENCE_LABEL = { 'real-sample': 'real sample', 'input-not-from-a-tool': 'not from a tool', untested: 'untested' };

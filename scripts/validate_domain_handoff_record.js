@@ -6,10 +6,12 @@ const path = require('path');
 
 const rootDir = path.resolve(__dirname, '..');
 
+const USAGE = 'Usage: validate_domain_handoff_record.js --record <record.json> [--json] [--strict]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: validate_domain_handoff_record.js --record <record.json> [--json] [--strict]');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 function parseArgs(argv) {
   const args = { record: '', json: false, strict: false };

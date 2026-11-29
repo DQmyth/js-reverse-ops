@@ -1,13 +1,14 @@
 #!/usr/bin/env node
+// benchmark_external_corpus — tabulate an external corpus manifest's samples by maturity and evidence signals from their local bundles (else the manifest), plus totals; prints JSON, writes JSON and Markdown on request.
 const fs = require('fs');
 const path = require('path');
 
+const USAGE = 'Usage: benchmark_external_corpus.js --manifest <external-corpus-manifest.json> [--output <external-benchmark-summary.json>] [--summary <external-benchmark-summary.md>]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error(
-    'Usage: benchmark_external_corpus.js --manifest <external-corpus-manifest.json> [--output <external-benchmark-summary.json>] [--summary <external-benchmark-summary.md>]'
-  );
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 const args = process.argv.slice(2);
 if (!args.length) usage();

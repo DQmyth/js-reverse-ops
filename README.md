@@ -23,6 +23,8 @@ git clone https://github.com/DQmyth/js-reverse-ops ~/.agents/skills/js-reverse-o
 
 依赖：Node.js >= 18、Python 3 + requests；调试 Chrome（CDP 9222）可选，仅运行时取证需要。
 
+`scripts/` 下的每个脚本都支持 `--help`：用法打印到 stdout、退出码 0，且不执行任何其他动作（v1.9.10）——不确定参数时先问它，不要猜。
+
 ## 项目摘要
 
 - 定位真实请求，而不是停留在静态猜测

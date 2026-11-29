@@ -1,12 +1,15 @@
 #!/usr/bin/env node
+// compare_mcp_execution_records — summarize one or two MCP execution-record JSON files by step status and adapter, diff their steps when two are given, and print a markdown report (JSON with --json).
 
 const fs = require('fs');
 const path = require('path');
 
+const USAGE = 'Usage: compare_mcp_execution_records.js <record-a.json> [record-b.json] [--json]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: compare_mcp_execution_records.js <record-a.json> [record-b.json] [--json]');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 const args = process.argv.slice(2);
 const options = { json: false, files: [] };

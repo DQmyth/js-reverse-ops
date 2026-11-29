@@ -3,9 +3,12 @@
 
 const fs = require('fs');
 
+const USAGE = 'Usage: extract_page_contract.js <page.html>';
+const { help, usage } = require('./lib/usage');
+help(USAGE);
+
 if (process.argv.length < 3) {
-  console.error('Usage: extract_page_contract.js <page.html>');
-  process.exit(1);
+  usage(USAGE, 1)
 }
 
 const file = process.argv[2];

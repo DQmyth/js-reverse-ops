@@ -26,11 +26,14 @@ const astring = require('astring');
 estraverse.VisitorKeys.StaticBlock = ['body'];
 estraverse.VisitorKeys.AccessorProperty = ['key', 'value'];
 
+const USAGE = 'Usage: recover_string_table.js <input.js> [--output <out.js>] [--json <report.json>] [--limit <n>] [--builtin-only]';
+const { help } = require('./lib/usage');
 function usage(note) {
   if (note) console.error(`recover_string_table: ${note}`);
-  console.error('Usage: recover_string_table.js <input.js> [--output <out.js>] [--json <report.json>] [--limit <n>] [--builtin-only]');
+  console.error(USAGE);
   process.exit(2);
 }
+help(USAGE);
 
 if (process.argv.length < 3) {
   usage();

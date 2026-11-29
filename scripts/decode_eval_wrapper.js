@@ -17,11 +17,14 @@ const fs = require('fs');
 const vm = require('vm');
 const { classicShell, classicUnpack } = require('./inspect_obfuscation_family.js');
 
+const USAGE = 'Usage: decode_eval_wrapper.js <input.js-or-graph.json> [--output <decoded.js>] [--json <result.json>]';
+const { help } = require('./lib/usage');
 function usage(note) {
   if (note) console.error(`decode_eval_wrapper: ${note}`);
-  console.error('Usage: decode_eval_wrapper.js <input.js-or-graph.json> [--output <decoded.js>] [--json <result.json>]');
+  console.error(USAGE);
   process.exit(2);
 }
+help(USAGE);
 
 if (process.argv.length < 3) usage();
 

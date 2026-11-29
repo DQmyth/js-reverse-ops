@@ -1,11 +1,14 @@
 #!/usr/bin/env node
+// normalize_external_bundle_state — derive one status for an external sample bundle from its evidence.json and rewrite its evidence, claim, risk, provenance and artifact-index JSON to agree; prints a JSON summary.
 const fs = require('fs');
 const path = require('path');
 
+const USAGE = 'Usage: normalize_external_bundle_state.js --bundle-dir <dir>';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: normalize_external_bundle_state.js --bundle-dir <dir>');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 const args = process.argv.slice(2);
 if (!args.length) usage();

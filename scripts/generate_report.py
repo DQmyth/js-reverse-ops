@@ -5,6 +5,13 @@ import json
 import sys
 from pathlib import Path
 
+USAGE = 'Usage: generate_report.py <evidence.json> <report.md>'
+# `--help` anywhere on the line: the usage on stdout, exit 0, and nothing else runs — as every
+# script of this collection answers (scripts/lib/usage.js for the JavaScript ones)
+if '--help' in sys.argv[1:] or '-h' in sys.argv[1:]:
+    print(USAGE)
+    sys.exit(0)
+
 
 def section(title, body):
     return f"## {title}\n\n{body.strip()}\n"
@@ -18,7 +25,7 @@ def bullets(items):
 
 def main():
     if len(sys.argv) != 3:
-        print('Usage: generate_report.py <evidence.json> <report.md>', file=sys.stderr)
+        print(USAGE, file=sys.stderr)
         return 1
 
     evidence = json.loads(Path(sys.argv[1]).read_text(encoding='utf-8'))

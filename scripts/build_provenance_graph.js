@@ -1,11 +1,15 @@
 #!/usr/bin/env node
+// build_provenance_graph — build a node/edge provenance graph for the request fields of an evidence.json, joined with optional
+// request-var, runtime-capture and paused-frame-locals JSON, and print it (also saved with --output / --summary as JSON and Markdown).
 const fs = require('fs');
 const path = require('path');
 
+const USAGE = 'Usage: build_provenance_graph.js <evidence.json> [--output <provenance-graph.json>] [--summary <provenance-summary.md>] [--request-var-capture <capture-template.json>] [--runtime-capture <runtime-capture.json>]... [--paused-frame-locals <paused-frame-locals.json>]...';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: build_provenance_graph.js <evidence.json> [--output <provenance-graph.json>] [--summary <provenance-summary.md>] [--request-var-capture <capture-template.json>] [--runtime-capture <runtime-capture.json>]... [--paused-frame-locals <paused-frame-locals.json>]...');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 const args = process.argv.slice(2);
 if (!args.length) usage();

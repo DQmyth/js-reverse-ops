@@ -17,6 +17,10 @@
 // Library use: require() this file -> { connect, getJson, putJson, pickTarget }.
 const http = require('http');
 
+const USAGE = "Usage: cdp_minibrowser.js list [--port 9222]\n       cdp_minibrowser.js new <url> [--port 9222]\n       cdp_minibrowser.js eval --target <id-or-url-substr> --expr '<js>' [--wait-ms 3000] [--port 9222]\n       cdp_minibrowser.js capture --target <id-or-url-substr> --match <regex> [--wait-ms 4000] [--port 9222]";
+const { help } = require('./lib/usage');
+help(USAGE);
+
 const args = process.argv.slice(2);
 const argOf = (name, dflt = null) => { const i = args.indexOf(name); return i >= 0 ? (args[i + 1] !== undefined && !String(args[i + 1]).startsWith('--') ? args[i + 1] : true) : dflt; };
 const PORT = parseInt(argOf('--port', '9222'), 10);

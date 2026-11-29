@@ -11,6 +11,10 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 
+const USAGE = 'Usage: gym_run.js [--targets <dir>] [--json]';
+const { help } = require('./lib/usage');
+help(USAGE);
+
 const argv = process.argv.slice(2);
 const tIdx = argv.indexOf('--targets');
 const targetsDir = tIdx >= 0 ? argv[tIdx + 1] : path.join(__dirname, '..', 'gym-targets');

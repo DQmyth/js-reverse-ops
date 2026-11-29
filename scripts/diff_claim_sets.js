@@ -1,10 +1,13 @@
 #!/usr/bin/env node
+// diff_claim_sets — compare the claims of two claim-set JSON files by claim_id and print (also saved with --output) a JSON diff of added, removed and statement/strength-changed claims with summary counts.
 const fs = require('fs');
 
+const USAGE = 'Usage: diff_claim_sets.js <old-claim-set.json> <new-claim-set.json> [--output <claim-diff.json>]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: diff_claim_sets.js <old-claim-set.json> <new-claim-set.json> [--output <claim-diff.json>]');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 const args = process.argv.slice(2);
 if (args.length < 2) usage();

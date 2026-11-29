@@ -15,6 +15,10 @@
 
 const fs = require('fs');
 
+const USAGE = 'usage: hook_vm_interpreter_catch.js <input.js> --output <out.js> [--log-global __VMERR] [--pattern <exact>] [--replacement <uses {LOG}>]';
+const { help, usage } = require('./lib/usage');
+help(USAGE);
+
 function main() {
   const argv = process.argv.slice(2);
   const input = argv[0] && !argv[0].startsWith('--') ? argv[0] : null;
@@ -22,8 +26,7 @@ function main() {
   const output = get('--output');
   const logGlobal = get('--log-global', '__VMERR');
   if (!input || !output) {
-    console.error('usage: hook_vm_interpreter_catch.js <input.js> --output <out.js> [--log-global __VMERR] [--pattern <exact>] [--replacement <uses {LOG}>]');
-    process.exit(2);
+    usage(USAGE, 2)
   }
   let src = fs.readFileSync(input, 'utf8');
   let pattern = get('--pattern', null);

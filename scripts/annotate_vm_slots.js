@@ -1,10 +1,13 @@
 #!/usr/bin/env node
+// annotate_vm_slots — insert a SLOT comment before every occurrence of each bootstrap slot expression in a labeled script, using a simulate_vm_slots.js JSON; writes the annotated file to --output, else prints it.
 const fs = require('fs');
 
+const USAGE = 'Usage: annotate_vm_slots.js <labeled.js> <slot-simulation.json> [--output <annotated.js>]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: annotate_vm_slots.js <labeled.js> <slot-simulation.json> [--output <annotated.js>]');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 if (process.argv.length < 4) usage();
 

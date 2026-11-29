@@ -1,11 +1,14 @@
 #!/usr/bin/env node
+// ingest_hook_evidence — merge a hook-evidence JSON into an evidence.json as its hook_evidence section, adding a verified/inferred finding and an artifact entry; prints the updated evidence, also written to --output.
 const fs = require('fs');
 const path = require('path');
 
+const USAGE = 'Usage: node ingest_hook_evidence.js <evidence.json> <hook-evidence.json> [--output <evidence.json>]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: node ingest_hook_evidence.js <evidence.json> <hook-evidence.json> [--output <evidence.json>]');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 const args = process.argv.slice(2);
 if (args.length < 2) usage();

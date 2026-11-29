@@ -1,13 +1,15 @@
 #!/usr/bin/env node
+// ingest_external_runtime_evidence — copy runtime-capture JSON files into a sample directory and a bundle directory, then
+// rewrite the bundle's evidence, claims, risks, provenance graph and summaries from the latest capture, and print a JSON summary.
 const fs = require('fs');
 const path = require('path');
 
+const USAGE = 'Usage: ingest_external_runtime_evidence.js --sample-dir <dir> --bundle-dir <dir> --runtime-json <file> [--runtime-json <file> ...]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error(
-    'Usage: ingest_external_runtime_evidence.js --sample-dir <dir> --bundle-dir <dir> --runtime-json <file> [--runtime-json <file> ...]'
-  );
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 const args = process.argv.slice(2);
 if (!args.length) usage();

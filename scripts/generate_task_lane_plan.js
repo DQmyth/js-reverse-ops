@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// generate_task_lane_plan — route a target through js_reverse_ops.js, score the lanes of assets/task-lane-model.json against that route and optional notes, and print the top four lanes as a Markdown or JSON plan.
 
 const fs = require('fs');
 const path = require('path');
@@ -7,10 +8,12 @@ const { execFileSync } = require('child_process');
 const rootDir = path.resolve(__dirname, '..');
 const laneModelPath = path.join(rootDir, 'assets/task-lane-model.json');
 
+const USAGE = 'Usage: generate_task_lane_plan.js <target> [--notes <text-or-file>] [--json]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: generate_task_lane_plan.js <target> [--notes <text-or-file>] [--json]');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 const args = process.argv.slice(2);
 const options = { target: '', notes: '', json: false };

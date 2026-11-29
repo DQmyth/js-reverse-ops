@@ -1,6 +1,12 @@
 #!/usr/bin/env bash
 # First-pass triage of a local JS file: size and line stats, per-family marker counts (bundler, eval, crypto, obfuscation, websocket) and a minified assessment, so the smallest matching extractor can be chosen next.
 
+# `--help` on the line: the usage on stdout, exit 0, and nothing else runs — as every script
+# of this collection answers (scripts/lib/usage.js for the JavaScript ones)
+case "${1:-}" in
+  --help|-h) echo "Usage: bash scripts/triage_js.sh <js-file>"; exit 0 ;;
+esac
+
 set -euo pipefail
 
 if [[ $# -lt 1 ]]; then

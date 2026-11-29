@@ -7,14 +7,16 @@ const { execFileSync } = require('child_process');
 
 const rootDir = path.resolve(__dirname, '..');
 
-function usage() {
-  console.error([
+const USAGE = [
     'Usage: run_mcp_delivery_loop.js <target> [--notes <text>] [--out <run-dir>] [--server-family <id>] [--record <mcp-record.json>] [--json]',
     '',
     'Builds a browser MCP delivery loop: playbook run, smoke plan, execution template, optional record verification, promotion, validation, and readiness.',
-  ].join('\n'));
-  process.exit(1);
+  ].join('\n');
+const { help, usage: printUsage } = require('./lib/usage');
+function usage() {
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 function parseArgs(argv) {
   const args = {

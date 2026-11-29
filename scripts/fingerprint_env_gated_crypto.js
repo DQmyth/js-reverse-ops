@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// fingerprint_env_gated_crypto — fingerprint a crypto-js-style bundle layer by layer (Base64, MD5, RNG, AES) via a browser snippet or a stubbed vm run, and diff two fingerprints; prints the snippet, JSON or layer diff.
 /**
  * fingerprint_env_gated_crypto.js
  *
@@ -41,17 +42,17 @@ const SINGLE_BLOCK_KEY_HEX =
   '099fe83e36387e4aca185a111766eb158eba598e01388f7501e0dfb27af77483';
 const SINGLE_BLOCK_PT = 'ABCDEFGHIJKLMNOP';
 
-function usage() {
-  console.error(
-    [
+const USAGE = [
       'Usage:',
       '  node scripts/fingerprint_env_gated_crypto.js snippet',
       '  node scripts/fingerprint_env_gated_crypto.js sandbox <bundle.js> [--capture-pattern <str>] [--capture-replacement <str>] [--seed-response <str>] [-o out.json]',
       '  node scripts/fingerprint_env_gated_crypto.js compare <a.json> <b.json>',
-    ].join('\n')
-  );
-  process.exit(1);
+    ].join('\n');
+const { help, usage: printUsage } = require('./lib/usage');
+function usage() {
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 function argValue(flag) {
   const idx = process.argv.indexOf(flag);

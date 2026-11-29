@@ -4,10 +4,12 @@
 const fs = require('fs');
 const path = require('path');
 
+const USAGE = 'Usage: node scaffold_hook_profile.js --preset <id[,id...]> [--mode summary|priority|incremental] [--out <dir>] [--target <description>]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: node scaffold_hook_profile.js --preset <id[,id...]> [--mode summary|priority|incremental] [--out <dir>] [--target <description>]');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 function parseArgs(argv) {
   const args = { preset: '', mode: 'summary', out: process.cwd(), target: '' };

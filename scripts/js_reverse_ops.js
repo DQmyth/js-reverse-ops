@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// js_reverse_ops — route a reverse-engineering target (URL, file, optional notes) to a family, stage, recommended script sequence, playbook and hook presets by marker matching on file text and notes; text or --json.
 
 const fs = require('fs');
 const path = require('path');

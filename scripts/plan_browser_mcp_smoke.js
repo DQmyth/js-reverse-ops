@@ -8,14 +8,16 @@ const rootDir = path.resolve(__dirname, '..');
 const smokeModelPath = path.join(rootDir, 'assets', 'browser-mcp-smoke-model.json');
 const adapterMapPath = path.join(rootDir, 'assets', 'mcp-server-adapter-map.json');
 
-function usage() {
-  console.error([
+const USAGE = [
     'Usage: plan_browser_mcp_smoke.js [--server-family <id>] [--json] [--markdown <out.md>]',
     '',
     'Plans browser MCP smoke checks while keeping planned, executed, and observed states separate.',
-  ].join('\n'));
-  process.exit(1);
+  ].join('\n');
+const { help, usage: printUsage } = require('./lib/usage');
+function usage() {
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 function parseArgs(argv) {
   const args = { serverFamily: '', json: false, markdown: '' };

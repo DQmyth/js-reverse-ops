@@ -8,10 +8,14 @@
 //   are dropped. Then, per script, the best input it was ever run on:
 //     real-sample            output of a third-party tool, version in tests/fixtures/provenance.json
 //     input-not-from-a-tool  it ran, but only on plain / hand-written / temporary / rebuilt input
+//     usage-only             started only as `--help`: it loads and says how it is called; no test
+//                            ever gave it an input (v1.9.10 — tests/unit/cli-usage.test.js asks
+//                            every script; the tier says a script starts, not what it does)
 //     untested               no test starts it
 // The result goes to assets/script-evidence.json, which the scripts catalog prints as a column
 // and scripts-catalog.test.js pins ("untested" may only shrink). Not the whole truth — a test can
-// run a real sample and assert nothing — but a floor that cannot be talked around.
+// run a real sample and assert nothing — but a floor that cannot be talked around. A syntax check
+// (node --check, bash -n, py_compile) is not a start and is left out of the count.
 // Usage: node scripts/trace_script_evidence.js [--strict]
 //   --strict  refuse (exit 1) when the environment cannot produce complete evidence: needs a Node
 //             line webcrack is built for, webcrack resolvable, and curl_cffi for python3 — the
@@ -22,11 +26,15 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 const { createRequire } = require('module');
 
+const USAGE = 'Usage: trace_script_evidence.js [--strict]   (--strict: exit 1 when this environment cannot produce complete evidence)';
+const { help } = require('./lib/usage');
+help(USAGE);
+
 const root = path.join(__dirname, '..');
 const HOOK = path.join(root, 'tests', 'helpers', 'trace-script-spawns.js');
 const OUT = path.join(root, 'assets', 'script-evidence.json');
 const strict = process.argv.includes('--strict');
-const TIERS = ['real-sample', 'input-not-from-a-tool', 'untested'];
+const TIERS = ['real-sample', 'input-not-from-a-tool', 'usage-only', 'untested'];
 
 function environment() {
   const major = Number(process.versions.node.split('.')[0]);
@@ -83,6 +91,24 @@ function scriptOf(record) {
   }
   return null;
 }
+// what the start of a script is (v1.9.10). A run: the tests gave it arguments and it did its work.
+// A request for its usage: `--help` or `-h`, and nothing else on the line — the script starts and
+// prints how it is to be called (tests/unit/cli-usage.test.js asks every script). That says the
+// script loads, not what it does: its own tier, below the runs. A syntax check — node --check,
+// bash -n, python -m py_compile (tests/unit/scripts-syntax.test.js): the script is not started
+// at all, and counts for nothing
+const HELP_ONLY = new Set(['--help', '-h']);
+const namedScript = (arg) => { const hit = SCRIPT_FILE.exec(arg || ''); return hit && scriptNames.has(hit[1]); };
+function startKind(record) {
+  const args = record.args || [];
+  if (record.kind === 'spawn' && (args[0] === '--check' || args[0] === '-n' || args.includes('py_compile'))) return 'check';
+  // a script require()d while another was started only for its usage: part of that start
+  if (record.kind === 'require' && record.usage) return 'usage';
+  const parts = [record.file, ...args];
+  const at = parts.findIndex(namedScript);
+  const own = at < 0 ? [] : parts.slice(at + 1);
+  return own.length > 0 && own.every((arg) => HELP_ONLY.has(arg)) ? 'usage' : 'run';
+}
 
 const scripts = {};
 const failed = [];
@@ -101,32 +127,36 @@ for (const test of tests) {
     try { record = JSON.parse(line); } catch (_err) { continue; }
     const name = scriptOf(record);
     if (!name) continue;
-    const entry = scripts[name] || (scripts[name] = { runs: 0, tests: new Set(), inputs: {} });
+    const kind = startKind(record);
+    if (kind === 'check') continue;
+    const entry = scripts[name] || (scripts[name] = { runs: 0, usage: 0, tests: new Set(), usageTests: new Set(), inputs: {} });
+    if (kind === 'usage') { entry.usage += 1; entry.usageTests.add(test); continue; }
     entry.runs += 1;
     entry.tests.add(test);
     for (const arg of [record.file, ...(record.args || [])]) {
-      const kind = inputKind(arg);
-      if (kind) entry.inputs[kind] = (entry.inputs[kind] || 0) + 1;
+      const input = inputKind(arg);
+      if (input) entry.inputs[input] = (entry.inputs[input] || 0) + 1;
     }
   }
 }
 fs.rmSync(dir, { recursive: true, force: true });
 
-for (const name of scriptNames) if (!scripts[name]) scripts[name] = { runs: 0, tests: new Set(), inputs: {} };
+for (const name of scriptNames) if (!scripts[name]) scripts[name] = { runs: 0, usage: 0, tests: new Set(), usageTests: new Set(), inputs: {} };
 const tiers = Object.fromEntries(TIERS.map((t) => [t, []]));
 const out = {};
 for (const name of [...scriptNames].sort()) {
   const s = scripts[name];
-  const tier = s.inputs.real ? 'real-sample' : s.runs > 0 ? 'input-not-from-a-tool' : 'untested';
+  const tier = s.inputs.real ? 'real-sample' : s.runs > 0 ? 'input-not-from-a-tool' : s.usage > 0 ? 'usage-only' : 'untested';
   tiers[tier].push(name);
-  out[name] = { tier, runs: s.runs, tests: [...s.tests].sort(), inputs: s.inputs };
+  out[name] = { tier, runs: s.runs, tests: [...s.tests].sort(), inputs: s.inputs, usage_runs: s.usage, usage_tests: [...s.usageTests].sort() };
 }
 const document = {
   schema: 'js-reverse-ops-script-evidence-v1',
-  method: 'Each test file run with tests/helpers/trace-script-spawns.js preloaded: one line per child process started and per scripts/ file require()d; records from failing test files dropped. A script is graded by the best input any surviving record shows it was run on.',
+  method: 'Each test file run with tests/helpers/trace-script-spawns.js preloaded: one line per child process started and per scripts/ file require()d; records from failing test files dropped. A start counts as a run unless the line held nothing but --help (a request for the usage: the tier below the runs) or was a syntax check (node --check, bash -n, py_compile: counted as nothing). A script is graded by the best input any surviving record shows it was run on.',
   tier_definitions: {
     'real-sample': 'run by a passing test on output of a third-party tool (tests/fixtures/provenance.json names it)',
     'input-not-from-a-tool': 'run by a passing test, but only on plain, hand-written, temporary or rebuilt input',
+    'usage-only': 'started by a passing test only as `--help`: it loads and prints its usage; no test ever gave it an input (it says the script starts, not what it does)',
     untested: 'no test starts it',
   },
   tiers,
@@ -145,4 +175,4 @@ if (failed.length) {
   process.exit(1);
 }
 fs.writeFileSync(OUT, `${JSON.stringify(document, null, 2)}\n`);
-console.error(`trace_script_evidence: ${tests.length}/${tests.length} test files passed; scripts: ${tiers['real-sample'].length} real-sample, ${tiers['input-not-from-a-tool'].length} input-not-from-a-tool, ${tiers.untested.length} untested → assets/script-evidence.json`);
+console.error(`trace_script_evidence: ${tests.length}/${tests.length} test files passed; scripts: ${tiers['real-sample'].length} real-sample, ${tiers['input-not-from-a-tool'].length} input-not-from-a-tool, ${tiers['usage-only'].length} usage-only, ${tiers.untested.length} untested → assets/script-evidence.json`);

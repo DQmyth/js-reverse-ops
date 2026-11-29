@@ -10,6 +10,10 @@
 const fs = require('fs');
 const path = require('path');
 
+const USAGE = 'Usage: generate_capability_truth_scorecard.js [--json] [--markdown <out.md>]';
+const { help } = require('./lib/usage');
+help(USAGE);
+
 const ROOT = path.join(__dirname, '..');
 const MODEL = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets', 'capability-truth-model.json'), 'utf8'));
 const EVID = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets', 'capability-truth-evidence.json'), 'utf8'));

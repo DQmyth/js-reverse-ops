@@ -14,6 +14,9 @@
 //
 // Usage: node scripts/cf_gate_triage.js <url> [--json] [--timeout 15000]
 // Exit code 0 always; the verdict is the data (JSON) or the human table.
+const USAGE = 'usage: cf_gate_triage.js <url> [--json] [--timeout ms]';
+const { help, usage } = require('./lib/usage');
+help(USAGE);
 const CH_VER = '"Not:A-Brand";v="8.0.0.0", "Chromium";v="156.0.8078.80", "Google Chrome";v="156.0.8078.80"';
 const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36';
 
@@ -23,8 +26,7 @@ const WANT_JSON = argv.includes('--json');
 const tIdx = argv.indexOf('--timeout');
 const TIMEOUT = tIdx >= 0 ? parseInt(argv[tIdx + 1], 10) : 15000;
 if (!url || !/^https?:\/\//.test(url)) {
-  console.error('usage: cf_gate_triage.js <url> [--json] [--timeout ms]');
-  process.exit(2);
+  usage(USAGE, 2)
 }
 
 const THIN = { 'User-Agent': UA, 'Accept': '*/*' };

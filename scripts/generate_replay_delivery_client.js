@@ -6,14 +6,16 @@ const path = require('path');
 
 const rootDir = path.resolve(__dirname, '..');
 
-function usage() {
-  console.error([
+const USAGE = [
     'Usage: generate_replay_delivery_client.js --record <replay.json> --out <dir> [--base-url <url>] [--json]',
     '',
     'Generates sanitized Node and Python replay clients from an accepted replay record.',
-  ].join('\n'));
-  process.exit(1);
+  ].join('\n');
+const { help, usage: printUsage } = require('./lib/usage');
+function usage() {
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 function parseArgs(argv) {
   const args = { record: '', out: '', baseUrl: 'https://example.invalid', json: false };

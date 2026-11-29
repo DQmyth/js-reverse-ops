@@ -3,9 +3,12 @@
 
 const { extractIocsFromFile } = require('./lib/ioc');
 
+const USAGE = 'Usage: extract_iocs.js <js-file>';
+const { help, usage } = require('./lib/usage');
+help(USAGE);
+
 if (process.argv.length < 3) {
-  console.error('Usage: extract_iocs.js <js-file>');
-  process.exit(1);
+  usage(USAGE, 1)
 }
 
 console.log(JSON.stringify(extractIocsFromFile(process.argv[2]), null, 2));

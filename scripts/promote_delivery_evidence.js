@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// promote_delivery_evidence — merge hook, MCP-execution or replay records into a run dir's evidence.json, rebuild its claim, risk, provenance, replay-status and review files, and print a status line or JSON.
 
 const fs = require('fs');
 const path = require('path');

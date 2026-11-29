@@ -1,11 +1,14 @@
 #!/usr/bin/env node
+// prepare_external_replay_validation — in a bundle dir, write a replay-validation-template.json prefilled with the runtime request from evidence.json and a replay-validation-checklist.md; prints both paths as JSON.
 const fs = require('fs');
 const path = require('path');
 
+const USAGE = 'Usage: prepare_external_replay_validation.js --bundle-dir <dir>';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: prepare_external_replay_validation.js --bundle-dir <dir>');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 const args = process.argv.slice(2);
 if (!args.length) usage();

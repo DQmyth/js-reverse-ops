@@ -1,11 +1,14 @@
 #!/usr/bin/env node
+// build_hook_action_plan — map a hook profile's presets of hook surfaces to MCP tool actions via a fixed lookup table, written as hook-action-plan.json and .md in --out, with a JSON summary on stdout.
 const fs = require('fs');
 const path = require('path');
 
+const USAGE = 'Usage: node build_hook_action_plan.js <hook-profile.json> [--out <dir>]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: node build_hook_action_plan.js <hook-profile.json> [--out <dir>]');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 function parseArgs(argv) {
   if (argv.length < 3) usage();

@@ -1,10 +1,13 @@
 #!/usr/bin/env node
+// prepare_request_var_capture — build a capture template from a protected-request preflight JSON, listing variable, call-frame and source candidates per request body field; prints JSON, writes it to --output.
 const fs = require('fs');
 
+const USAGE = 'Usage: prepare_request_var_capture.js <protected-request-preflight.json> [--output <capture-template.json>]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: prepare_request_var_capture.js <protected-request-preflight.json> [--output <capture-template.json>]');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 if (process.argv.length < 3) usage();
 

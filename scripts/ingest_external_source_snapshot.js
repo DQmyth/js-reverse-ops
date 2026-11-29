@@ -1,13 +1,14 @@
 #!/usr/bin/env node
+// ingest_external_source_snapshot — copy source files or dirs into a sample dir's source snapshot and, with --bundle-dir, the bundle's, updating its evidence, claims, risks and provenance, and print a JSON summary.
 const fs = require('fs');
 const path = require('path');
 
+const USAGE = 'Usage: ingest_external_source_snapshot.js --sample-dir <dir> --source-path <path> [--source-path <path> ...] [--bundle-dir <dir>]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error(
-    'Usage: ingest_external_source_snapshot.js --sample-dir <dir> --source-path <path> [--source-path <path> ...] [--bundle-dir <dir>]'
-  );
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 const args = process.argv.slice(2);
 if (!args.length) usage();

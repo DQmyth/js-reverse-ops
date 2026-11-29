@@ -1,13 +1,15 @@
 #!/usr/bin/env node
+// assess_external_bundle — grade a bundle directory's maturity, evidence grade, capability dimensions and next recommendation
+// from its evidence, claim, risk, provenance and artifact-index files; writes maturity-summary JSON and Markdown and prints the JSON.
 const fs = require('fs');
 const path = require('path');
 
+const USAGE = 'Usage: assess_external_bundle.js --bundle-dir <dir> [--output-json <file>] [--output-md <file>]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error(
-    'Usage: assess_external_bundle.js --bundle-dir <dir> [--output-json <file>] [--output-md <file>]'
-  );
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 const args = process.argv.slice(2);
 if (!args.length) usage();

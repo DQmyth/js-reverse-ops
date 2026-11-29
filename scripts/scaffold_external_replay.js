@@ -1,11 +1,14 @@
 #!/usr/bin/env node
+// scaffold_external_replay — generate a placeholder Python replay script and a notes file in a bundle directory from the captured request in evidence.json, record a claim and index entries, and print a JSON summary.
 const fs = require('fs');
 const path = require('path');
 
+const USAGE = 'Usage: scaffold_external_replay.js --bundle-dir <dir>';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: scaffold_external_replay.js --bundle-dir <dir>');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 const args = process.argv.slice(2);
 if (!args.length) usage();

@@ -3,10 +3,12 @@
 
 const fs = require('fs');
 
+const USAGE = 'Usage: extract_request_contract.js <input.js> [--tail N] [--output result.json]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: extract_request_contract.js <input.js> [--tail N] [--output result.json]');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 if (process.argv.length < 3) usage();
 

@@ -21,11 +21,14 @@ const astring = require('astring');
 estraverse.VisitorKeys.StaticBlock = ['body'];
 estraverse.VisitorKeys.AccessorProperty = ['key', 'value'];
 
+const USAGE = 'Usage: function_diff.js <old.js> <new.js> [--top N] [--output result.json]';
+const { help } = require('./lib/usage');
 function usage(note) {
   if (note) console.error(`function_diff: ${note}`);
-  console.error('Usage: function_diff.js <old.js> <new.js> [--top N] [--output result.json]');
+  console.error(USAGE);
   process.exit(1);
 }
+help(USAGE);
 
 function fail(file, note) {
   console.error(`function_diff: ${file} — ${note}`);

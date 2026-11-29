@@ -1,14 +1,16 @@
 #!/usr/bin/env node
+// run_composite_workflow — dispatch a composite workflow for a bundle directory or target, run its local scaffold scripts, and
+// write the run record, action list and MCP batch/context/plan/payload/guide files to the output directory, printing a JSON summary.
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
 
+const USAGE = 'Usage: run_composite_workflow.js [--bundle-dir <dir>] [--target <text>] [--output-dir <dir>] [--context-json <file>] [--allow-mutating-page-state] [--auto-local]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error(
-    'Usage: run_composite_workflow.js [--bundle-dir <dir>] [--target <text>] [--output-dir <dir>] [--context-json <file>] [--allow-mutating-page-state] [--auto-local]'
-  );
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 const args = process.argv.slice(2);
 const options = {

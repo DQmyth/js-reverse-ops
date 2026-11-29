@@ -1,14 +1,18 @@
 #!/usr/bin/env node
+// plan_env_patch_from_divergence — find the first divergence in an optional divergence-record JSON, match the patch classes
+// of assets/env-rebuild-divergence-model.json against it and free-text notes, and print a ranked environment-patch plan as Markdown or JSON.
 
 const fs = require('fs');
 const path = require('path');
 
 const rootDir = path.resolve(__dirname, '..');
 
+const USAGE = 'Usage: plan_env_patch_from_divergence.js [--divergence <json>] [--notes <text-or-file>] [--json]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: plan_env_patch_from_divergence.js [--divergence <json>] [--notes <text-or-file>] [--json]');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 function parseArgs(argv) {
   const args = { divergence: '', notes: '', json: false };

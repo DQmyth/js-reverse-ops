@@ -1,10 +1,13 @@
 #!/usr/bin/env node
+// extract_tail_contract — read a script's last N chars (default 12000), recover quoted, numeric and concatenated strings, and infer endpoint, method, header/body keys and crypto markers; JSON to --output or stdout.
 const fs = require('fs');
 
+const USAGE = 'Usage: extract_tail_contract.js <input.js> [--tail N] [--output result.json]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: extract_tail_contract.js <input.js> [--tail N] [--output result.json]');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 if (process.argv.length < 3) usage();
 

@@ -1,13 +1,14 @@
 #!/usr/bin/env node
+// materialize_mcp_call_payload — sort a workflow MCP exec-plan JSON's executable actions into serial steps and observation-only parallel groups with ready tool_uses; prints the JSON, writes it to --output when given.
 const fs = require('fs');
 const path = require('path');
 
+const USAGE = 'Usage: materialize_mcp_call_payload.js <workflow-mcp-exec-plan.json> [--output <file>]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error(
-    'Usage: materialize_mcp_call_payload.js <workflow-mcp-exec-plan.json> [--output <file>]'
-  );
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 const args = process.argv.slice(2);
 if (!args.length) usage();

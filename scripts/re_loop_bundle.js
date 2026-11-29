@@ -1,11 +1,14 @@
 #!/usr/bin/env node
+// re_loop_bundle — turn a bundle dir's maturity stage and risk ids into prioritized next actions; rewrites NEXT.md, appends to WORKLOG.md and (on synthetic evidence) dead-ends.md, prints the actions as JSON.
 const fs = require('fs');
 const path = require('path');
 
+const USAGE = 'Usage: node re_loop_bundle.js --bundle-dir <dir> [--output <next-loop.json>]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: node re_loop_bundle.js --bundle-dir <dir> [--output <next-loop.json>]');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 const args = process.argv.slice(2);
 const options = { bundleDir: '', output: '' };

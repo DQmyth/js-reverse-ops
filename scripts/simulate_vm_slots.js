@@ -1,10 +1,13 @@
 #!/usr/bin/env node
+// simulate_vm_slots — resolve the labeled bootstrap slots of an object-provenance JSON by fixed label rules (dispatch key, trampoline, holders, adapter) into a slot_state table; prints the JSON, writes it to --output.
 const fs = require('fs');
 
+const USAGE = 'Usage: simulate_vm_slots.js <object-provenance.json> [--output <result.json>]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: simulate_vm_slots.js <object-provenance.json> [--output <result.json>]');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 if (process.argv.length < 3) usage();
 

@@ -14,6 +14,10 @@
 const fs = require('fs');
 const path = require('path');
 
+const USAGE = 'usage: update_pattern_index_stats.js --record <pattern-id> <solved|failed|partial> [--note "..."] | --show';
+const { help, usage } = require('./lib/usage');
+help(USAGE);
+
 const statsPath = path.join(__dirname, '..', 'assets', 'pattern-outcome-stats.json');
 
 function load() {
@@ -33,7 +37,7 @@ function main() {
     return;
   }
   const i = argv.indexOf('--record');
-  if (i < 0 || !argv[i + 1]) { console.error('usage: update_pattern_index_stats.js --record <pattern-id> <solved|failed|partial> [--note "..."] | --show'); process.exit(2); }
+  if (i < 0 || !argv[i + 1]) { usage(USAGE, 2); }
   const id = argv[i + 1];
   const outcome = (argv[i + 2] || '').toLowerCase();
   if (!['solved', 'failed', 'partial'].includes(outcome)) { console.error('outcome must be solved|failed|partial'); process.exit(2); }

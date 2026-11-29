@@ -1,10 +1,13 @@
 #!/usr/bin/env node
+// apply_vm_labels — put a /* label */ comment before every occurrence of a labeled-semantics JSON's label_map patterns in a source script; writes the labeled script to --output (summary JSON on stdout) or to stdout.
 const fs = require('fs');
 
+const USAGE = 'Usage: apply_vm_labels.js <source.js> <labeled-semantics.json> [--output <labeled.js>]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: apply_vm_labels.js <source.js> <labeled-semantics.json> [--output <labeled.js>]');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 if (process.argv.length < 4) usage();
 

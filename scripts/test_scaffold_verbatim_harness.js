@@ -7,6 +7,10 @@ const os = require('os');
 const path = require('path');
 const { execFileSync } = require('child_process');
 
+const USAGE = 'Usage: test_scaffold_verbatim_harness.js   (takes no options) — checks every harness variant that scripts/scaffold_verbatim_harness.js generates';
+const { help } = require('./lib/usage');
+help(USAGE);
+
 const script = path.join(__dirname, 'scaffold_verbatim_harness.js');
 // the session-cookie name and the site name a harness must not carry: the workspace's own, from
 // the private helper where there is one; placeholders elsewhere. Until v1.9.9 both were written

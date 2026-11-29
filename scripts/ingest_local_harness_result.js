@@ -1,11 +1,14 @@
 #!/usr/bin/env node
+// ingest_local_harness_result — run ingest_external_challenge_success.js on a bundle directory with a local-harness result JSON as --success-json; forwards its stdout, or on failure its output and exit status.
 const childProcess = require('child_process');
 const path = require('path');
 
+const USAGE = 'Usage: ingest_local_harness_result.js --bundle-dir <dir> --result-json <file>';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: ingest_local_harness_result.js --bundle-dir <dir> --result-json <file>');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 const args = process.argv.slice(2);
 if (!args.length) usage();

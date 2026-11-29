@@ -249,6 +249,10 @@ globalThis.protected_ = (payload) => { // M6 tail
   },
 };
 
+const USAGE = 'Usage: gym_generate_targets.js --out <dir> [--flavors m1,m3,all]';
+const { help } = require('./lib/usage');
+help(USAGE);
+
 Object.assign(FLAVORS, COMBO);
 
 function main() {

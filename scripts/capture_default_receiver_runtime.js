@@ -1,10 +1,13 @@
 #!/usr/bin/env node
+// capture_default_receiver_runtime — normalize one or many call-frame captures of a VM's default dispatch branch into opcode-labeled receiver, trampoline and resolved-value samples, as JSON to stdout or --output.
 const fs = require('fs');
 
+const USAGE = 'Usage: capture_default_receiver_runtime.js <callframe-result.json> [--source <source.js>] [--url <script-url>] [--line <n>] [--column <n>] [--frame <n>] [--output <result.json>]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: capture_default_receiver_runtime.js <callframe-result.json> [--source <source.js>] [--url <script-url>] [--line <n>] [--column <n>] [--frame <n>] [--output <result.json>]');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 if (process.argv.length < 3) usage();
 

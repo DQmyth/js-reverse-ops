@@ -17,10 +17,14 @@
 const fs = require('fs');
 const path = require('path');
 
+const USAGE = 'usage: scaffold_signer_service.js <name> [--port 8787] [--out dir]';
+const { help, usage } = require('./lib/usage');
+help(USAGE);
+
 const args = process.argv.slice(2);
 const argOf = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const name = args[0] && !args[0].startsWith('--') ? args[0] : null;
-if (!name) { console.error('usage: scaffold_signer_service.js <name> [--port 8787] [--out dir]'); process.exit(2); }
+if (!name) { usage(USAGE, 2); }
 const port = parseInt(argOf('--port', '8787'), 10);
 const outDir = path.resolve(argOf('--out', `signer-service-${name}`));
 

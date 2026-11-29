@@ -1,10 +1,13 @@
 #!/usr/bin/env node
+// extract_dispatch_adapter_contract — take the dispatch-adapter slot of an object-provenance JSON and report its parameters and the opcode branches matched by fixed substring tests, as JSON to stdout or --output.
 const fs = require('fs');
 
+const USAGE = 'Usage: extract_dispatch_adapter_contract.js <object-provenance.json> [--output <result.json>]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: extract_dispatch_adapter_contract.js <object-provenance.json> [--output <result.json>]');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 if (process.argv.length < 3) usage();
 

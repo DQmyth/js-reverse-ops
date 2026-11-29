@@ -10,9 +10,13 @@
 
 const fs = require('fs');
 
+const USAGE = 'usage: detect_indirect_eval_scope.js <target.js> [--json]';
+const { help, usage } = require('./lib/usage');
+help(USAGE);
+
 function main() {
   const file = process.argv[2];
-  if (!file) { console.error('usage: detect_indirect_eval_scope.js <target.js> [--json]'); process.exit(2); }
+  if (!file) { usage(USAGE, 2); }
   const src = fs.readFileSync(file, 'utf8');
   const findings = [];
 

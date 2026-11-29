@@ -11,11 +11,14 @@
 const fs = require('fs');
 const { classicShell } = require('./inspect_obfuscation_family.js');
 
+const USAGE = 'Usage: extract_packed_eval_payload.js <input.js-or-graph.json> [--output <result.json>]';
+const { help } = require('./lib/usage');
 function usage(note) {
   if (note) console.error(`extract_packed_eval_payload: ${note}`);
-  console.error('Usage: extract_packed_eval_payload.js <input.js-or-graph.json> [--output <result.json>]');
+  console.error(USAGE);
   process.exit(2);
 }
+help(USAGE);
 
 if (process.argv.length < 3) usage();
 

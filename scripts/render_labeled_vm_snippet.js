@@ -1,10 +1,13 @@
 #!/usr/bin/env node
+// render_labeled_vm_snippet — turn a labeled VM semantics JSON into a plain-text snippet (label map, the two dispatcher excerpts, fixed reading notes) and write it to --output when given and to stdout.
 const fs = require('fs');
 
+const USAGE = 'Usage: render_labeled_vm_snippet.js <labeled-semantics.json> [--output <snippet.txt>]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: render_labeled_vm_snippet.js <labeled-semantics.json> [--output <snippet.txt>]');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 if (process.argv.length < 3) usage();
 

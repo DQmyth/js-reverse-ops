@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// assess_delivery_readiness — grade a run directory's evidence, replay-status, claim-set and risk-summary files into a readiness level with errors and blockers, as text or --json; exit 1 if a file is missing.
 
 const fs = require('fs');
 const path = require('path');
@@ -6,10 +7,12 @@ const path = require('path');
 const rootDir = path.resolve(__dirname, '..');
 const modelPath = path.join(rootDir, 'assets/delivery-readiness-model.json');
 
+const USAGE = 'Usage: assess_delivery_readiness.js <run-dir> [--json]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: assess_delivery_readiness.js <run-dir> [--json]');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 const args = process.argv.slice(2);
 const options = { dir: '', json: false };

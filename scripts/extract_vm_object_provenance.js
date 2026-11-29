@@ -1,10 +1,13 @@
 #!/usr/bin/env node
+// extract_vm_object_provenance — find the Z.$=[...] bootstrap array in a first-layer-decoded script (or one a decode report names), split it into labeled slots; prints slots and excerpts as JSON, writes it to --output.
 const fs = require('fs');
 
+const USAGE = 'Usage: extract_vm_object_provenance.js <decoded-first-layer.json-or-source> [--output <result.json>]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: extract_vm_object_provenance.js <decoded-first-layer.json-or-source> [--output <result.json>]');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 if (process.argv.length < 3) usage();
 

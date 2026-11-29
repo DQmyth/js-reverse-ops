@@ -1,14 +1,15 @@
 #!/usr/bin/env node
+// bootstrap_external_bundle — create a bootstrap-only bundle (task, evidence, claims, risks, provenance) from an external sample scaffold and index it with normalize_task_artifacts.js; prints the paths as JSON.
 const childProcess = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
+const USAGE = 'Usage: bootstrap_external_bundle.js --sample-dir <dir> [--bundle-name <name>] [--output-dir <dir>]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error(
-    'Usage: bootstrap_external_bundle.js --sample-dir <dir> [--bundle-name <name>] [--output-dir <dir>]'
-  );
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 const args = process.argv.slice(2);
 if (!args.length) usage();

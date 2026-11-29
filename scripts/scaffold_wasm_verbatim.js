@@ -18,13 +18,16 @@
 const fs = require('fs');
 const path = require('path');
 
+const USAGE = 'usage: scaffold_wasm_verbatim.js <module.wasm> [--out <dir>]';
+const { help, usage } = require('./lib/usage');
+help(USAGE);
+
 const argv = process.argv.slice(2);
 const file = argv[0];
 const outIdx = argv.indexOf('--out');
 const outDir = outIdx >= 0 ? argv[outIdx + 1] : path.join(process.cwd(), 'wasm-verbatim');
 if (!file || !fs.existsSync(file)) {
-  console.error('usage: scaffold_wasm_verbatim.js <module.wasm> [--out <dir>]');
-  process.exit(2);
+  usage(USAGE, 2)
 }
 
 // --- minimal wasm section walk (same parser family as wasm_triage) ---

@@ -1,11 +1,14 @@
 #!/usr/bin/env node
+// normalize_paused_request_locals — flatten a raw paused-frame scope dump into deduplicated locals with value previews, matched to an optional request-var template's capture targets, as JSON to stdout or --output.
 const fs = require('fs');
 const path = require('path');
 
+const USAGE = 'Usage: normalize_paused_request_locals.js <raw-paused-frame.json> [--request-var-capture <capture-template.json>] [--output <paused-frame-locals.json>]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: normalize_paused_request_locals.js <raw-paused-frame.json> [--request-var-capture <capture-template.json>] [--output <paused-frame-locals.json>]');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 const args = process.argv.slice(2);
 if (!args.length) usage();

@@ -1,13 +1,14 @@
 #!/usr/bin/env node
+// init_external_sample — scaffold a working directory for one external corpus sample (by --id, from the corpus manifest): task.json, external-source.json, import-notes.md, artifact-index.json; prints the paths as JSON.
 const fs = require('fs');
 const path = require('path');
 
+const USAGE = 'Usage: init_external_sample.js --id <sample-id> [--manifest <external-corpus-manifest.json>] [--output-root <dir>]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error(
-    'Usage: init_external_sample.js --id <sample-id> [--manifest <external-corpus-manifest.json>] [--output-root <dir>]'
-  );
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 const args = process.argv.slice(2);
 if (!args.length) usage();

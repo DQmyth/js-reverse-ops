@@ -20,19 +20,37 @@ if (LOG) {
     const list = Array.isArray(args) ? args : typeof args === 'string' ? [args] : [];
     return list.map((a) => { try { return String(a); } catch (_err) { return ''; } });
   };
+  const { promisify } = require('util');
   for (const name of ['spawn', 'spawnSync', 'execFile', 'execFileSync']) {
     const original = cp[name];
-    cp[name] = function traced(file, args) {
+    const traced = function traced(file, args) {
       write({ kind: 'spawn', file: String(file), args: stringify(args) });
       return original.apply(this, arguments);
     };
+    // promisify(child_process.execFile) answers a promise through a mark on the real function: the
+    // wrapper carries it too, or a test that awaits it breaks under the trace and nowhere else
+    // (v1.9.10: two test files passed alone and failed in the recorder)
+    if (original && original[promisify.custom]) {
+      traced[promisify.custom] = (file, args, options) => {
+        write({ kind: 'spawn', file: String(file), args: stringify(args) });
+        return original[promisify.custom](file, args, options);
+      };
+    }
+    cp[name] = traced;
   }
   const SCRIPT_FILE = /[/\\]scripts[/\\][^/\\]+\.(js|py|sh)$/;
+  let scriptIsMain = false;   // this process was started as a script of scripts/
+  const askedForUsage = () => scriptIsMain && process.argv.length > 2 && process.argv.slice(2).every((arg) => arg === '--help' || arg === '-h');
   const originalLoad = Module._load;
   Module._load = function tracedLoad(request, parent, isMain) {
     let resolved = '';
     try { resolved = Module._resolveFilename(request, parent, isMain); } catch (_err) { /* the real load reports it */ }
-    if (resolved && SCRIPT_FILE.test(resolved)) write({ kind: 'require', file: resolved, args: [] });
+    if (resolved && SCRIPT_FILE.test(resolved)) {
+      // a script started as a process is loaded through here too, as the main module: that load
+      // carries the arguments it was started with — without them a `--help` read as a run (v1.9.10)
+      if (isMain) scriptIsMain = true;
+      write(isMain ? { kind: 'main', file: resolved, args: process.argv.slice(2) } : { kind: 'require', file: resolved, args: [], usage: askedForUsage() });
+    }
     return originalLoad.apply(this, arguments);
   };
   const mainFile = require.main && require.main.filename;

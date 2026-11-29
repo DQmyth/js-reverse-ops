@@ -1,11 +1,15 @@
 #!/usr/bin/env node
+// classify_reverse_pattern — read one HTML page or script file and print a JSON object naming the reverse-engineering pattern families it matches, by regex hints and IOC counts, with a reason for each family.
 const fs = require('fs');
 const path = require('path');
 const { extractIocsFromFile } = require('./lib/ioc');
 
+const USAGE = 'Usage: classify_reverse_pattern.js <file-or-page>';
+const { help, usage } = require('./lib/usage');
+help(USAGE);
+
 if (process.argv.length < 3) {
-  console.error('Usage: classify_reverse_pattern.js <file-or-page>');
-  process.exit(1);
+  usage(USAGE, 1)
 }
 
 const target = process.argv[2];

@@ -1,11 +1,14 @@
 #!/usr/bin/env node
+// scaffold_proxy_rpc_delivery — into a bundle dir, write a delivery plan, notes and a proxy-integration doc (plain and per --mode) and, by --mode, a JS RPC bridge or a proxy addon; prints the output list as JSON.
 const fs = require('fs');
 const path = require('path');
 
+const USAGE = 'Usage: scaffold_proxy_rpc_delivery.js --bundle-dir <dir> [--mode <python-replay|jsrpc-bridge|proxy-injector>]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: scaffold_proxy_rpc_delivery.js --bundle-dir <dir> [--mode <python-replay|jsrpc-bridge|proxy-injector>]');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 const args = process.argv.slice(2);
 if (!args.length) usage();

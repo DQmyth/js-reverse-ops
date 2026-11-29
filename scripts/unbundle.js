@@ -63,6 +63,10 @@ const {
   KEY, MODULE_ID, unquote, chunkId, enclosingBlock,
 } = require('./inspect_obfuscation_family.js');
 
+const USAGE = 'Usage: unbundle.js <bundle.js> [<chunk.js> ...] --out <dir> [--json <report.json>]';
+const { help } = require('./lib/usage');
+help(USAGE);
+
 const say = (text) => fs.writeSync(2, `${text}\n`);
 const finish = (code) => process.exit(code);
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -617,7 +621,7 @@ if (require.main === module) {
   let out = null;
   let report = null;
   const usage = () => {
-    say('Usage: unbundle.js <bundle.js> [<chunk.js> ...] --out <dir> [--json <report.json>]');
+    say(USAGE);
     finish(2);
   };
   for (let i = 0; i < argv.length; i += 1) {

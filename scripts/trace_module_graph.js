@@ -19,10 +19,12 @@
 const fs = require('fs');
 const path = require('path');
 
+const USAGE = 'Usage: trace_module_graph.js <entry1> [entry2 ...] [--root <dir>] [--json <result.json>]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: trace_module_graph.js <entry1> [entry2 ...] [--root <dir>] [--json <result.json>]');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 if (process.argv.length < 3) {
   usage();

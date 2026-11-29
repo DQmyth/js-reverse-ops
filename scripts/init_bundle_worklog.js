@@ -1,11 +1,14 @@
 #!/usr/bin/env node
+// init_bundle_worklog — create NEXT.md, WORKLOG.md, dead-ends.md and anti-detection-profile.md in a bundle dir when missing (profile chosen by --profile), and print a JSON summary of the written paths.
 const fs = require('fs');
 const path = require('path');
 
+const USAGE = 'Usage: init_bundle_worklog.js --bundle-dir <dir> [--profile <profile-id>]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: init_bundle_worklog.js --bundle-dir <dir> [--profile <profile-id>]');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 const args = process.argv.slice(2);
 if (!args.length) usage();

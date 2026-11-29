@@ -1,10 +1,10 @@
 #!/usr/bin/env node
+// manage_external_corpus — drive the external sample corpus: list, show or update samples in its manifest, or run an init, ingest, scaffold, replay or assess script for a sample and record the result in the manifest.
 const childProcess = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
-function usage() {
-  console.error(
+const USAGE =
     'Usage:\n' +
     '  manage_external_corpus.js list [--manifest <external-corpus-manifest.json>]\n' +
     '  manage_external_corpus.js show --id <sample-id> [--manifest <external-corpus-manifest.json>]\n' +
@@ -28,10 +28,13 @@ function usage() {
     '  manage_external_corpus.js ingest-replay-validation --id <sample-id> --validation-json <file> [--validation-json <file> ...] [--bundle-name <name>] [--manifest <external-corpus-manifest.json>]\n' +
     '  manage_external_corpus.js reconcile-replay-verification --id <sample-id> [--bundle-name <name>] [--manifest <external-corpus-manifest.json>]\n' +
     '  manage_external_corpus.js assess-sample --id <sample-id> [--bundle-name <name>] [--manifest <external-corpus-manifest.json>]\n' +
-    '  manage_external_corpus.js validate-sample --id <sample-id> [--manifest <external-corpus-manifest.json>]\n'
-  );
-  process.exit(1);
+    '  manage_external_corpus.js validate-sample --id <sample-id> [--manifest <external-corpus-manifest.json>]\n';
+const { help, usage: printUsage } = require('./lib/usage');
+
+function usage() {
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 const args = process.argv.slice(2);
 if (!args.length) usage();

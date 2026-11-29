@@ -1,11 +1,14 @@
 #!/usr/bin/env node
+// build_archival_evidence_package — combine bundle evidence, maturity, claims, risks and workflow status in an archival package with a promotion boundary, as optional JSON/markdown files, and print a JSON summary.
 const fs = require('fs');
 const path = require('path');
 
+const USAGE = 'Usage: build_archival_evidence_package.js <bundle-dir> [--output-json <file>] [--output-md <file>]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: build_archival_evidence_package.js <bundle-dir> [--output-json <file>] [--output-md <file>]');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 const args = process.argv.slice(2);
 if (!args.length) usage();

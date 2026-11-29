@@ -1,11 +1,14 @@
 #!/usr/bin/env node
+// build_archival_antidebug_report — collect a bundle's anti-debug/unlock route (paths, keywords, markers, module hints) into an archival-proof-only report; writes JSON and Markdown on request, prints the file list.
 const fs = require('fs');
 const path = require('path');
 
+const USAGE = 'Usage: build_archival_antidebug_report.js <bundle-dir> [--output-json <file>] [--output-md <file>]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: build_archival_antidebug_report.js <bundle-dir> [--output-json <file>] [--output-md <file>]');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 const args = process.argv.slice(2);
 if (!args.length) usage();

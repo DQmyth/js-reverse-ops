@@ -1,7 +1,13 @@
 #!/usr/bin/env node
+// generate_public_router_docs — takes no options; renders the playbook patterns of assets/public-playbook-routes.json into
+// marker-delimited blocks of the public README, AGENTS.md, AI_USAGE.md and SKILL.md, and updates public/repo-map.json.
 
 const fs = require('fs');
 const path = require('path');
+
+const USAGE = 'Usage: generate_public_router_docs.js   (takes no options) — writes public/README.md, AGENTS.md, AI_USAGE.md, SKILL.md and repo-map.json from assets/public-playbook-routes.json';
+const { help } = require('./lib/usage');
+help(USAGE);
 
 const rootDir = path.resolve(__dirname, '..');
 const routesPath = path.join(rootDir, 'assets', 'public-playbook-routes.json');

@@ -1,6 +1,12 @@
 #!/usr/bin/env bash
 # Install this skill into CODEX_HOME (defaults to ~/.codex) for local use.
 
+# `--help` on the line: the usage on stdout, exit 0, and nothing else runs — as every script
+# of this collection answers (scripts/lib/usage.js for the JavaScript ones)
+case "${1:-}" in
+  --help|-h) echo "Usage: bash scripts/install_local.sh [destination-dir]   (default: \$CODEX_HOME/skills/js-reverse-ops, or ~/.codex/skills/js-reverse-ops)"; exit 0 ;;
+esac
+
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "$0")/.." && pwd)"

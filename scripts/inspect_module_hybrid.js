@@ -1,9 +1,13 @@
 #!/usr/bin/env node
+// inspect_module_hybrid — regex-scan a saved HTML page or JS module/script for module imports, modulepreload links, wasm and framework hints, and print a JSON report on whether it looks like a module/WASM hybrid.
 const fs = require('fs');
 
+const USAGE = 'Usage: inspect_module_hybrid.js <page.html-or-module.js>';
+const { help, usage } = require('./lib/usage');
+help(USAGE);
+
 if (process.argv.length < 3) {
-  console.error('Usage: inspect_module_hybrid.js <page.html-or-module.js>');
-  process.exit(1);
+  usage(USAGE, 1)
 }
 
 const file = process.argv[2];

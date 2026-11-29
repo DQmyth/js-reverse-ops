@@ -9,6 +9,12 @@ import sys
 import time
 import urllib.request
 
+USAGE = 'Usage: check_local_js_reverse_mcp.py   (takes no options; BROWSER_URL and LOG_FILE come from the environment) — checks the debug browser and the local MCP server boot, as JSON'
+# `--help` anywhere on the line: the usage on stdout, exit 0, and nothing else runs — as every
+# script of this collection answers (scripts/lib/usage.js for the JavaScript ones)
+if '--help' in sys.argv[1:] or '-h' in sys.argv[1:]:
+    print(USAGE)
+    sys.exit(0)
 
 def check_browser(url: str) -> dict:
     with urllib.request.urlopen(f"{url}/json/version", timeout=1.5) as resp:

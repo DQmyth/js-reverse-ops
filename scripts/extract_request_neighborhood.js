@@ -1,11 +1,14 @@
 #!/usr/bin/env node
+// extract_request_neighborhood — scan a JS file (or the top request module named by a graph JSON) for request, crypto, packed-eval and wasm markers; prints up to 24 labelled excerpts as JSON, also written to --output.
 const fs = require('fs');
 const path = require('path');
 
+const USAGE = 'Usage: extract_request_neighborhood.js <input.js-or-graph.json> [--output <result.json>] [--radius <lines>]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: extract_request_neighborhood.js <input.js-or-graph.json> [--output <result.json>] [--radius <lines>]');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 if (process.argv.length < 3) usage();
 

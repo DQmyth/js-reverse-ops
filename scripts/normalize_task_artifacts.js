@@ -1,13 +1,14 @@
 #!/usr/bin/env node
+// normalize_task_artifacts — copy a task's named artifacts to fixed names and its original, derived and evidence files into an output directory's artifact folders, write artifact-index.json and print it on stdout.
 const fs = require('fs');
 const path = require('path');
 
+const USAGE = 'Usage: normalize_task_artifacts.js --output-dir <dir> [--task-json <file>] [--evidence-json <file>] [--report-md <file>] [--notes-md <file>] [--family-decision-json <file>] [--claim-set-json <file>] [--risk-summary-json <file>] [--provenance-graph-json <file>] [--provenance-summary-md <file>] [--operator-review-md <file>] [--workflow-dispatch-json <file>] [--workflow-run-json <file>] [--workflow-run-md <file>] [--workflow-action-list-json <file>] [--workflow-mcp-batch-json <file>] [--workflow-mcp-context-json <file>] [--workflow-mcp-exec-plan-json <file>] [--workflow-mcp-call-payload-json <file>] [--workflow-mcp-execution-guide-json <file>] [--workflow-mcp-execution-guide-md <file>] [--workflow-mcp-execution-template-json <file>] [--workflow-mcp-execution-record-json <file>] [--workflow-mcp-execution-record-md <file>] [--local-harness-plan-json <file>] [--local-harness-plan-md <file>] [--local-harness-result-template-json <file>] [--local-harness-result-json <file>] [--local-harness-result-md <file>] [--archival-evidence-package-json <file>] [--archival-evidence-package-md <file>] [--archival-antidebug-report-json <file>] [--archival-antidebug-report-md <file>] [--original <file>]... [--derived <file>]... [--evidence-artifact <file>]...';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error(
-    'Usage: normalize_task_artifacts.js --output-dir <dir> [--task-json <file>] [--evidence-json <file>] [--report-md <file>] [--notes-md <file>] [--family-decision-json <file>] [--claim-set-json <file>] [--risk-summary-json <file>] [--provenance-graph-json <file>] [--provenance-summary-md <file>] [--operator-review-md <file>] [--workflow-dispatch-json <file>] [--workflow-run-json <file>] [--workflow-run-md <file>] [--workflow-action-list-json <file>] [--workflow-mcp-batch-json <file>] [--workflow-mcp-context-json <file>] [--workflow-mcp-exec-plan-json <file>] [--workflow-mcp-call-payload-json <file>] [--workflow-mcp-execution-guide-json <file>] [--workflow-mcp-execution-guide-md <file>] [--workflow-mcp-execution-template-json <file>] [--workflow-mcp-execution-record-json <file>] [--workflow-mcp-execution-record-md <file>] [--local-harness-plan-json <file>] [--local-harness-plan-md <file>] [--local-harness-result-template-json <file>] [--local-harness-result-json <file>] [--local-harness-result-md <file>] [--archival-evidence-package-json <file>] [--archival-evidence-package-md <file>] [--archival-antidebug-report-json <file>] [--archival-antidebug-report-md <file>] [--original <file>]... [--derived <file>]... [--evidence-artifact <file>]...'
-  );
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 const args = process.argv.slice(2);
 if (args.length === 0) usage();

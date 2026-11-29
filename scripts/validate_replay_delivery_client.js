@@ -5,10 +5,12 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 
+const USAGE = 'Usage: validate_replay_delivery_client.js <client-dir> [--json]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: validate_replay_delivery_client.js <client-dir> [--json]');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 function parseArgs(argv) {
   const args = { dir: '', json: false };

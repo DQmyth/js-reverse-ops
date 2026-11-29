@@ -1,13 +1,14 @@
 #!/usr/bin/env node
+// ingest_external_replay_validation — copy replay-validation JSONs into a bundle directory, update its evidence, claims, risks, provenance and artifact index, and print a JSON summary on stdout.
 const fs = require('fs');
 const path = require('path');
 
+const USAGE = 'Usage: ingest_external_replay_validation.js --bundle-dir <dir> --validation-json <file> [--validation-json <file> ...]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error(
-    'Usage: ingest_external_replay_validation.js --bundle-dir <dir> --validation-json <file> [--validation-json <file> ...]'
-  );
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 const args = process.argv.slice(2);
 if (!args.length) usage();

@@ -8,14 +8,16 @@ const { execFileSync } = require('child_process');
 const rootDir = path.resolve(__dirname, '..');
 const policyPath = path.join(rootDir, 'assets', 'release-risk-policy.json');
 
-function usage() {
-  console.error([
+const USAGE = [
     'Usage: explain_public_release_risk.js [--path <path-or-label> ...] [--json] [--strict]',
     '',
     'Explains public-release data safety risk for tracked files or supplied path labels.',
-  ].join('\n'));
-  process.exit(1);
+  ].join('\n');
+const { help, usage: printUsage } = require('./lib/usage');
+function usage() {
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 function parseArgs(argv) {
   const args = { paths: [], json: false, strict: false };

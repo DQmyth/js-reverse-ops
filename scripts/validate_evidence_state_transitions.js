@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// validate_evidence_state_transitions — check a run dir's evidence, replay-status and claim-set JSON for inconsistent runtime/replay status and claims; prints ok/ERROR/WARN lines (or --json), exit 1 on error.
 
 const fs = require('fs');
 const path = require('path');
@@ -6,10 +7,12 @@ const path = require('path');
 const rootDir = path.resolve(__dirname, '..');
 const modelPath = path.join(rootDir, 'assets/evidence-state-machine.json');
 
+const USAGE = 'Usage: validate_evidence_state_transitions.js <run-dir|evidence.json> [--json]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: validate_evidence_state_transitions.js <run-dir|evidence.json> [--json]');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 const args = process.argv.slice(2);
 const options = { input: '', json: false };

@@ -1,13 +1,14 @@
 #!/usr/bin/env node
+// record_mcp_execution_results — join an MCP execution guide with an execution record into per-step statuses, status counts and an overall run_status; prints the JSON record, writes JSON and Markdown on request.
 const fs = require('fs');
 const path = require('path');
 
+const USAGE = 'Usage: record_mcp_execution_results.js <workflow-mcp-execution-guide.json> <execution-record-template-or-json> [--output-json <file>] [--output-md <file>]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error(
-    'Usage: record_mcp_execution_results.js <workflow-mcp-execution-guide.json> <execution-record-template-or-json> [--output-json <file>] [--output-md <file>]'
-  );
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 const args = process.argv.slice(2);
 if (args.length < 2) usage();

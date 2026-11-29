@@ -11,8 +11,12 @@
 const fs = require('fs');
 const { execFileSync } = require('child_process');
 
+const USAGE = 'usage: wasm_triage.js <module.wasm> [--json]';
+const { help, usage } = require('./lib/usage');
+help(USAGE);
+
 const file = process.argv[2];
-if (!file || !fs.existsSync(file)) { console.error('usage: wasm_triage.js <module.wasm> [--json]'); process.exit(2); }
+if (!file || !fs.existsSync(file)) { usage(USAGE, 2); }
 const buf = fs.readFileSync(file);
 
 // --- minimal wasm binary parser (section walk + import/export names) ---

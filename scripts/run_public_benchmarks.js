@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// run_public_benchmarks — run a public benchmark cases JSON by spawning the other scripts and checking each expectation; prints per-category pass counts and PASS/FAIL lines (or --json), exit 1 on any failure.
 
 const fs = require('fs');
 const path = require('path');

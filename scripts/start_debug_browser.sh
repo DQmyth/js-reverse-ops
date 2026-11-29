@@ -1,6 +1,12 @@
 #!/usr/bin/env bash
 # Start a dedicated Chrome with remote debugging (PORT=9222). Headless by default; set HEADLESS=0 for a visible window, which is what a target needs when it behaves differently under headless.
 
+# `--help` on the line: the usage on stdout, exit 0, and nothing else runs — as every script
+# of this collection answers (scripts/lib/usage.js for the JavaScript ones)
+case "${1:-}" in
+  --help|-h) echo "Usage: bash scripts/start_debug_browser.sh [url]   (PORT, HEADLESS, USER_DATA_DIR, LOG_FILE, CHROME_BIN from the environment; url: about:blank by default)"; exit 0 ;;
+esac
+
 set -euo pipefail
 
 PORT="${PORT:-9222}"

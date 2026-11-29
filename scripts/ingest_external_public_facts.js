@@ -1,11 +1,14 @@
 #!/usr/bin/env node
+// ingest_external_public_facts — record a public write-up facts JSON in a bundle directory: store it in evidence.json as public_writeup_facts, link it in artifact-index.json, and print a short JSON summary.
 const fs = require('fs');
 const path = require('path');
 
+const USAGE = 'Usage: ingest_external_public_facts.js --bundle-dir <dir> --facts-json <file>';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: ingest_external_public_facts.js --bundle-dir <dir> --facts-json <file>');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 const args = process.argv.slice(2);
 if (!args.length) usage();

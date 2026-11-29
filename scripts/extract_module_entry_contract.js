@@ -15,10 +15,12 @@
 const fs = require('fs');
 const { tokenAt, skipToken } = require('./inspect_obfuscation_family.js');
 
+const USAGE = 'Usage: extract_module_entry_contract.js <input.js-or-graph.json> [--output <result.json>]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: extract_module_entry_contract.js <input.js-or-graph.json> [--output <result.json>]');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 if (process.argv.length < 3) usage();
 

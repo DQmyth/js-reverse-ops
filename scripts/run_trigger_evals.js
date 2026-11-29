@@ -15,6 +15,10 @@
 const fs = require('fs');
 const path = require('path');
 
+const USAGE = 'Usage: run_trigger_evals.js [--json]';
+const { help } = require('./lib/usage');
+help(USAGE);
+
 const root = path.join(__dirname, '..');
 const evals = JSON.parse(fs.readFileSync(path.join(root, 'assets', 'skill-trigger-evals.json'), 'utf8'));
 const skillPath = [path.join(root, 'public', 'SKILL.md'), path.join(root, 'SKILL.md')]

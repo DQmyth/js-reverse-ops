@@ -1,13 +1,14 @@
 #!/usr/bin/env node
+// reconcile_external_replay_verification — decide from a bundle's replay-validation evidence whether replay is verified or only attempted, and rewrite its evidence, claim and risk JSON to match; prints a JSON summary.
 const fs = require('fs');
 const path = require('path');
 
+const USAGE = 'Usage: reconcile_external_replay_verification.js --bundle-dir <dir> [--compare-json <file>]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error(
-    'Usage: reconcile_external_replay_verification.js --bundle-dir <dir> [--compare-json <file>]'
-  );
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 const args = process.argv.slice(2);
 if (!args.length) usage();

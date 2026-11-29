@@ -19,6 +19,10 @@ const path = require('path');
 const vm = require('vm');
 const crypto = require('crypto');
 
+const USAGE = 'Usage: gym_generic_solver.js [--targets <dir>] [--json]';
+const { help } = require('./lib/usage');
+help(USAGE);
+
 const argv = process.argv.slice(2);
 const tIdx = argv.indexOf('--targets');
 const targetsDir = tIdx >= 0 ? argv[tIdx + 1] : path.join(__dirname, '..', 'gym-targets');

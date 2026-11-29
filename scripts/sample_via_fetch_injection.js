@@ -24,6 +24,10 @@
 // longer than --minlen (default 20): { f: callee-tag, a: args-preview }.
 const { connect, putJson } = require('./cdp_minibrowser.js');
 
+const USAGE = 'usage: sample_via_fetch_injection.js <page-url> <script-url-substr> [--sid <cookie-value> --cookie-name <name>] [--minlen 20] [--wait 12000]';
+const { help, usage } = require('./lib/usage');
+help(USAGE);
+
 const argv = process.argv.slice(2);
 const PAGE_URL = argv[0];
 const SCRIPT_SUB = argv[1] || '.js';
@@ -44,8 +48,7 @@ if(typeof __T!=='undefined'&&__T&&__a.some(function(x){return typeof x==='string
 `;
 
 if (!PAGE_URL || !/^https?:/.test(PAGE_URL)) {
-  console.error('usage: sample_via_fetch_injection.js <page-url> <script-url-substr> [--sid <cookie-value> --cookie-name <name>] [--minlen 20] [--wait 12000]');
-  process.exit(2);
+  usage(USAGE, 2)
 }
 if (SID && !SID_NAME) {
   console.error('--sid needs --cookie-name <name>: which cookie holds the session is the site\'s to tell, and this script does not guess it');

@@ -7,14 +7,16 @@ const path = require('path');
 const rootDir = path.resolve(__dirname, '..');
 const modelPath = path.join(rootDir, 'assets', 'external-skill-regression-model.json');
 
-function usage() {
-  console.error([
+const USAGE = [
     'Usage: compare_external_skill_matrix.js [--focus <dimension-id>] [--json] [--markdown <out.md>]',
     '',
     'Compares js-reverse-ops against external reverse-engineering skill/toolchain capability profiles.',
-  ].join('\n'));
-  process.exit(1);
+  ].join('\n');
+const { help, usage: printUsage } = require('./lib/usage');
+function usage() {
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 function parseArgs(argv) {
   const args = { focus: '', json: false, markdown: '' };

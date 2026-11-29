@@ -7,10 +7,12 @@ const path = require('path');
 const rootDir = path.resolve(__dirname, '..');
 const profilesPath = path.join(rootDir, 'assets/anti-detection-profiles.json');
 
+const USAGE = 'Usage: select_anti_detection_profile.js --symptoms <text> [--json]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: select_anti_detection_profile.js --symptoms <text> [--json]');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 const args = process.argv.slice(2);
 const options = { symptoms: '', json: false };

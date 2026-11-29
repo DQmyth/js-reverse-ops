@@ -21,6 +21,13 @@
 #                              still runs and stages the commit locally
 #
 # The operator cannot skip a gate: every step is in this file, in this order.
+
+# `--help` on the line: the usage on stdout, exit 0, and nothing else runs — as every script
+# of this collection answers (scripts/lib/usage.js for the JavaScript ones)
+case "${1:-}" in
+  --help|-h) echo "Usage: bash scripts/make_release.sh X.Y.Z \"release message\" [--push]"; exit 0 ;;
+esac
+
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

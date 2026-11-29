@@ -1,13 +1,14 @@
 #!/usr/bin/env node
+// ingest_mcp_execution_record — merge a workflow MCP execution record into a bundle's evidence.json (as mcp_execution plus notes), list it in artifact-index.json when that exists, and print a JSON status on stdout.
 const fs = require('fs');
 const path = require('path');
 
+const USAGE = 'Usage: ingest_mcp_execution_record.js <evidence.json> <workflow-mcp-execution-record.json> [--output <evidence.json>]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error(
-    'Usage: ingest_mcp_execution_record.js <evidence.json> <workflow-mcp-execution-record.json> [--output <evidence.json>]'
-  );
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 const args = process.argv.slice(2);
 if (args.length < 2) usage();

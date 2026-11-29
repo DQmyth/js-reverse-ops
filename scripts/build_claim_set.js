@@ -1,11 +1,14 @@
 #!/usr/bin/env node
+// build_claim_set — turn an evidence.json's runtime, static, hook, challenge-success and MCP-execution sections into claims (strength, evidence sources, conflicts) plus summary counts; prints JSON, also to --output.
 const fs = require('fs');
 const path = require('path');
 
+const USAGE = 'Usage: build_claim_set.js <evidence.json> [--output <claim-set.json>]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: build_claim_set.js <evidence.json> [--output <claim-set.json>]');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 const args = process.argv.slice(2);
 if (!args.length) usage();

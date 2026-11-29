@@ -1,13 +1,15 @@
 #!/usr/bin/env node
+// dispatch_composite_workflow — pick a composite workflow id, rationale, steps and references for a bundle directory or a
+// target description, judged by its evidence, maturity and static-analysis signals or the target text; prints the dispatch as JSON (also saved with --output).
 const fs = require('fs');
 const path = require('path');
 
+const USAGE = 'Usage: dispatch_composite_workflow.js [--bundle-dir <dir>] [--target <text>] [--output <workflow.json>]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error(
-    'Usage: dispatch_composite_workflow.js [--bundle-dir <dir>] [--target <text>] [--output <workflow.json>]'
-  );
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 const args = process.argv.slice(2);
 const options = {

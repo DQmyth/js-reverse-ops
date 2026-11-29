@@ -1,11 +1,14 @@
 #!/usr/bin/env node
+// build_hook_execution_runbook — turn a hook-action-plan JSON into numbered MCP tool-call steps and a preload script; writes hook-execution-runbook.json/.md and hook-preload.js to --out, prints the file list as JSON.
 const fs = require('fs');
 const path = require('path');
 
+const USAGE = 'Usage: node build_hook_execution_runbook.js <hook-action-plan.json> [--out <dir>]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: node build_hook_execution_runbook.js <hook-action-plan.json> [--out <dir>]');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 function parseArgs(argv) {
   if (argv.length < 3) usage();

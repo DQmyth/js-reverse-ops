@@ -11,9 +11,13 @@
 const fs = require('fs');
 const path = require('path');
 
+const USAGE = 'usage: har_to_bundle.js <capture.har> [--out dir] [--json]';
+const { help, usage } = require('./lib/usage');
+help(USAGE);
+
 const argv = process.argv.slice(2);
 const harPath = argv[0];
-if (!harPath || !fs.existsSync(harPath)) { console.error('usage: har_to_bundle.js <capture.har> [--out dir] [--json]'); process.exit(2); }
+if (!harPath || !fs.existsSync(harPath)) { usage(USAGE, 2); }
 const outIdx = argv.indexOf('--out');
 const outDir = outIdx >= 0 ? path.resolve(argv[outIdx + 1]) : path.join(path.dirname(harPath), 'bundle');
 const WANT_JSON = argv.includes('--json');

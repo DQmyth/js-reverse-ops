@@ -7,14 +7,16 @@ const path = require('path');
 const rootDir = path.resolve(__dirname, '..');
 const modelPath = path.join(rootDir, 'assets', 'static-verification-gate-model.json');
 
-function usage() {
-  console.error([
+const USAGE = [
     'Usage: assess_static_recovery_truth.js --original <input.js> [--recovered <output.js>] [--runtime-evidence <hook.json>] [--replay-record <replay.json>] [--json]',
     '',
     'Labels static recovery output as inferred, runtime-correlated, divergent, or replay-verified.',
-  ].join('\n'));
-  process.exit(1);
+  ].join('\n');
+const { help, usage: printUsage } = require('./lib/usage');
+function usage() {
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 function parseArgs(argv) {
   const args = { original: '', recovered: '', runtimeEvidence: '', replayRecord: '', json: false };

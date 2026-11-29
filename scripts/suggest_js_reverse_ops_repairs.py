@@ -5,9 +5,16 @@ import json
 import sys
 from pathlib import Path
 
+USAGE = "Usage: suggest_js_reverse_ops_repairs.py <dep-report.json> [--output <repairs.json>]"
+# `--help` anywhere on the line: the usage on stdout, exit 0, and nothing else runs — as every
+# script of this collection answers (scripts/lib/usage.js for the JavaScript ones)
+if '--help' in sys.argv[1:] or '-h' in sys.argv[1:]:
+    print(USAGE)
+    sys.exit(0)
+
 
 def usage():
-    print("Usage: suggest_js_reverse_ops_repairs.py <dep-report.json> [--output <repairs.json>]", file=sys.stderr)
+    print(USAGE, file=sys.stderr)
     sys.exit(1)
 
 

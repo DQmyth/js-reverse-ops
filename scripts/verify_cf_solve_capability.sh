@@ -35,6 +35,13 @@
 #   bash scripts/verify_cf_solve_capability.sh <url> --fingerprint <profile.json> \
 #        [--sitekey <key>] [--proxy http://host:port] [--cfsolve /path/to/challenge]
 # Exit 0 = cleared (token/clearance printed); 1 = failed (solver output shown).
+
+# `--help` on the line: the usage on stdout, exit 0, and nothing else runs — as every script
+# of this collection answers (scripts/lib/usage.js for the JavaScript ones)
+case "${1:-}" in
+  --help|-h) echo "Usage: bash scripts/verify_cf_solve_capability.sh <url> --fingerprint <profile.json> [--sitekey <key>] [--proxy http://host:port] [--cfsolve /path/to/challenge]"; exit 0 ;;
+esac
+
 set -euo pipefail
 
 PAGE="${1:?usage: verify_cf_solve_capability.sh <url> --fingerprint <profile.json> [--sitekey <key>] [--proxy <url>] [--cfsolve <bin>]}"

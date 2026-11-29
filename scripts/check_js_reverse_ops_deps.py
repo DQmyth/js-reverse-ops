@@ -7,6 +7,12 @@ import subprocess
 import sys
 from pathlib import Path
 
+USAGE = 'Usage: check_js_reverse_ops_deps.py   (takes no options) — probes the local toolchain and prints a JSON report'
+# `--help` anywhere on the line: the usage on stdout, exit 0, and nothing else runs — as every
+# script of this collection answers (scripts/lib/usage.js for the JavaScript ones)
+if '--help' in sys.argv[1:] or '-h' in sys.argv[1:]:
+    print(USAGE)
+    sys.exit(0)
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "scripts"

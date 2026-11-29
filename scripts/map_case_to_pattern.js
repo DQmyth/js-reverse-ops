@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// map_case_to_pattern — match a notes file (or --text) against the signals in assets/case-pattern-index.json, rank the playbook patterns by hit score and past solve stats, and print the top matches as text or JSON.
 
 const fs = require('fs');
 const path = require('path');

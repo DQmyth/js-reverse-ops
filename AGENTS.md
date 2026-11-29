@@ -126,7 +126,13 @@ trustworthy.
 - complexity ladder to learn from (external): trailofbits git-cleanup (basic),
   constant-time-analysis (intermediate), culture-index (advanced)
 - one capability per reference file; SKILL.md routes, references teach
-- every new script gets a row in `references/scripts-catalog.md`
+- every new script gets a row in `references/scripts-catalog.md`, described from
+  its header comment (`// <name> — <what it does, on what input, what it writes>`,
+  written from the code) — and answers `--help` with its usage on stdout, exit 0:
+  in JavaScript through `scripts/lib/usage.js` (`help(USAGE)` before anything else
+  runs), in Python and shell with the same two lines every script there has.
+  `tests/unit/cli-usage.test.js`, `tests/unit/scripts-syntax.test.js` and the
+  catalog test hold every script to this
 - claims carry evidence labels (`verified-live` / `verified-local` / `inferred`)
 - sanitized language only: no site names, credentials, or captured fixtures in
   the public tree (the export scan enforces this; see PUBLISHING.md)

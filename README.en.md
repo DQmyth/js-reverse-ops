@@ -31,6 +31,9 @@ astring, estraverse), and webcrack is an optional dependency for obfuscator.io s
 (Node 22 or 24). A debug Chrome (CDP 9222) is optional and only needed for
 runtime-truth capture.
 
+Every script under `scripts/` answers `--help` with its usage on stdout and exit 0,
+and nothing else of it runs (v1.9.10): ask a script before guessing at its arguments.
+
 ## Why this is different
 
 Most reverse-engineering notes stop at "this code probably does X". This package is an engineering pipeline:

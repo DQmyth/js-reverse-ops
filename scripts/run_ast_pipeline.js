@@ -2,7 +2,14 @@
 // AST 清洗管线 — clean up an ALREADY DECODED script: fold constants, prune dead branches, split
 // sequences, inline string arrays / object maps / proxies, unroll switch loops, turn computed
 // members static, and label VM opcodes (--labels). For reading code; every pass keeps behaviour —
-// the test runs each cleaned file next to its input (tests/unit/run-ast-pipeline.test.js).
+// the test runs each cleaned file next to its input (tests/unit/run-ast-pipeline.test.js), and
+// tests/integration/collection-behaviour.test.js cleans the whole fixture collection into a mirror of
+// itself and holds every bundle, source and chunk file to what the original answers (v1.9.10; until
+// then about 25 of the 94 files were compared). v1.9.10 also: the inspector is asked only for the
+// two values that decide the string-table refusal below, comments are placed in one pass, and the
+// tree carries no line and column of its own — a 3.2 MB file takes 1.6 s where it took 2.9, and
+// 420 MB where it took 660, with the output the same byte for byte on all 94 files and nine
+// bundles from installed packages.
 // It is the step AFTER the string table: with lookups still in the input it refuses and names
 // recover_string_table.js (--force runs anyway). v1.8.7 found it crashing on raw obfuscator.io
 // output instead (the printer of that day rejects a negative numeric literal, which constant
@@ -51,11 +58,14 @@ function isWritableName(label) {
 }
 
 
+const USAGE = 'Usage: run_ast_pipeline.js <input.js> <output.js> [--passes pass1,pass2,...] [--labels <labeled-semantics.json>] [--force]';
+const { help } = require('./lib/usage');
 function usage(note) {
   if (note) console.error(`run_ast_pipeline: ${note}`);
-  console.error('Usage: run_ast_pipeline.js <input.js> <output.js> [--passes pass1,pass2,...] [--labels <labeled-semantics.json>] [--force]');
+  console.error(USAGE);
   process.exit(2);
 }
+help(USAGE);
 
 if (process.argv.length < 4) {
   usage();
@@ -122,34 +132,49 @@ try {
   process.exit(1);
 }
 // this is the step after the string table: with lookups still in the file the passes below work
-// on noise. Say so, unless asked not to.
+// on noise. Say so, unless asked not to. (What is asked of the inspector is the two values that
+// decide this — stringTableStatus — not its whole report: the search for bundles in that report is
+// the larger part of its time, and nothing here reads it. v1.9.10)
 if (!process.argv.includes('--force')) {
-  const seen = require('./inspect_obfuscation_family.js').inspect(source);
-  if (seen.details.string_table && seen.signals.hex_dispatch_calls > 0) {
-    console.error(`run_ast_pipeline: the input still carries a string table (${seen.signals.hex_dispatch_calls} hex-indexed lookups). Recover it first:`);
+  const seen = require('./inspect_obfuscation_family.js').stringTableStatus(source);
+  if (seen.table && seen.hex_dispatch_calls > 0) {
+    console.error(`run_ast_pipeline: the input still carries a string table (${seen.hex_dispatch_calls} hex-indexed lookups). Recover it first:`);
     console.error('  node scripts/recover_string_table.js <input.js> --output <decoded.js>   (exit 1 there means the table is still there)');
     console.error('  to clean the file as it is, add --force');
     process.exit(1);
   }
 }
 if (process.argv.includes('--force')) {
-  const seen = require('./inspect_obfuscation_family.js').inspect(source);
-  if (seen.details.string_table && seen.signals.hex_dispatch_calls > 0) {
+  const seen = require('./inspect_obfuscation_family.js').stringTableStatus(source);
+  if (seen.table && seen.hex_dispatch_calls > 0) {
     console.error('run_ast_pipeline: --force on a file that still carries its string table. The result is for reading only:');
     console.error('  beautified self-defending code does not run the way the sample does (measured: a cleaned javascript-obfuscator file with self-defending on never finishes).');
     console.error('  behaviour can only be checked on what recover_string_table.js returns.');
   }
 }
+// no `locations`: every node would carry its line and column, which nothing reads — astring
+// prints from the tree, and the only places that name a line ask when they need it (below). On a
+// 3.2 MB file those were 50 MB of the 128 MB the tree took (measured)
 function read(text, sourceType) {
   const comments = [];
-  const ast = acorn.parse(text, {
-    ecmaVersion: 'latest',
-    sourceType,
-    ranges: true,
-    locations: true,
-    onComment: comments,
-  });
+  let ast;
+  try {
+    ast = acorn.parse(text, {
+      ecmaVersion: 'latest',
+      sourceType,
+      ranges: true,
+      onComment: comments,
+    });
+  } catch (err) {
+    throw located(err, text);
+  }
   return { ast, comments };
+}
+// the place of a parse error as line and column: acorn puts one on the error itself only when
+// every node carries its place
+function located(err, text) {
+  if (err && err.pos != null && !err.loc) err.loc = acorn.getLineInfo(text, err.pos);
+  return err;
 }
 function sayWhere(err) {
   const where = err.loc ? ` (line ${err.loc.line}, column ${err.loc.column + 1})` : '';
@@ -178,12 +203,24 @@ function attachComments(program, all) {
       }
     },
   });
-  for (const c of all) {
+  // the lists that hold a comment are found as the comments go by, each after the one before: a
+  // list joins `open` when its first character has come, and leaves for good once a comment lies
+  // past its last (every comment was checked against every list of the file until v1.9.10 — 0.4 s
+  // of the 2.8 s a 3.2 MB file took). The program is the list of a comment before the first token,
+  // and after the last
+  const whole = lists.find((list) => list.node.type === 'Program');
+  const coming = lists.filter((list) => list !== whole).sort((a, b) => a.node.start - b.node.start);
+  let next = 0;
+  let open = [];
+  for (const c of all.slice().sort((x, y) => x.start - y.start)) {
     const comment = { type: c.type === 'Line' ? 'Line' : 'Block', value: c.value, start: c.start, end: c.end };
-    // innermost list first: the one that starts latest, and of two that start alike the shorter.
-    // The program holds a comment before its first token too
-    const holders = lists
-      .filter((list) => list.node.type === 'Program' || (list.node.start <= c.start && c.end <= list.node.end))
+    while (next < coming.length && coming[next].node.start <= c.start) {
+      open.push(coming[next]);
+      next += 1;
+    }
+    open = open.filter((list) => list.node.end >= c.end);
+    // innermost list first: the one that starts latest, and of two that start alike the shorter
+    const holders = [whole, ...open].filter(Boolean)
       .sort((a, b) => (b.node.start - a.node.start) || (a.node.end - b.node.end));
     for (const list of holders) {
       if (list.node.type === 'ObjectExpression') {
@@ -1641,7 +1678,7 @@ function asWritten(printed) {
       // a block over several lines: the first line as written; every line after it stands as far
       // under `/*` as it did in the file
       const indent = /^[ \t]*/.exec(printed.slice(printed.lastIndexOf('\n', theirs.start - 1) + 1, theirs.start))[0];
-      const own = mine.loc.start.column;
+      const own = acorn.getLineInfo(source, mine.start).column;
       pieces.push(written.split('\n').map((line, i) => {
         if (i === 0) return line;
         const lead = /^[ \t]*/.exec(line)[0].length;
@@ -1696,7 +1733,7 @@ function readBack(stmt) {
   try {
     again = acorn.parse(text, { ecmaVersion: 'latest', sourceType, ranges: true }).body;
   } catch (err) {
-    return `its text does not parse — ${sayWhere(err)}: the printer (astring) cannot show this node`;
+    return `its text does not parse — ${sayWhere(located(err, text))}: the printer (astring) cannot show this node`;
   }
   const expected = reads !== stmt ? 1 : 1 + (prelude ? prelude.split('\n').length - 1 : 0);
   if (again.length !== expected) return `its text reads as ${again.length} statements: ${JSON.stringify(text.slice(0, 160))}`;
@@ -1712,7 +1749,8 @@ for (let i = 0; i < ast.body.length; i += 1) {
   const stmt = ast.body[i];
   const difference = readBack(stmt);
   if (!difference) continue;
-  const at = stmt.loc ? ` — the statement at line ${stmt.loc.start.line} of the input` : '';
+  // a statement the passes made has no place in the file
+  const at = Number.isInteger(stmt.start) ? ` — the statement at line ${acorn.getLineInfo(source, stmt.start).line} of the input` : '';
   console.error(`run_ast_pipeline: the printed file does not read back as the tree that was printed — nothing is written${at}`);
   console.error(`  ${difference}`);
   console.error('  the printer or a pass changed the tree on this input: a bug in this pipeline');

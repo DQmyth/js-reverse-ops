@@ -29,6 +29,9 @@ function classify(pair) {
   if (normalizeDigits(a) === normalizeDigits(b)) return 'random-iv-family';
   return 'divergent';
 }
+const USAGE = 'usage: detect_env_divergence.js --runs <runs.json> [--json]';
+const { help, usage } = require('./lib/usage');
+help(USAGE);
 
 const PLANS = {
   'empty-later-tokens': [
@@ -62,7 +65,7 @@ function main() {
     return;
   }
   const i = argv.indexOf('--runs');
-  if (i < 0 || !argv[i + 1]) { console.error('usage: detect_env_divergence.js --runs <runs.json> [--json]'); process.exit(2); }
+  if (i < 0 || !argv[i + 1]) { usage(USAGE, 2); }
   const input = JSON.parse(fs.readFileSync(argv[i + 1], 'utf8'));
   const runs = input.runs || [];
   if (runs.length < 2) { console.error('need >= 2 runs'); process.exit(2); }

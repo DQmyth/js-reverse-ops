@@ -48,7 +48,8 @@
 // Output: JSON — family; families (the outermost bundler first); details; signals (the old keys
 // kept: plan_static_toolchain.js reads them); samples; next_tools; not_offered; recommendations.
 // Exit 0 for any readable file: "unknown" is an answer, not an error. 2 is usage.
-// The scanning helpers are exported for scripts/unbundle.js.
+// The scanning helpers are exported for scripts/unbundle.js; stringTableStatus() — the two values
+// above, and no search for bundles — for scripts/run_ast_pipeline.js.
 const fs = require('fs');
 
 function unescapeForMatching(code) {
@@ -56,6 +57,10 @@ function unescapeForMatching(code) {
   return code.replace(/\\x([0-9a-fA-F]{2})/g, (m, h) => (parseInt(h, 16) === 10 ? '\\n' : String.fromCharCode(parseInt(h, 16))))
     .replace(/\\u([0-9a-fA-F]{4})/g, (m, h) => (parseInt(h, 16) === 10 ? '\\n' : String.fromCharCode(parseInt(h, 16))));
 }
+const USAGE = 'Usage: inspect_obfuscation_family.js <input.js>';
+const { help, usage } = require('./lib/usage');
+help(USAGE);
+
 const count = (text, re) => (text.match(re) || []).length;
 const uniq = (items) => [...new Set(items)];
 const unquote = (id) => String(id).replace(/^['"]|['"]$/g, '');
@@ -709,6 +714,23 @@ function classicUnpack(code) {
   return { ...shell, decoded };
 }
 
+// `name_0x1a2b(0x1, 'key')`: a call to a hex-named function with a numeric first argument — the
+// lookups that feed on a string table
+const HEX_INDEXED_CALL = /\b(?:[_$A-Za-z][\w$]*)?_0x[0-9a-f]{4,8}\s*\(\s*(?:['"](?:0x[0-9a-f]+|\d+)['"]|0x[0-9a-f]+|\d+)\s*[,)]/g;
+function hexIndexedCalls(code) {
+  return count(code, HEX_INDEXED_CALL);
+}
+
+// What another tool asks before it starts: is a string table still in this file, and how many
+// hex-indexed lookups read it — `details.string_table` and `signals.hex_dispatch_calls` of
+// inspect(), and nothing else. (run_ast_pipeline.js asked inspect() for these two and discarded
+// the rest; on a 3.2 MB file that rest, the search for bundles above all, was 0.9 s of its 2.8 s.)
+function stringTableStatus(rawCode) {
+  const code = unescapeForMatching(rawCode);
+  const table = detectStringTable(rawCode, code);
+  return { table: table.present ? table : null, hex_dispatch_calls: hexIndexedCalls(code) };
+}
+
 function inspect(rawCode) {
   const code = unescapeForMatching(rawCode);
   const table = detectStringTable(rawCode, code);
@@ -749,7 +771,7 @@ function inspect(rawCode) {
   if (controlFlow) families.push('control-flow-flattening');
   const family = families[0] || 'unknown';
 
-  const hexIndexed = count(code, /\b(?:[_$A-Za-z][\w$]*)?_0x[0-9a-f]{4,8}\s*\(\s*(?:['"](?:0x[0-9a-f]+|\d+)['"]|0x[0-9a-f]+|\d+)\s*[,)]/g);
+  const hexIndexed = hexIndexedCalls(code);
   const callers = table.lookups.length
     ? uniq([...code.matchAll(new RegExp(`\\bfunction\\s+(${IDENT})\\s*\\([^)]*\\)\\s*\\{[\\s\\S]{0,400}?\\b(?:${table.lookups.join('|')})\\s*\\(`, 'g'))].map((hit) => hit[1])).slice(0, 12)
     : [];
@@ -836,7 +858,7 @@ function inspect(rawCode) {
 
 module.exports = {
   inspect, unescapeForMatching, tokenAt, skipToken, skipTemplate, skipQuoted, regexAllowed, endOf, splitMembers, stripComments, blankComments, unwrapParens,
-  classifyMember, paramsOf, factoryMaps, webpackBootstrap, webpackChunkFile, detectBundles, detectStringTable,
+  classifyMember, paramsOf, factoryMaps, webpackBootstrap, webpackChunkFile, detectBundles, detectStringTable, stringTableStatus,
   memberRanges, KEY, IDENT, STR, MODULE_ID, unquote, chunkId, enclosingBlock, argumentLiteralOf, outsideMaps,
   classicShell, classicUnpack,
 };
@@ -844,8 +866,7 @@ module.exports = {
 if (require.main === module) {
   const file = process.argv[2];
   if (!file || process.argv.length !== 3) {
-    console.error('Usage: inspect_obfuscation_family.js <input.js>');
-    process.exit(2);
+    usage(USAGE, 2)
   }
   let raw;
   try {

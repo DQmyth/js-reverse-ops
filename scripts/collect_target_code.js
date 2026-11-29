@@ -1,12 +1,15 @@
 #!/usr/bin/env node
+// collect_target_code — walk a file or directory, score and hash the JS/TS/HTML/JSON files found, and list all, the top N by score, or those changed since the last manifest; JSON to stdout or --out, manifest refreshed.
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
+const USAGE = 'Usage: node collect_target_code.js <target> [--mode summary|priority|incremental] [--top N] [--out file]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error('Usage: node collect_target_code.js <target> [--mode summary|priority|incremental] [--top N] [--out file]');
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 function parseArgs(argv) {
   if (argv.length < 3) usage();

@@ -1,13 +1,14 @@
 #!/usr/bin/env node
+// build_mcp_execution_context — build an MCP execution context (bundle dir and readiness booleans) from flags, an optional seed JSON and files found around --bundle-dir, and print it as JSON to stdout or --output.
 const fs = require('fs');
 const path = require('path');
 
+const USAGE = 'Usage: build_mcp_execution_context.js [--bundle-dir <dir>] [--context-json <file>] [--selected-page] [--active-target-loaded] [--preload-ready] [--runtime-evidence-present] [--remote-validation-present] [--compare-artifact-present] [--allow-mutating-page-state] [--output <file>]';
+const { help, usage: printUsage } = require('./lib/usage');
 function usage() {
-  console.error(
-    'Usage: build_mcp_execution_context.js [--bundle-dir <dir>] [--context-json <file>] [--selected-page] [--active-target-loaded] [--preload-ready] [--runtime-evidence-present] [--remote-validation-present] [--compare-artifact-present] [--allow-mutating-page-state] [--output <file>]'
-  );
-  process.exit(1);
+  printUsage(USAGE, 1);
 }
+help(USAGE);
 
 const args = process.argv.slice(2);
 const options = {
