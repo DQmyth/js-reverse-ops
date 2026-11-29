@@ -8,6 +8,10 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 
 const script = path.join(__dirname, 'scaffold_verbatim_harness.js');
+// the session-cookie name and the site name a harness must not carry: the workspace's own, from
+// the private helper where there is one; placeholders elsewhere. Until v1.9.9 both were written
+// here in pieces — which told every reader what they were meant to hide
+const PRIVATE = (() => { try { return require('../tests/helpers/private-samples'); } catch (_err) { return { bannedSite: 'placeholder-site', bannedCookie: 'placeholder-cookie' }; } })();
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'scaffold-test-'));
 let failures = 0;
 
@@ -26,10 +30,8 @@ const RULES = {
   all: [
     ['explicit exit', /process\.exit\(0\)/],
     ['fresh per-page clock', /FRESH_NOW|NOW = String\(Date\.now\(\)\)/],
-    // these two literals are assembled at runtime so the public export
-    // sensitive-token scan (which is a plain text match) stays clean
-    ['no hard-coded auth-cookie literal', new RegExp('^(?!.*' + ['sess', 'ionid'].join('') + ')', 's')],
-    ['no site-name literal', new RegExp('^(?!.*' + ['yuanren', 'xue'].join('') + ')', 'is')],
+    ['no hard-coded auth-cookie name', new RegExp('^(?!.*' + PRIVATE.bannedCookie + ')', 's')],
+    ['no site-name literal', new RegExp('^(?!.*' + PRIVATE.bannedSite + ')', 'is')],
   ],
   vm: [
     ['uncaughtException no-op (microtask probe throws)', /uncaughtException/],

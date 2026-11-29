@@ -14,7 +14,10 @@
 // Adjust `ANCHOR` for other flavors.
 //
 // Usage:
-//   node sample_via_fetch_injection.js <page-url> <script-url-substr> [--sid <cookie>]
+//   node sample_via_fetch_injection.js <page-url> <script-url-substr> [--sid <cookie-value> --cookie-name <name>]
+// `--sid` sets a session cookie before the page loads; which cookie holds the session is the
+// site's to tell (--cookie-name, required with --sid). Until v1.9.9 this script set one name
+// of its own, written in the file in pieces.
 // Env: a debug Chrome must be listening (--remote-debugging-port=9222).
 //
 // Output: JSON lines on stdout — every VM CALL whose args contain a string
@@ -25,6 +28,7 @@ const argv = process.argv.slice(2);
 const PAGE_URL = argv[0];
 const SCRIPT_SUB = argv[1] || '.js';
 const SID = (argv.indexOf('--sid') >= 0 && argv[argv.indexOf('--sid') + 1]) || null;
+const SID_NAME = (argv.indexOf('--cookie-name') >= 0 && argv[argv.indexOf('--cookie-name') + 1]) || null;
 const MINLEN = (argv.indexOf('--minlen') >= 0 && +argv[argv.indexOf('--minlen') + 1]) || 20;
 const WAIT_MS = (argv.indexOf('--wait') >= 0 && +argv[argv.indexOf('--wait') + 1]) || 12000;
 
@@ -40,7 +44,11 @@ if(typeof __T!=='undefined'&&__T&&__a.some(function(x){return typeof x==='string
 `;
 
 if (!PAGE_URL || !/^https?:/.test(PAGE_URL)) {
-  console.error('usage: sample_via_fetch_injection.js <page-url> <script-url-substr> [--sid cookie] [--minlen 20] [--wait 12000]');
+  console.error('usage: sample_via_fetch_injection.js <page-url> <script-url-substr> [--sid <cookie-value> --cookie-name <name>] [--minlen 20] [--wait 12000]');
+  process.exit(2);
+}
+if (SID && !SID_NAME) {
+  console.error('--sid needs --cookie-name <name>: which cookie holds the session is the site\'s to tell, and this script does not guess it');
   process.exit(2);
 }
 
@@ -64,7 +72,7 @@ if (!PAGE_URL || !/^https?:/.test(PAGE_URL)) {
   const cdp = await connect(t.webSocketDebuggerUrl);
   await cdp.send('Page.enable'); await cdp.send('Network.enable'); await cdp.send('Runtime.enable');
   await new Promise(r => setTimeout(r, 1500));
-  if (SID) await cdp.send('Network.setCookie', { name: ['sess', 'ionid'].join(''), value: SID, domain: new URL(PAGE_URL).hostname, path: '/' });
+  if (SID) await cdp.send('Network.setCookie', { name: SID_NAME, value: SID, domain: new URL(PAGE_URL).hostname, path: '/' });
   await cdp.send('Page.addScriptToEvaluateOnNewDocument', { source: 'window.__T = [];' });
 
   const orig = cdp.ws.onmessage;

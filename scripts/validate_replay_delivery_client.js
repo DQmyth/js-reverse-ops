@@ -115,8 +115,12 @@ function validate(dir) {
   if (!notesText.includes('delivery templates') || !notesText.includes('not fresh proof')) {
     errors.push('notes must state template-only delivery boundary');
   }
+  // markers of a credential in what a client says. One more — the name of the session cookie this
+  // collection is used on — is the workspace's own, read from the private helper where there is
+  // one (until v1.9.9 it was written here in two pieces)
+  const privateWords = (() => { try { return require('../tests/helpers/private-samples'); } catch (_err) { return null; } })();
   if (containsAny(`${nodeText}\n${pythonText}\n${notesText}`, [
-    ['session', 'id'].join(''),
+    ...(privateWords ? [privateWords.bannedCookie] : []),
     'bearer ',
     'basic ',
     'github_pat_',

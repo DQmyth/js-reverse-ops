@@ -37,7 +37,7 @@ run `node scripts/generate_scripts_catalog.js` after adding a script.
 | `check_debug_browser.sh` | Check that the debug browser is up on PORT (tcp listener + CDP /json/version); prints debug_browser_up / _down / _partial and exits non-zero when unusable. Pair | untested |
 | `check_js_reverse_ops_deps.py` | Probe the local toolchain (commands, versions, files) and print a JSON report (mode full/degraded/minimal plus findings); repair suggestions come from suggest_j | untested |
 | `check_local_js_reverse_mcp.py` | Health check for the local JSReverser-MCP setup: the debug browser at BROWSER_URL and the vendored server boot (log at LOG_FILE), reported as JSON status. | untested |
-| `check_public_release.sh` | 公开版自检 | untested |
+| `check_public_release.sh` | 公开版自检 — the public copy's own check. `--scan-only`: the sensitive scan alone. | untested |
 | `classify_reverse_pattern.js` | (no header) | untested |
 | `collect_target_code.js` | (no header) | untested |
 | `compare_external_replay_to_runtime.js` | (no header) | untested |

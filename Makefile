@@ -33,16 +33,13 @@ syntax:
 validate:
 	bash scripts/check_public_release.sh
 
-# tokens assembled at runtime so the scan patterns themselves stay out of the tree
-BANNED_A := yuan
-BANNED_B := renxue
-BANNED_C := sess
-BANNED_D := ionid
-
+# What this target looks for is what everyone knows (credentials, home paths, token shapes): the
+# words that name anything particular are not written in this tree — not whole, and not in
+# pieces, as four of them were here until v1.9.9. They are in the list the export is made with,
+# and reach this scan as a file when the pipeline that exports runs it (JSRO_BANNED_PATTERNS_FILE;
+# see scripts/check_public_release.sh).
 release-scan:
-	@if grep -ril -e "$(BANNED_A)$(BANNED_B)" -e "$(BANNED_C)$(BANNED_D)" --exclude-dir=.git . >/dev/null 2>&1; then \
-	  echo 'sensitive token found in public tree'; exit 1; \
-	else echo 'release scan clean'; fi
+	@bash scripts/check_public_release.sh --scan-only
 
 help:
 	@echo 'targets: check (default) | benchmarks | trigger-evals | syntax | validate | release-scan'

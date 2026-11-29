@@ -66,6 +66,14 @@ step "4/9 export (allowlist + sensitive-token hard gate)"
 OUT="$( cd "$ROOT" && node scripts/export_public_skill.js 2>&1 )" || { printf '%s\n' "$OUT" | tail -5; die "export blocked (sensitive tokens or missing manifest sources)"; }
 printf '%s\n' "$OUT" | grep -q '"status": "ok"' || { printf '%s\n' "$OUT" | tail -5; die "export did not report ok"; }
 echo "  export ok — leak gate passed"
+# the words the public scan must not find in the tree are not written in the public tree — not
+# whole, not in pieces (until v1.9.9 four of them were, in its Makefile and its check script).
+# They are written once, here in the manifest; the public check script takes them as a file when
+# the pipeline that exports runs it. One file, one pattern per line, for the steps below
+BANNED_PATTERNS="$(mktemp)"
+node -e "const fs = require('fs'); const m = require(process.argv[1]); const list = m.sensitivePatterns || []; if (!list.length) { console.error('manifest has no sensitivePatterns'); process.exit(1); } fs.writeFileSync(process.argv[2], list.join('\n') + '\n')" "$ROOT/assets/public-export-manifest.json" "$BANNED_PATTERNS" \
+  || die "could not write the banned patterns out of the manifest"
+trap 'rm -f "$BANNED_PATTERNS"' EXIT
 
 step "5/9 dist make check (exported bundle must be green standalone)"
 ( cd "$DIST" && make check > /tmp/mr_dist.log 2>&1 ) || die "dist make check (see /tmp/mr_dist.log)"
@@ -91,8 +99,41 @@ rm -rf "$REHEARSAL"
 echo "  on a clean copy: npm install, check_public_release.sh (no ripgrep on PATH) and the tests all pass"
 
 step "6/9 dist release-scan (banned tokens in the public tree)"
-( cd "$DIST" && make release-scan > /dev/null 2>&1 ) || die "dist release-scan found banned tokens"
-echo "  release scan clean"
+# the public tree with the whole list: the patterns written in the public check script, and the
+# ones handed over from the manifest (the tree itself must not spell them — not whole, not in
+# pieces; the leak gate of step 4 sees to the first, the scan below with the full list to both)
+SCAN_LOG="$(mktemp)"
+( cd "$DIST" && JSRO_BANNED_PATTERNS_FILE="$BANNED_PATTERNS" bash scripts/check_public_release.sh --scan-only > "$SCAN_LOG" 2>&1 ) \
+  || { cat "$SCAN_LOG" | head -20; rm -f "$SCAN_LOG"; die "dist release-scan found banned tokens"; }
+head -1 "$SCAN_LOG" | sed 's/^/  /'
+rm -f "$SCAN_LOG"
+# … and as a quoted piece. The earlier rounds hid the words of the list in the public tree as
+# quoted parts and as array elements. A tripwire, not a proof: the distinctive words of the
+# list's first ten patterns (those that name particular targets) — read from the list, never
+# spelled here — must not appear in the tree as a quoted string of their own
+PIECES="$(node - "$ROOT/assets/public-export-manifest.json" 2>/dev/null <<'NODE' || true
+const fs = require('fs');
+const m = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+const words = new Set();
+for (const pattern of (m.sensitivePatterns || []).slice(0, 10)) {
+  const pieces = pattern.split(/[\\|^$.*+?()[\]{}\s]+/).filter(Boolean);
+  for (const piece of pieces) {
+    const whole = pieces.length === 1 && pattern.replace(/\\b/g, '') === piece;
+    const distinctive = /[0-9-]/.test(piece) || piece.length >= 9;
+    if ((whole && piece.length >= 3) || distinctive) words.add(piece);
+  }
+}
+process.stdout.write([...words].join('\n'));
+NODE
+)"
+if [ -n "$PIECES" ]; then
+  PIECE_HITS="$(cd "$DIST" && git grep -nI -i -E "['\"\`]($(printf '%s\n' "$PIECES" | paste -s -d '|' -))['\"\`]" -- . ':!node_modules' 2>/dev/null | head -5 || true)"
+  if [ -n "$PIECE_HITS" ]; then
+    printf '%s\n' "$PIECE_HITS" | cut -c1-160
+    die "a word of the banned list is in the public tree as a quoted piece"
+  fi
+  echo "  none of the list's words as a quoted piece ($(printf '%s\n' "$PIECES" | wc -l | tr -d ' ') words looked for)"
+fi
 
 step "7/9 commit (staged only after every gate is green)"
 ( cd "$DIST" && git add -A && git diff --cached --quiet && echo "  (nothing to commit — dist already up to date)" ) \

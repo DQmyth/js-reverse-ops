@@ -1,26 +1,39 @@
 #!/usr/bin/env bash
-# 公开版自检
+# 公开版自检 — the public copy's own check. `--scan-only`: the sensitive scan alone.
 
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$repo_root"
 
-echo "[1/4] repository"
-git status --short --branch
-
-echo "[2/4] sensitive scan"
-scan_pattern="$(
-  printf '%s' \
-    'yuan''renxue|match''\.yuan''renxue|match''2023|z''ol|session''id|python-''spider|'\
-    '/topic/[0-9]+|/match/[0-9]+|/api/match''2023/|/api/question/[0-9]+|'\
-    '/Users/[A-Za-z0-9._-]+|/home/[A-Za-z0-9._-]+|'\
-    'Bearer[[:space:]]+[A-Za-z0-9._~+/=-]{20,}|Basic[[:space:]]+[A-Za-z0-9+/=]{20,}|'\
-    'x-api-key[[:space:]]*[:=][[:space:]]*["'\'']?[A-Za-z0-9._-]{16,}|'\
-    'ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|'\
-    'AIza[0-9A-Za-z_-]{20,}|-----BEGIN (RSA|DSA|EC|OPENSSH|PGP) PRIVATE KEY-----|'\
-    'eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9._-]{10,}\.[A-Za-z0-9._-]{10,}'
-)"
+sensitive_scan() {
+  # What anyone knows to look for is written here: credentials in header form, token shapes, home
+  # paths. What names anything particular — the words, hosts and URL shapes a target of this
+  # collection goes by — is not written in this tree, neither whole nor in pieces (until v1.9.9 the
+  # first line of this list held six such names, each cut into two quoted parts: a plain-text scan
+  # for words, carrying the words). That half of the list lives where the export is made, among the
+  # manifest's sensitivePatterns, and is handed to this scan as a file of one pattern per line:
+  #   JSRO_BANNED_PATTERNS_FILE=/path/to/patterns.txt bash scripts/check_public_release.sh
+  # Where no file is handed over — in a clone, in CI — this scan looks for the first half only,
+  # and says so.
+  local generic handed='' scan_pattern count
+  generic="$(
+    printf '%s' \
+      '/Users/[A-Za-z0-9._-]+|/home/[A-Za-z0-9._-]+|'\
+      'Bearer[[:space:]]+[A-Za-z0-9._~+/=-]{20,}|Basic[[:space:]]+[A-Za-z0-9+/=]{20,}|'\
+      'x-api-key[[:space:]]*[:=][[:space:]]*["'\'']?[A-Za-z0-9._-]{16,}|'\
+      'ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|'\
+      'AIza[0-9A-Za-z_-]{20,}|-----BEGIN (RSA|DSA|EC|OPENSSH|PGP) PRIVATE KEY-----|'\
+      'eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9._-]{10,}\.[A-Za-z0-9._-]{10,}'
+  )"
+  if [ -n "${JSRO_BANNED_PATTERNS_FILE:-}" ]; then
+    [ -f "$JSRO_BANNED_PATTERNS_FILE" ] || { echo "JSRO_BANNED_PATTERNS_FILE is not a file: $JSRO_BANNED_PATTERNS_FILE" >&2; exit 2; }
+    handed="$(grep -v '^[[:space:]]*$' "$JSRO_BANNED_PATTERNS_FILE" | paste -s -d '|' -)"
+    [ -n "$handed" ] || { echo "JSRO_BANNED_PATTERNS_FILE holds no pattern: $JSRO_BANNED_PATTERNS_FILE" >&2; exit 2; }
+    scan_pattern="${generic}|${handed}"
+  else
+    scan_pattern="$generic"
+  fi
 # grep and git grep, not ripgrep. The hosted CI image has no `rg` — in every run log checked,
 # green and red alike — and the three calls that used to be here sat inside `if` and `|| true`,
 # where a missing command reads as "no match": the sensitive scan ran as a no-op in CI for as
@@ -42,6 +55,31 @@ if [ -s "$hits_file" ]; then
   exit 1
 fi
 rm -f "$hits_file"
+if [ -n "$handed" ]; then
+  echo "sensitive scan clean — the patterns written here, and the $(grep -cv '^[[:space:]]*$' "$JSRO_BANNED_PATTERNS_FILE") handed over"
+else
+  echo "sensitive scan clean — for the patterns written here only (credentials, token shapes, home paths);"
+  echo "  the ones that name particular targets are not in this copy: they live where the export is made"
+fi
+}
+
+scan_only=false
+for arg in "$@"; do
+  case "$arg" in
+    --scan-only) scan_only=true ;;
+    *) echo "check_public_release.sh: unknown option $arg (the one option is --scan-only)" >&2; exit 2 ;;
+  esac
+done
+if $scan_only; then
+  sensitive_scan
+  exit 0
+fi
+
+echo "[1/4] repository"
+git status --short --branch
+
+echo "[2/4] sensitive scan"
+sensitive_scan
 
 tracked_forbidden="$(
   git ls-files | grep -nE '(^tmp/|^dist/|^runs/|^private/|tmp_cases|__pycache__/|\.pyc$|\.pyo$|\.env($|\.)|(^|/)(id_rsa|id_dsa|id_ecdsa|id_ed25519|\.netrc|credentials?\.json|secrets?\.json)$|(\.har|\.pcap|\.pcapng)$)' || true

@@ -4,19 +4,23 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const path = require('path');
-const SITE = ['yuan', 'ren', 'xue'].join('');
-const COOKIE = ['sess', 'ionid'].join('');
-// assembled at runtime: the leak scanner flags these literals, by design
-const BANNED_SITE = SITE, BANNED_COOKIE = COOKIE;
-let scanForSensitiveContent = null; // lazy: exporter is private-workspace-only
 const fs = require('fs');
 const os = require('os');
 
+// the scanner, and the words it bans, belong to the workspace that exports (the scanner and
+// its list are not in the public copy). Until v1.9.9 the two words used here were written in
+// this file, each in three pieces; they are read from the private helper now, and where that
+// is not these tests have nothing to plant and skip
 const EXPORTER = path.join(__dirname, '..', '..', 'scripts', 'export_public_skill.js');
-const HAS_EXPORTER = fs.existsSync(EXPORTER);
+const PRIVATE_FILE = path.join(__dirname, '..', 'helpers', 'private-samples.js');
+const HAS_EXPORTER = fs.existsSync(EXPORTER) && fs.existsSync(PRIVATE_FILE);
+const PRIVATE = HAS_EXPORTER ? require(PRIVATE_FILE) : { bannedSite: '', bannedCookie: '' };
+const BANNED_SITE = PRIVATE.bannedSite, BANNED_COOKIE = PRIVATE.bannedCookie;
+const NEEDS_PRIVATE = !HAS_EXPORTER && 'needs the exporter and the private words (the private workspace only)';
+let scanForSensitiveContent = null; // lazy: exporter is private-workspace-only
 if (HAS_EXPORTER) scanForSensitiveContent = require(EXPORTER).scanForSensitiveContent;
 
-test('scanForSensitiveContent: flags banned tokens in md and js payloads', { skip: !HAS_EXPORTER && 'exporter ships with the private workspace only' }, () => {
+test('scanForSensitiveContent: flags banned tokens in md and js payloads', { skip: NEEDS_PRIVATE }, () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'scan-test-'));
   try {
     fs.writeFileSync(path.join(dir, 'doc.md'), 'the word ' + BANNED_SITE + ' appears here');
@@ -32,7 +36,7 @@ test('scanForSensitiveContent: flags banned tokens in md and js payloads', { ski
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('scanForSensitiveContent: empty and binary-ish dirs pass clean', { skip: !HAS_EXPORTER && 'exporter ships with the private workspace only' }, () => {
+test('scanForSensitiveContent: empty and binary-ish dirs pass clean', { skip: NEEDS_PRIVATE }, () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'scan-clean-'));
   try {
     fs.writeFileSync(path.join(dir, 'a.txt'), 'lorem ipsum dolor sit amet');

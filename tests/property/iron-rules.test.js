@@ -13,9 +13,14 @@ const { execFileSync } = require('child_process');
 const GEN = path.join(__dirname, '..', '..', 'scripts', 'scaffold_verbatim_harness.js');
 const HOOK = path.join(__dirname, '..', '..', 'scripts', 'hook_vm_interpreter_catch.js');
 
+// the two words a generated harness must never carry: read from the private helper, where the
+// generator is (until v1.9.9 they were written here in pieces; in the public copy, which has
+// neither the generator nor the helper, the tests below skip)
+const PRIVATE = (() => { try { return require('../helpers/private-samples'); } catch (_err) { return { bannedSite: 'placeholder-site', bannedCookie: 'placeholder-cookie' }; } })();
+const BANNED_SITE = PRIVATE.bannedSite;
+const BANNED_COOKIE = PRIVATE.bannedCookie;
+
 // deterministic PRNG so failures are reproducible
-const BANNED_SITE = ['yuan', 'ren', 'xue'].join(''); // runtime-assembled: scanner flags the literal
-const BANNED_COOKIE = ['sess', 'ionid'].join('');
 let seed = 20260906;
 function rnd() { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; }
 function pick(arr) { return arr[Math.floor(rnd() * arr.length)]; }

@@ -2,6 +2,27 @@
 
 All notable changes to the public `js-reverse-ops` repository will be recorded in this file.
 
+## [1.9.9] - 2026-11-29
+
+### The names the leak scanner bans are no longer in the public tree — in pieces or otherwise
+
+Decided by the owner of the repository after the 1.9.8 entry. Until now the public tree carried, split into string parts, the name of an exercise site and the name of its session cookie — in four test files, in three scripts, and in the leak scanner's own list of patterns (`scripts/check_public_release.sh`, `Makefile`), where six such names stood, each cut into two quoted parts. A reader put the parts together in a moment; the split kept a keyword search from finding them and hid nothing.
+
+What changed:
+
+- **the words are written once**, where the export is made: among the `sensitivePatterns` of the export manifest, which is never exported. Every place that used to spell them in pieces reads them from the private copy when there is one and otherwise manages without:
+  - three tests that plant a word to see the scanner flag it, or check a generated file for it — `tests/unit/core-surfaces.test.js`, `tests/property/iron-rules.test.js`, `tests/integration/end-to-end.test.js` — read them from a private helper (`tests/helpers/private-samples.js`); in the public copy, where neither the scanner nor the helper is, they skip, as they did before
+  - `scripts/test_scaffold_verbatim_harness.js` and `scripts/validate_replay_delivery_client.js` check against the private words where the workspace has them, against none where it has not
+  - `scripts/sample_via_fetch_injection.js` no longer sets a cookie of a name of its own: `--sid` asks for `--cookie-name` too, and says why when it is not given
+- **the public scan is two halves now.** The patterns everyone knows to look for — credentials in header form, token shapes, home paths — stay written in `scripts/check_public_release.sh`. The half that names particular targets is handed to the script by the pipeline that exports, as a file of one pattern per line (`JSRO_BANNED_PATTERNS_FILE`), and the release pipeline runs the scan on the exported tree with all of it before anything is committed. In a clone, in CI, the scan looks for the first half and says so: the names are not there to be found, and a tree that must not spell them cannot scan for them on its own.
+- **a tripwire in the pipeline**: the distinctive words of the list, read from it, must not appear in the exported tree as a quoted string of their own — the form the earlier hiding took. A tripwire, not a proof: a word cut into unquoted pieces is not seen by it.
+- `make release-scan` calls the scan instead of spelling four pieces of its own.
+- also, by the owner's decision: the proxy address in the usage example of `scripts/verify_recaptcha_capability.py` (`127.0.0.1:7890`, the release machine's) is `127.0.0.1:8080`.
+
+What stays, by the owner's decision: the history of the public repository, from v1.3.3 to v1.9.8, has the words and — to v1.9.7 — a path of the release machine; it is not rewritten.
+
+Lifted out of the owner's decision, and not changed: the public tree also spells, in eight files of docs, evidence and one decoder, the names of another exercise site and of three commercial sites that the CF triage notes report results on. Nothing in the scanner's list bans those; this entry does not repeat them.
+
 ## [1.9.8] - 2026-11-29
 
 ### Fixed — the data scan of the review, after v1.9.7 was pushed

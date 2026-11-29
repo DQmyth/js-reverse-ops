@@ -13,20 +13,25 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 
 const ROOT = path.join(__dirname, '..', '..');
+// the exporter and the word planted below belong to the workspace that exports; where either is
+// not (the public copy), the first test has nothing to block and skips
+const EXPORTER = path.join(ROOT, 'scripts', 'export_public_skill.js');
+const PRIVATE = (() => { try { return require('../helpers/private-samples'); } catch (_err) { return null; } })();
 
 function sh(cmd, args, opts = {}) {
   return execFileSync(cmd, args, { encoding: 'utf8', cwd: opts.cwd || ROOT, ...opts });
 }
 
-test('integration: export leak gate blocks banned tokens end-to-end', { timeout: 120000 }, () => {
+test('integration: export leak gate blocks banned tokens end-to-end', { timeout: 120000, skip: (!fs.existsSync(EXPORTER) || !PRIVATE) && 'needs the exporter and the private words (the private workspace only)' }, () => {
   // isolate: copy the skill tree, plant a dirty reference, run the exporter,
-  // expect failure with the planted file named in the report
+  // expect failure with the planted file named in the report. The word planted comes from the
+  // private helper (until v1.9.9 it was written here in three pieces)
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'leakgate-'));
   try {
     sh('cp', ['-R', ROOT, path.join(tmp, 'js-reverse-ops')]);
     const copy = path.join(tmp, 'js-reverse-ops');
     const dirty = path.join(copy, 'references', 'env-rebuild-recipes.md');
-    fs.appendFileSync(dirty, '\nverified on the ' + ['yuan','ren','xue'].join('') + ' practice set.\n');
+    fs.appendFileSync(dirty, '\nverified on the ' + PRIVATE.bannedSite + ' exercise set.\n');
     let failed = false;
     let report = '';
     try {
