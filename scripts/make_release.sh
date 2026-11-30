@@ -38,6 +38,15 @@ VERSION="${1:?usage: make_release.sh X.Y.Z \"message\" [--push]}"
 MESSAGE="${2:?usage: make_release.sh X.Y.Z \"message\" [--push]}"
 PUSH="${3:-}"
 
+# Said before anything runs (v1.10.2): this is the private workspace's pipeline. The public bundle
+# carries this script and not what it needs — the exporter and the export manifest stay in the
+# workspace — and started there it ran a minute of preflight before it failed. A version that is
+# not X.Y.Z was learned the same way, after the tests and the evidence run
+[[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { printf 'make_release.sh: version "%s" is not X.Y.Z — usage: bash scripts/make_release.sh X.Y.Z "release message" [--push]\n' "$VERSION" >&2; exit 2; }
+for NEEDED in scripts/export_public_skill.js assets/public-export-manifest.json; do
+  [[ -e "$ROOT/$NEEDED" ]] || { printf 'make_release.sh: %s is not in this copy of the skill — it is the private workspace'"'"'s release pipeline (scripts/export_public_skill.js and the export manifest), and the public bundle does not carry it\n' "$NEEDED" >&2; exit 2; }
+done
+
 step() { printf '\n\033[1;36m== %s\033[0m\n' "$*"; }
 die()  { printf '\n\033[1;31mRELEASE ABORTED at: %s\033[0m\n' "$*" >&2; exit 1; }
 

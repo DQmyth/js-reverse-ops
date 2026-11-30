@@ -15,7 +15,7 @@ Use this stage when the target request, cookie, or signature depends on browser 
 - request listing and initiator tracing
 - function hooks and preload scripts
 - paused-frame capture and normalization
-- `export_runtime_evidence.js`
+- the root task files, written to the contract of `references/output-contract.md` (their one-step generator from a runtime summary is in the private workspace only)
 
 ## Exit Criteria
 

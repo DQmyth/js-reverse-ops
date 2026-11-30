@@ -84,17 +84,26 @@ function commandLine(name, usage) {
   if (!rest || /[|…]/.test(rest)) return null;
   const tokens = rest.match(/--?[a-zA-Z][\w-]*|<[^<>]+>|\S+/g) || [];
   const args = [];
+  const inputs = [];   // what was given as a slot for the input: the option and its slot, or the positional
   for (let i = 0; i < tokens.length; i += 1) {
     const token = tokens[i];
     if (/^--?[a-zA-Z]/.test(token)) {
       const next = tokens[i + 1];
-      if (next && /^<.+>$/.test(next)) { args.push(token, notAFile.test(next) ? WORD : INPUT); i += 1; } else args.push(token);
-    } else if (/^<.+>$/.test(token)) args.push(notAFile.test(token) ? WORD : INPUT);
-    else return null;
+      if (next && /^<.+>$/.test(next)) {
+        const file = !notAFile.test(next);
+        args.push(token, file ? INPUT : WORD);
+        if (file) inputs.push(`${token} ${next}`);
+        i += 1;
+      } else args.push(token);
+    } else if (/^<.+>$/.test(token)) {
+      if (notAFile.test(token)) args.push(WORD);
+      else { args.push(INPUT); inputs.push(token); }
+    } else return null;
   }
-  return args;
+  return { args, inputs };
 }
-// every script's arguments, found once
+// every script's arguments, found once. `jsonOnly`: every slot for the input asks for a JSON file
+// (so a JSON of another shape can stand in all of them, and no slot is a path to write to)
 let lines = null;
 async function commandLines(t) {
   if (lines) return lines;
@@ -102,24 +111,24 @@ async function commandLines(t) {
   const found = await mapLimit(asked, 8, async (name) => {
     const help = await ask(name, ['--help'], os.tmpdir());
     const line = help.status === 0 ? commandLine(name, help.stdout) : null;
-    return line && line.length ? line : null;
+    return line && line.args.length ? line : null;
   });
   // asked are the scripts whose usage names a slot for the input: one that takes no file at all
   // (a scorecard, a self-test — its usage names no slot) is left out. One whose usage this cannot
   // read is asked with the input as the bare positional, `shaped: false`: held to no stack trace,
   // not to a refusal (a positional its usage does not declare is another matter, left as it is)
-  lines = asked.map((name, i) => ({ name, args: found[i] || [INPUT], shaped: Boolean(found[i]), slot: !found[i] || found[i].includes(INPUT) }))
+  lines = asked.map((name, i) => ({ name, args: found[i] ? found[i].args : [INPUT], shaped: Boolean(found[i]), slot: !found[i] || found[i].args.includes(INPUT), jsonOnly: Boolean(found[i] && found[i].inputs.length) && found[i].inputs.every((text) => /json/i.test(text)) }))
     .filter((line) => line.slot);
-  t.diagnostic(`${asked.length} scripts: ${lines.filter((l) => l.shaped && l.args.length > 1).length} asked with the slots their usage requires, ${lines.filter((l) => l.shaped && l.args.length === 1).length} with the input as the one positional (their usage's own), ${lines.filter((l) => !l.shaped).length} with it as the one positional (their usage spells no slot this reads), ${asked.length - lines.length} not asked (no slot for a file)${hasPython ? '' : ' — python3 is not here, the .py files are skipped'}`);
+  t.diagnostic(`${asked.length} scripts: ${lines.filter((l) => l.shaped && l.args.length > 1).length} asked with the slots their usage requires, ${lines.filter((l) => l.shaped && l.args.length === 1).length} with the input as the one positional (their usage's own), ${lines.filter((l) => !l.shaped).length} with it as the one positional (their usage spells no slot this reads), ${asked.length - lines.length} not asked (no slot for a file); ${lines.filter((l) => l.jsonOnly).length} of the asked take a JSON file in every slot${hasPython ? '' : ' — python3 is not here, the .py files are skipped'}`);
   return lines;
 }
 
-async function sweep(t, kind, makeInput, holds) {
+async function sweep(t, kind, makeInput, holds, only = null) {
   const work = fs.mkdtempSync(path.join(os.tmpdir(), `bad-input-${kind.replace(/\W+/g, '-')}-`));
   try {
     const runsDir = path.join(ROOT, 'runs');
     const runsBefore = fs.existsSync(runsDir) ? fs.readdirSync(runsDir).sort().join('|') : '';
-    const all = await commandLines(t);
+    const all = (await commandLines(t)).filter((line) => !only || only(line));
     // every script in a directory of its own, with an input of its own: a script asked with a
     // path as its output slot writes a file there, and must not make another script's missing
     // input appear (it did, when they shared one)
@@ -139,7 +148,7 @@ async function sweep(t, kind, makeInput, holds) {
     const runsAfter = fs.existsSync(runsDir) ? fs.readdirSync(runsDir).sort().join('|') : '';
     if (runsBefore !== runsAfter) problems.push(`a directory was made under the skill's runs/ for a target that is not there (${runsAfter.replace(runsBefore, '').slice(0, 80)})`);
     t.diagnostic(`${results.length} scripts asked with ${kind}; ${problems.length} do not answer as they must`);
-    assert.ok(onlyNames.length || results.length >= 110, `${results.length} scripts asked`);
+    assert.ok(onlyNames.length || results.length >= (only ? 30 : 110), `${results.length} scripts asked${only ? ' (of the scripts that take a JSON file in every slot)' : ''}`);
     assert.deepStrictEqual(problems, []);
   } finally { fs.rmSync(work, { recursive: true, force: true }); }
 }
@@ -178,6 +187,36 @@ test('a directory and an empty file: never a stack trace', OPT, async (t) => {
     fs.writeFileSync(file, '');
     return file;
   }, (run) => (noStack(run) ? null : 'a stack trace'));
+});
+
+// a file that is JSON and not what the script meant to read (v1.10.2). On the 1.10.1 code, of 42
+// scripts asked for a JSON file that held `null`, 39 read a property of it and ended in a stack
+// trace; a number or a string did it to nine, an array to seven, `{}` to six (a graph was asked
+// for and an object with no modules given)
+test('a JSON file that holds null or a number: refused in a sentence; one that holds an array or an empty object: never a stack trace', OPT, async (t) => {
+  const jsonOnly = (line) => line.jsonOnly;
+  const shape = (text) => (work) => {
+    const file = path.join(work, 'shape.json');
+    fs.writeFileSync(file, `${text}\n`);
+    return file;
+  };
+  for (const [what, text] of [['null', 'null'], ['a number', '42'], ['a string', '"text"']]) {
+    await sweep(t, `a JSON file that holds ${what}`, shape(text), refused, jsonOnly);
+  }
+  for (const [what, text] of [['an array', '[]'], ['an empty object', '{}']]) {
+    await sweep(t, `a JSON file that holds ${what}`, shape(text), (run) => (noStack(run) ? null : 'a stack trace'), jsonOnly);
+  }
+  // a graph was asked for and a file of another JSON given: the six tools that take one say which
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bad-input-graph-'));
+  try {
+    fs.writeFileSync(path.join(dir, 'evidence.json'), '{}\n');
+    for (const name of ['decode_eval_wrapper.js', 'extract_module_entry_contract.js', 'extract_packed_eval_payload.js', 'extract_request_neighborhood.js', 'validate_vm_bind_patch.js', 'validate_vm_trampoline_patch.js']) {
+      const run = await ask(name, [path.join(dir, 'evidence.json')], dir);
+      assert.strictEqual(run.status, 2, `${name}: exit ${run.status}\n${run.stderr}`);
+      assert.match(run.stderr.replace(/\n/g, ' '), /cannot read .*evidence\.json — it is JSON, but not a module graph — trace_module_graph\.js --json writes one/, name);
+      assert.doesNotMatch(run.stderr + run.stdout, STACK);
+    }
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
 // the helpers themselves

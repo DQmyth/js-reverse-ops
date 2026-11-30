@@ -54,7 +54,7 @@ Capture summary data first. Request raw payloads only for the matching event or 
 Before hand-writing hook notes for a substantial task, prefer scaffolding a hook profile:
 
 ```bash
-node skills/js-reverse-ops/scripts/scaffold_hook_profile.js --preset cookie-write,fetch-signature --mode priority --out <bundle-dir>
+node scripts/scaffold_hook_profile.js --preset cookie-write,fetch-signature --mode priority --out <bundle-dir>
 ```
 
 This turns the target into a durable hook plan instead of a one-off conversational tactic.
@@ -62,7 +62,7 @@ This turns the target into a durable hook plan instead of a one-off conversation
 After the profile is stable, compile it into a tool-facing plan with:
 
 ```bash
-node skills/js-reverse-ops/scripts/build_hook_action_plan.js <hook-profile.json> --out <bundle-dir>
+node scripts/build_hook_action_plan.js <hook-profile.json> --out <bundle-dir>
 ```
 
 The resulting action plan should be the source of truth for which `hook_function`, `create_hook`, `trace_function`, and preload steps are attempted first.
@@ -70,7 +70,7 @@ The resulting action plan should be the source of truth for which `hook_function
 After execution, normalize the captured hook result into bundle evidence with:
 
 ```bash
-node skills/js-reverse-ops/scripts/ingest_hook_evidence.js <evidence.json> <hook-evidence.json> --output <evidence.json>
+node scripts/ingest_hook_evidence.js <evidence.json> <hook-evidence.json> --output <evidence.json>
 ```
 
 Then rerun claim, provenance, and risk builders so hook observations become part of the bundle's durable reasoning surface.

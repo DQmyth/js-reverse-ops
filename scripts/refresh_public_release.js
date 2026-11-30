@@ -16,6 +16,15 @@ const steps = [
   'scripts/export_public_skill.js',
 ];
 
+// said before anything runs (v1.10.2): the exporter is the private workspace's and stays there; the
+// public bundle carries this script without it
+const fs = require('fs');
+const missing = steps.filter((step) => !fs.existsSync(path.join(rootDir, step)));
+if (missing.length) {
+  console.error(`refresh_public_release: ${missing.join(', ')} — not in this copy of the skill. It is the private workspace's export chain (the exporter and the export manifest stay in the workspace); the public bundle does not carry it`);
+  process.exit(2);
+}
+
 for (const step of steps) {
   const result = spawnSync('node', [path.join(rootDir, step)], {
     cwd: path.resolve(rootDir, '..', '..'),

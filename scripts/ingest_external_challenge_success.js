@@ -5,7 +5,7 @@ const path = require('path');
 
 const USAGE = 'Usage: ingest_external_challenge_success.js --bundle-dir <dir> --success-json <file> [--success-json <file> ...]';
 const { help, usage: printUsage } = require('./lib/usage');
-const { inputDir, isFile, outputFile } = require('./lib/input');
+const { inputDir, isFile, jsonFile, outputFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -73,12 +73,15 @@ const imported = options.successJsons.map((src) => {
     console.error(`Challenge success artifact not found: ${src}`);
     process.exit(1);
   }
+  // read before anything is copied (v1.10.2): a record that was not JSON used to be copied into
+  // the bundle first, and the parse to fail on it after — with a stack trace
+  const data = jsonFile(src, 'a challenge-success record (--success-json)');
   const dest = path.join(challengeRoot, path.basename(src));
   fs.copyFileSync(src, dest);
   return {
     source: src,
     destination: dest,
-    data: readJson(src),
+    data,
   };
 });
 

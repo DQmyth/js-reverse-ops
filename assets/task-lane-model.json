@@ -34,7 +34,7 @@
         "scripts/scaffold_hook_profile.js",
         "scripts/build_hook_action_plan.js",
         "scripts/build_hook_execution_runbook.js",
-        "scripts/export_runtime_evidence.js"
+        "scripts/ingest_hook_evidence.js"
       ],
       "exit_criteria": [
         "matched runtime observation exists",

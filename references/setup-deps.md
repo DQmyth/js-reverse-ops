@@ -5,7 +5,7 @@ Use `scripts/check_js_reverse_ops_deps.py` before blaming the target or the brow
 ## Command
 
 ```bash
-python3 skills/js-reverse-ops/scripts/check_js_reverse_ops_deps.py
+python3 scripts/check_js_reverse_ops_deps.py
 ```
 
 ## Modes
@@ -19,7 +19,7 @@ python3 skills/js-reverse-ops/scripts/check_js_reverse_ops_deps.py
 After collecting the dependency report, convert it into a repair plan:
 
 ```bash
-python3 skills/js-reverse-ops/scripts/suggest_js_reverse_ops_repairs.py /path/to/dep-report.json
+python3 scripts/suggest_js_reverse_ops_repairs.py /path/to/dep-report.json
 ```
 
 ## What It Checks
@@ -65,7 +65,7 @@ For large local targets, use `scripts/collect_target_code.js` to avoid loading e
 ### Summary
 
 ```bash
-node skills/js-reverse-ops/scripts/collect_target_code.js <target> --mode summary
+node scripts/collect_target_code.js <target> --mode summary
 ```
 
 Returns all interesting files with metadata.
@@ -73,7 +73,7 @@ Returns all interesting files with metadata.
 ### Priority
 
 ```bash
-node skills/js-reverse-ops/scripts/collect_target_code.js <target> --mode priority --top 20
+node scripts/collect_target_code.js <target> --mode priority --top 20
 ```
 
 Ranks likely high-value files first.
@@ -81,7 +81,7 @@ Ranks likely high-value files first.
 ### Incremental
 
 ```bash
-node skills/js-reverse-ops/scripts/collect_target_code.js <target> --mode incremental
+node scripts/collect_target_code.js <target> --mode incremental
 ```
 
 Stores a manifest and returns only changed files since the previous run.

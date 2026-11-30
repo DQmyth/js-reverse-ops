@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Regression tests for scripts/scaffold_verbatim_harness.js
+// Regression tests for the harness generator of the workspace (scaffold_verbatim_harness.js,
+// which the public export leaves out)
 // Verifies every generated harness variant compiles and carries the
 // verified rules (references/env-rebuild-recipes.md). Run: node scripts/test_scaffold_verbatim_harness.js
 const fs = require('fs');
@@ -7,18 +8,21 @@ const os = require('os');
 const path = require('path');
 const { execFileSync } = require('child_process');
 
-const USAGE = 'Usage: test_scaffold_verbatim_harness.js   (takes no options) — checks every harness variant that scripts/scaffold_verbatim_harness.js generates';
+const USAGE = 'Usage: test_scaffold_verbatim_harness.js   (takes no options) — checks every harness variant the workspace\'s generator writes; in the public bundle, which does not carry the generator, it says so';
 const { help } = require('./lib/usage');
 const { textFile } = require('./lib/input');
 help(USAGE);
 
 const script = path.join(__dirname, 'scaffold_verbatim_harness.js');
-// that script is not in every copy of the bundle: the public export leaves it out, and this test
+// that generator is not in every copy of the bundle: the public export leaves it out. This test
 // stacked on its absence there — with anything on the command line (v1.10.1, found by the test
-// that asks every script with a path that is not there)
+// that asks every script with a path that is not there). Where the generator is not, nothing is
+// tested and that is said, on stdout, with exit 0 — as the tests that need the workspace's own
+// material skip in the public copy; until v1.10.2 this script exited 2 there, and the public CI
+// step that runs it hid that behind `|| echo`
 if (!fs.existsSync(script)) {
-  console.error(`test_scaffold_verbatim_harness: ${path.relative(path.join(__dirname, '..'), script)} is not in this copy of the bundle — the public export leaves it out, and there is nothing here to test`);
-  process.exit(2);
+  console.log('SKIPPED: the harness generator (scaffold_verbatim_harness.js) is not in this copy of the bundle — the public export leaves it out, and there is nothing here to test');
+  process.exit(0);
 }
 // the session-cookie name and the site name a harness must not carry: the workspace's own, from
 // the private helper where there is one; placeholders elsewhere. Until v1.9.9 both were written

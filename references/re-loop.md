@@ -7,14 +7,14 @@ Use `re_loop` when a reverse bundle already exists and the question is no longer
 Dependency repair suggestion:
 
 ```bash
-python3 skills/js-reverse-ops/scripts/check_js_reverse_ops_deps.py > /tmp/jsro-deps.json
-python3 skills/js-reverse-ops/scripts/suggest_js_reverse_ops_repairs.py /tmp/jsro-deps.json
+python3 scripts/check_js_reverse_ops_deps.py > /tmp/jsro-deps.json
+python3 scripts/suggest_js_reverse_ops_repairs.py /tmp/jsro-deps.json
 ```
 
 Bundle re-loop:
 
 ```bash
-node skills/js-reverse-ops/scripts/re_loop_bundle.js --bundle-dir <bundle-dir>
+node scripts/re_loop_bundle.js --bundle-dir <bundle-dir>
 ```
 
 ## What Re Loop Updates

@@ -26,19 +26,19 @@ If `public_writeup_facts` are sparse, dispatcher should still refine these archi
 To dispatch one automatically from a bundle or short target description, use:
 
 ```bash
-node skills/js-reverse-ops/scripts/dispatch_composite_workflow.js --bundle-dir <bundle-dir>
+node scripts/dispatch_composite_workflow.js --bundle-dir <bundle-dir>
 ```
 
 or:
 
 ```bash
-node skills/js-reverse-ops/scripts/dispatch_composite_workflow.js --target "how is this cookie generated"
+node scripts/dispatch_composite_workflow.js --target "how is this cookie generated"
 ```
 
 To run the local, deterministic part of a workflow automatically and leave session-bound steps as manual tasks, use:
 
 ```bash
-node skills/js-reverse-ops/scripts/run_composite_workflow.js --bundle-dir <bundle-dir>
+node scripts/run_composite_workflow.js --bundle-dir <bundle-dir>
 ```
 
 This also emits `workflow-action-list.json`, which turns remaining manual steps into concrete suggested tool actions or local follow-up commands.
@@ -52,7 +52,7 @@ The runner also emits `workflow-mcp-context.json`, `workflow-mcp-exec-plan.json`
 If you already know the browser-session state, you can also build or override context directly:
 
 ```bash
-node skills/js-reverse-ops/scripts/build_mcp_execution_context.js \
+node scripts/build_mcp_execution_context.js \
   --bundle-dir <bundle-dir> \
   --selected-page \
   --active-target-loaded \

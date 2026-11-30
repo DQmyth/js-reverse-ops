@@ -5,7 +5,7 @@ const path = require('path');
 
 const USAGE = 'Usage: extract_request_neighborhood.js <input.js-or-graph.json> [--output <result.json>] [--radius <lines>]';
 const { help, usage: printUsage } = require('./lib/usage');
-const { jsonFile, outputFile, textFile } = require('./lib/input');
+const { graphTopModule, jsonFile, outputFile, textFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -36,9 +36,7 @@ function printableRatio(text) {
 }
 
 function resolveTargetFromGraph(graphPath) {
-  const data = jsonFile(graphPath);
-  const top = (data.likely_request_modules || [])[0];
-  if (!top) throw new Error('No likely_request_modules found in graph JSON');
+  const top = graphTopModule(graphPath);
   return top.node;
 }
 

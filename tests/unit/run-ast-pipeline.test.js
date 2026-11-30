@@ -222,9 +222,12 @@ const SAMPLES = [
       'const calls = [0, 0];',
       'const x = () => { calls[0] += 1; return "x"; };',
       'const y = () => { calls[1] += 1; return "y"; };',
-      'console.log(quad("ab").length, inc(a), inner(), extra(5, x()), JSON.stringify(spread(...[7])), lazy(1, 2));',
+      // `lazy(1, /2/)`, not `lazy(1, 2)`: a regular-expression literal cannot be folded away, so
+      // the inlining stays visible in the text — `lazy(1, 2)` was written here until v1.10.2,
+      // when the fold began to run once more after the passes that put literals in place
+      'console.log(quad("ab").length, inc(a), inner(), extra(5, x()), JSON.stringify(spread(...[7])), lazy(1, /2/));',
       'console.log(JSON.stringify(first(x(), y())), JSON.stringify(calls), lazy(x(), y()), JSON.stringify(calls));',
-    ], out: '32 11 8 15 6 2\n"yx" [2,1] y [3,2]', least: 4, has: ['a + 1', '1 && 2'] },
+    ], out: '32 11 8 15 6 /2/\n"yx" [2,1] y [3,2]', least: 4, has: ['a + 1', '1 && /2/'] },
   { pass: 'switch-loop-unroll', source: [
       'function work(x) {',
       '  var out = [];',
@@ -906,4 +909,48 @@ test('a bundle nobody here built: esprima\'s own dist file through the pipeline 
   }
   assert.deepStrictEqual(Object.keys(tree).sort(), Object.keys(bundle).sort());
   assert.ok(r.report().comments > 0, 'the bundle has banner comments, and they were kept');
+});
+
+// One run cleans as far as the pipeline can (v1.10.2). Until then two of fourteen real files
+// changed on a second run: fold-constants ran before the passes that put literals in place (a
+// messages table's string, put beside the string it was joined with, was left as
+// `"service is ready" + ": "`), and proxy-inline collected what it might inline before it started
+// (a one-line function whose body held a call of another was inlined only on a second run)
+test('one run cleans as far as the pipeline can: a table string beside its neighbour is folded, and what is written is left alone by the next run', OPT, (t) => {
+  const first = clean(path.join(ST, 'terser-5.minified.js'));
+  rm(t, first.dir);
+  assert.strictEqual(first.status, 0, first.stderr);
+  const text = fs.readFileSync(first.output, 'utf8');
+  assert.ok(text.includes('"service is ready: "'), 'the table\'s string and the string joined to it are one literal:\n' + text.slice(0, 600));
+  assert.ok(!text.includes('"service is ready" + ": "'), 'not left as a join of two literals');
+  const second = clean(first.output);
+  rm(t, second.dir);
+  assert.strictEqual(second.status, 0, second.stderr);
+  assert.strictEqual(fs.readFileSync(second.output, 'utf8'), text, 'a second run changed the file');
+});
+
+test('what the pipeline writes over the collection, it leaves alone: a second run writes the same bytes', { timeout: 600000 }, (t) => {
+  // every file of the collection a script can be asked for (not a build script or a configuration)
+  const files = [];
+  (function walk(dir) {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const file = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(file);
+      else if (/\.(js|mjs)$/.test(entry.name) && !/(?:^|\/)(?:build(?:-[a-z]+)?|[^/]*\.config)\.js$/.test(file)) files.push(file);
+    }
+  })(ST);
+  assert.ok(files.length >= 90, `${files.length} files`);
+  const changed = [];
+  const refused = [];
+  for (const file of files) {
+    const first = clean(file);
+    rm(t, first.dir);
+    if (first.status !== 0) { refused.push(path.relative(ST, file)); continue; }   // a file that still carries its string table, by design
+    const again = clean(first.output, '--force');
+    rm(t, again.dir);
+    if (again.status !== 0 || fs.readFileSync(again.output, 'utf8') !== fs.readFileSync(first.output, 'utf8')) changed.push(path.relative(ST, file));
+  }
+  t.diagnostic(`${files.length} files: ${files.length - refused.length} cleaned, ${refused.length} refused (by design), ${changed.length} changed by a second run`);
+  assert.ok(refused.length < files.length / 4, `too many refused: ${refused.join(', ')}`);
+  assert.deepStrictEqual(changed, []);
 });

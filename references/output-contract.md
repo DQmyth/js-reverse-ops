@@ -59,7 +59,7 @@ A substantial reverse-engineering result must include:
 
 ## Normalized Layout
 
-Use `scripts/export_runtime_evidence.js` to generate the root task files and `scripts/normalize_task_artifacts.js` to place the rest of the artifacts into a stable layout.
+Write the root task files to the shapes named below, and place the files you already have with `scripts/normalize_task_artifacts.js`. (The one-step generator that writes the root files from a runtime summary, `export_runtime_evidence.js`, is in the private workspace only: the public bundle does not carry it.)
 
 - `task.json`: task manifest and high-level contract
 - `evidence.json`: verified and inferred findings plus runtime/static evidence blocks
@@ -88,7 +88,7 @@ Recommended paused-frame side artifacts:
 - `*-paused-frame-locals.json`
 - `*-paused-frame-locals.md`
 
-When validating a site family or many related pages, use `scripts/run_live_validation.js` so every case gets the same directory contract.
+When validating a site family or many related pages, give every case a directory of its own under this contract and run the per-case scripts on each (`scripts/normalize_task_artifacts.js`, `scripts/generate_report.py`, `scripts/operator_review.js`); the batch runner the workspace has for this is not in the public bundle.
 
 That contract is not limited to one naming scheme. Corpora that use route-backed case
 IDs should preserve stable per-case directory names and carry `case_kind` / `case_id`

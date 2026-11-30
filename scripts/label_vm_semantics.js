@@ -5,7 +5,7 @@ const fs = require('fs');
 
 const USAGE = 'Usage: label_vm_semantics.js <dispatcher.json> [--output <result.json>]';
 const { help, usage: printUsage } = require('./lib/usage');
-const { outputFile } = require('./lib/input');
+const { jsonFile, outputFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -46,8 +46,11 @@ function applyLabels(text, labelMap) {
   return out;
 }
 
-const dispatcher = safeReadJson(input);
-if (!dispatcher) usage();
+// the dispatcher file itself is read through the helper (v1.10.2): a JSON file that held `null`,
+// a number or a string was taken for a dispatcher with no excerpts in it, and answered with an
+// empty result and exit 0
+const dispatcher = jsonFile(input, 'the dispatcher file (what extract_second_stage_dispatcher.js writes)');
+if (!dispatcher || typeof dispatcher !== 'object' || Array.isArray(dispatcher)) usage();
 
 const opcodePath = siblingJson(input, 'second-stage-dispatcher.json', 'vm-opcode-semantics.json');
 const augmentedOpcodePath = siblingJson(input, 'second-stage-dispatcher.json', 'vm-opcode-semantics-augmented.json');

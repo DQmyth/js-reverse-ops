@@ -19,7 +19,7 @@ const { classicShell, classicUnpack } = require('./inspect_obfuscation_family.js
 
 const USAGE = 'Usage: decode_eval_wrapper.js <input.js-or-graph.json> [--output <decoded.js>] [--json <result.json>]';
 const { help } = require('./lib/usage');
-const { jsonFile, outputFile } = require('./lib/input');
+const { graphTopModule, jsonFile, outputFile } = require('./lib/input');
 function usage(note) {
   if (note) console.error(`decode_eval_wrapper: ${note}`);
   console.error(USAGE);
@@ -46,9 +46,7 @@ for (let i = 1; i < args.length; i += 1) {
 
 function resolveTarget(inputPath) {
   if (!inputPath.endsWith('.json')) return inputPath;
-  const data = jsonFile(inputPath);
-  const top = (data.likely_request_modules || [])[0];
-  if (!top) throw new Error('No likely_request_modules found in graph JSON');
+  const top = graphTopModule(inputPath);
   return top.node;
 }
 

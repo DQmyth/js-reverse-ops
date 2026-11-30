@@ -147,7 +147,7 @@ If the page loads `type="module"` scripts, modulepreloads, or wasm-adjacent asse
 - If the helper source suggests a simple request like `/api/answer` but the runtime capture emits a different protected endpoint, trust runtime capture over helper source. Treat the helper source as a routing hint only.
 - If you capture a business-helper frame such as `submit()`, persist both the frame-local values and the protected request body into a small JSON artifact so later rebuild work can start from evidence instead of replaying the browser session.
 - If the browser bridge breaks before upstream variables are fully mapped, generate a request-variable capture template from the protected request artifact and resume from that checklist in the next healthy session.
-- If DevTools still responds but MCP tools return `Transport closed`, run `python3 skills/js-reverse-ops/scripts/check_local_js_reverse_mcp.py`. A passing smoke test means the browser is healthy and only the current client-side MCP binding died.
+- If DevTools still responds but MCP tools return `Transport closed`, run `python3 scripts/check_local_js_reverse_mcp.py`. A passing smoke test means the browser is healthy and only the current client-side MCP binding died.
 - `scripts/extract_second_stage_dispatcher.js`: isolate q/Q dispatchers, XOR helpers, and second-stage VM signals when the first layer still looks virtualized.
 - `scripts/extract_vm_string_corpus.js`: collect quoted strings, pipe-order tokens, and identifier corpora from the second-stage VM text.
 - `scripts/extract_vm_state_table.js`: collect state strings, numeric ladders, bitmask branches, and jump-assignment patterns from second-stage VM text.

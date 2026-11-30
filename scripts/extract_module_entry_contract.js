@@ -17,7 +17,7 @@ const { tokenAt, skipToken } = require('./inspect_obfuscation_family.js');
 
 const USAGE = 'Usage: extract_module_entry_contract.js <input.js-or-graph.json> [--output <result.json>]';
 const { help, usage: printUsage } = require('./lib/usage');
-const { outputFile } = require('./lib/input');
+const { graphTopModule, outputFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -59,10 +59,7 @@ function loadGraph(inputPath) {
 
 function resolveTarget(inputPath) {
   if (!inputPath.endsWith('.json')) return inputPath;
-  const data = loadGraph(inputPath);
-  const top = (data.likely_request_modules || [])[0];
-  if (!top) throw new Error('No likely_request_modules found in graph JSON');
-  return top.node;
+  return graphTopModule(inputPath).node;
 }
 
 const graph = loadGraph(input);

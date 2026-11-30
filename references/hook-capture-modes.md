@@ -41,7 +41,7 @@ Use when a baseline hook pass already exists.
 ## Scaffold Command
 
 ```bash
-node skills/js-reverse-ops/scripts/scaffold_hook_profile.js \
+node scripts/scaffold_hook_profile.js \
   --preset cookie-write,jsonp-insert \
   --mode priority \
   --target "dynamic jsonp cookie tracing" \
@@ -59,7 +59,7 @@ Use the generated profile as the bundle-level hook plan before live capture.
 Then compile it into an MCP-oriented action plan:
 
 ```bash
-node skills/js-reverse-ops/scripts/build_hook_action_plan.js \
+node scripts/build_hook_action_plan.js \
   /tmp/hook-profile/hook-profile.json \
   --out /tmp/hook-profile
 ```
@@ -72,7 +72,7 @@ This emits:
 Then materialize it into an execution runbook:
 
 ```bash
-node skills/js-reverse-ops/scripts/build_hook_execution_runbook.js \
+node scripts/build_hook_execution_runbook.js \
   /tmp/hook-profile/hook-action-plan.json \
   --out /tmp/hook-profile
 ```

@@ -9,7 +9,7 @@ def read_json(path):
     """the JSON of a file — or one line on stderr and exit 2, never a traceback (scripts/lib/input.js for the JavaScript)"""
     name = Path(sys.argv[0]).name
     try:
-        return json.loads(Path(path).read_text(encoding='utf-8'))
+        data = json.loads(Path(path).read_text(encoding='utf-8'))
     except UnicodeDecodeError:
         sys.stderr.write('%s: cannot read %s — it is not a text file\n' % (name, path))
         sys.exit(2)
@@ -20,6 +20,13 @@ def read_json(path):
     except json.JSONDecodeError as err:
         sys.stderr.write('%s: cannot read %s — it is not JSON (%s)\n' % (name, path, err))
         sys.exit(2)
+    # a record holds an object or an array: `null`, a number, a string or a boolean is said, not
+    # read (v1.10.2; scripts/lib/input.js says the same for the JavaScript ones)
+    if not isinstance(data, (dict, list)):
+        kind = 'null' if data is None else 'a number' if isinstance(data, (int, float)) else 'a string' if isinstance(data, str) else 'a boolean'
+        sys.stderr.write('%s: cannot read %s — it is JSON, but %s — a record holds an object or an array\n' % (name, path, kind))
+        sys.exit(2)
+    return data
 
 USAGE = 'Usage: replay_scaffold.py <evidence.json> <output.py>'
 # `--help` anywhere on the line: the usage on stdout, exit 0, and nothing else runs — as every

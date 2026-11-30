@@ -27,9 +27,8 @@ Start with the smallest reliable context.
 - For HTML-first challenges, run `scripts/extract_page_contract.js <page.html>`.
 - If the landing page only links into a data subpage or app shell, capture both pages separately before choosing a family.
 - For module or wasm-backed pages, run `scripts/inspect_module_hybrid.js <page-or-module>` and favor runtime-first discovery.
-- To turn one verified runtime sample into a reusable artifact bundle, run `scripts/export_runtime_evidence.js --runtime-summary <summary.json> --topic <id> --output-dir <dir>`.
-- To normalize a task directory into the canonical artifact layout, run `scripts/normalize_task_artifacts.js --output-dir <dir> ...`.
-- To batch-check a whole page family against one runtime summary and downloaded artifacts, run `scripts/run_live_validation.js --runtime-summary <summary.json> --downloads-root <dir> --output-dir <dir>`.
+- To turn one verified runtime sample into a reusable artifact bundle, write the root task files as [references/output-contract.md](output-contract.md) names them and run `scripts/normalize_task_artifacts.js --output-dir <dir> ...` (the one-step generator for the root files is in the private workspace only).
+- To batch-check a whole page family, run these steps once per page, each in a directory of its own, and compare the results with `scripts/drift_summary.js` (the batch runner for that is in the private workspace only).
 - If paused-frame locals are captured, normalize them with `scripts/normalize_paused_request_locals.js` before treating them as provenance evidence.
 - For module or wasm-backed pages where import layering matters, run `scripts/trace_module_graph.js <page.html-or-module.js> [extra-module.js...]` to build an import chain, apply local alias mapping for unresolved imports, and rank the most likely request-producing modules before static deep reads.
 - For module entry files that mostly bootstrap another runtime, run `scripts/extract_module_entry_contract.js <input.js-or-graph.json>` to capture imports, global exposure, bootstrap hints, and request-field hints before chasing packed internals.
@@ -146,11 +145,9 @@ Generate durable outputs instead of free-form notes.
 
 - use [references/output-contract.md](output-contract.md)
 - use `scripts/generate_report.py` to turn evidence JSON into a Markdown report
-- use `scripts/export_runtime_evidence.js` for a single verified runtime sample
-- use `scripts/run_live_validation.js` when a family needs repeatable multi-page regression checks
+- write the root task files to the contract for a single verified runtime sample (their one-step generator, and the batch runner for a page family, are in the private workspace only)
 - use `scripts/normalize_task_artifacts.js` so original inputs, derived artifacts, and evidence are stored in predictable locations
-- use `scripts/benchmark_reverse_skill.js` to measure family-level success and risk rates
-- use `scripts/build_benchmark_corpus.js` to turn an existing bundle directory into a reusable benchmark corpus index
+- use `scripts/benchmark_reverse_skill.js` to measure family-level success and risk rates over a bundles directory (the corpus-index builder of the workspace is not in the public bundle)
 - use `scripts/operator_review.js` to produce a compact human review surface for a task bundle
 - use `scripts/drift_summary.js` and `scripts/diff_claim_sets.js` when comparing old and new bundle states
 - keep code artifacts, evidence JSON, and the report in the same task directory

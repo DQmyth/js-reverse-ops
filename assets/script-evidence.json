@@ -192,8 +192,8 @@
     "complete": true
   },
   "tests": {
-    "total": 31,
-    "passed": 31,
+    "total": 32,
+    "passed": 32,
     "failed": []
   },
   "counts": {
@@ -219,7 +219,7 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 12,
+      "usage_runs": 22,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -297,7 +297,7 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 12,
+      "usage_runs": 22,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -308,7 +308,7 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 12,
+      "usage_runs": 22,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -363,7 +363,7 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 12,
+      "usage_runs": 22,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -385,7 +385,7 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 12,
+      "usage_runs": 22,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -400,7 +400,7 @@
       "inputs": {
         "temp": 28
       },
-      "usage_runs": 68,
+      "usage_runs": 78,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -415,7 +415,7 @@
       "inputs": {
         "temp": 28
       },
-      "usage_runs": 68,
+      "usage_runs": 78,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -437,7 +437,7 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 12,
+      "usage_runs": 22,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -459,7 +459,7 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 12,
+      "usage_runs": 22,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -470,7 +470,7 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 12,
+      "usage_runs": 22,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -617,7 +617,7 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 12,
+      "usage_runs": 22,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -634,7 +634,7 @@
         "temp": 22,
         "plain": 2
       },
-      "usage_runs": 14,
+      "usage_runs": 26,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -744,7 +744,7 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 12,
+      "usage_runs": 22,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -777,7 +777,7 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 12,
+      "usage_runs": 22,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -827,7 +827,7 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 12,
+      "usage_runs": 22,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -860,7 +860,7 @@
         "temp": 6,
         "unregistered": 2
       },
-      "usage_runs": 12,
+      "usage_runs": 24,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -877,7 +877,7 @@
         "temp": 6,
         "plain": 2
       },
-      "usage_runs": 12,
+      "usage_runs": 24,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -918,7 +918,7 @@
       "inputs": {
         "real": 4
       },
-      "usage_runs": 12,
+      "usage_runs": 24,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -929,7 +929,7 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 12,
+      "usage_runs": 22,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -955,7 +955,7 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 12,
+      "usage_runs": 22,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -966,7 +966,7 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 12,
+      "usage_runs": 22,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -977,7 +977,7 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 12,
+      "usage_runs": 22,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -988,7 +988,7 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 12,
+      "usage_runs": 22,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -999,7 +999,7 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 12,
+      "usage_runs": 22,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -1061,7 +1061,7 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 12,
+      "usage_runs": 22,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -1294,7 +1294,7 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 12,
+      "usage_runs": 22,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -1316,7 +1316,7 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 12,
+      "usage_runs": 22,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -1357,7 +1357,7 @@
     },
     "inspect_obfuscation_family.js": {
       "tier": "real-sample",
-      "runs": 676,
+      "runs": 886,
       "tests": [
         "tests/integration/collection-behaviour.test.js",
         "tests/integration/end-to-end.test.js",
@@ -1426,7 +1426,7 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 12,
+      "usage_runs": 22,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -1473,7 +1473,7 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 12,
+      "usage_runs": 22,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -1495,7 +1495,7 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 12,
+      "usage_runs": 22,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -1594,7 +1594,7 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 12,
+      "usage_runs": 22,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -1605,7 +1605,7 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 12,
+      "usage_runs": 22,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -1690,7 +1690,7 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 12,
+      "usage_runs": 22,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -1701,7 +1701,7 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 12,
+      "usage_runs": 22,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -1761,7 +1761,7 @@
     },
     "run_ast_pipeline.js": {
       "tier": "real-sample",
-      "runs": 462,
+      "runs": 846,
       "tests": [
         "tests/integration/collection-behaviour.test.js",
         "tests/integration/end-to-end.test.js",
@@ -1771,10 +1771,10 @@
         "tests/unit/run-ast-pipeline.test.js"
       ],
       "inputs": {
-        "temp": 672,
-        "real": 164,
-        "reimplemented": 4,
-        "plain": 62
+        "temp": 1248,
+        "real": 296,
+        "reimplemented": 6,
+        "plain": 120
       },
       "usage_runs": 40,
       "usage_tests": [
@@ -1995,7 +1995,7 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 12,
+      "usage_runs": 22,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -2027,7 +2027,7 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 12,
+      "usage_runs": 22,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -2058,7 +2058,7 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 6,
+      "usage_runs": 11,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -2069,7 +2069,7 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 12,
+      "usage_runs": 22,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -2080,7 +2080,7 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 12,
+      "usage_runs": 22,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -2130,7 +2130,7 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 12,
+      "usage_runs": 22,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -2199,7 +2199,7 @@
         "tests/integration/end-to-end.test.js"
       ],
       "inputs": {},
-      "usage_runs": 60,
+      "usage_runs": 70,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -2240,7 +2240,7 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 12,
+      "usage_runs": 24,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -2251,7 +2251,7 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 12,
+      "usage_runs": 24,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -2264,7 +2264,7 @@
         "tests/integration/end-to-end.test.js"
       ],
       "inputs": {},
-      "usage_runs": 44,
+      "usage_runs": 54,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"

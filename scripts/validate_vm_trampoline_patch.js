@@ -5,7 +5,7 @@ const vm = require('vm');
 
 const USAGE = 'Usage: validate_vm_trampoline_patch.js <input.js-or-graph.json> [--output <result.json>]';
 const { help, usage: printUsage } = require('./lib/usage');
-const { jsonFile, outputFile, textFile } = require('./lib/input');
+const { graphTopModule, jsonFile, outputFile, textFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -25,9 +25,7 @@ for (let i = 1; i < args.length; i += 1) {
 
 function resolveTarget(inputPath) {
   if (!inputPath.endsWith('.json')) return inputPath;
-  const data = jsonFile(inputPath);
-  const top = (data.likely_request_modules || [])[0];
-  if (!top) throw new Error('No likely_request_modules found in graph JSON');
+  const top = graphTopModule(inputPath);
   return top.node;
 }
 

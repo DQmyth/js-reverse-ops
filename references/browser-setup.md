@@ -17,34 +17,34 @@ Reason:
 Use the bundled launcher:
 
 ```bash
-skills/js-reverse-ops/scripts/start_debug_browser.sh
+scripts/start_debug_browser.sh
 ```
 
 Useful overrides:
 
 ```bash
-PORT=9223 skills/js-reverse-ops/scripts/start_debug_browser.sh
-HEADLESS=0 skills/js-reverse-ops/scripts/start_debug_browser.sh 'https://example.com'
-CHROME_BIN='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' skills/js-reverse-ops/scripts/start_debug_browser.sh
-MACOS_OPEN_APP=1 skills/js-reverse-ops/scripts/start_debug_browser.sh
+PORT=9223 scripts/start_debug_browser.sh
+HEADLESS=0 scripts/start_debug_browser.sh 'https://example.com'
+CHROME_BIN='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' scripts/start_debug_browser.sh
+MACOS_OPEN_APP=1 scripts/start_debug_browser.sh
 ```
 
 Health check:
 
 ```bash
-skills/js-reverse-ops/scripts/check_debug_browser.sh
+scripts/check_debug_browser.sh
 ```
 
 Local MCP smoke test:
 
 ```bash
-python3 skills/js-reverse-ops/scripts/check_local_js_reverse_mcp.py
+python3 scripts/check_local_js_reverse_mcp.py
 ```
 
 Manual foreground MCP server:
 
 ```bash
-skills/js-reverse-ops/scripts/start_local_js_reverse_mcp.sh
+scripts/start_local_js_reverse_mcp.sh
 ```
 
 ## Repair Rule
@@ -63,7 +63,7 @@ If direct execution of the browser binary briefly exposes `9222` and then exits,
 Use an isolated app instance instead:
 
 ```bash
-MACOS_OPEN_APP=1 USER_DATA_DIR=/tmp/js-reverse-google-chrome-open skills/js-reverse-ops/scripts/start_debug_browser.sh
+MACOS_OPEN_APP=1 USER_DATA_DIR=/tmp/js-reverse-google-chrome-open scripts/start_debug_browser.sh
 ```
 
 Why:
@@ -93,6 +93,6 @@ If DevTools is still reachable but MCP tools fail with `Transport closed`:
 1. stop adding more hooks or breakpoints in that session
 2. persist every captured request body, frame value, and call stack to disk
 3. treat the current browser evidence as authoritative for this pass
-4. run `python3 skills/js-reverse-ops/scripts/check_local_js_reverse_mcp.py`
+4. run `python3 scripts/check_local_js_reverse_mcp.py`
 5. if the local smoke test passes, the current Codex session's MCP binding is dead; restart the session or reconnect the MCP client
 6. restart the runtime workflow from preflight instead of trying to continue half-broken instrumentation

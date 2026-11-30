@@ -32,6 +32,12 @@
 // side — cannot be noticed; `undefined` is written as the name only where the name is nobody's.
 // The inliners take a top-level name for what it was declared as: any write to it stops them — one
 // made by a method call such as push is not seen (a known miss).
+// Each pass runs once, in the order of the list, but for two that run again while they changed
+// something in the round before: proxy-inline and fold-constants — and the fold runs once more at
+// the end, after the passes that put literals in place. So what the pipeline writes, it leaves
+// alone: the cleaned file, cleaned again, gives the same bytes (held on every file of the
+// collection since v1.10.2; until then a table's string was left beside the string it was joined
+// with, and a one-line function whose body held a call of another was inlined only on a second run).
 // Usage: node scripts/run_ast_pipeline.js <input.js> <output.js> [--passes p1,p2,…] [--labels <semantics.json>] [--force]
 // Exit 0 written; 1 refused (string table still present), unreadable input, a pass that could not
 // print its result, a printed file that does not read back as its tree, an output that cannot be
@@ -99,7 +105,7 @@ if (process.argv.includes('--passes') && (!requestedPasses || !requestedPasses.l
 // runs, each once
 if (requestedPasses) {
   const twice = [...new Set(requestedPasses.filter((pass, i) => requestedPasses.indexOf(pass) !== i))];
-  if (twice.length) usage(`a pass is named twice in --passes: ${twice.join(', ')} — each pass runs once, in the order of the list`);
+  if (twice.length) usage(`a pass is named twice in --passes: ${twice.join(', ')} — each pass runs once, in the order of the list (proxy-inline and fold-constants repeat on their own while they change something)`);
 }
 
 // the cleaned file is not written over the file it comes from (this was not refused before
@@ -1556,13 +1562,36 @@ const passImpl = {
   },
 };
 
+// Each pass runs once, in the order of the list — with one exception each for two passes, whose
+// work can make more work for themselves (v1.10.2):
+//   proxy-inline collects the functions it may inline before it starts; a one-line function whose
+//   body held a call of another one-line function became inlinable only when that inner call had
+//   been replaced — after the collection. It ran again only when the pipeline itself was run twice
+//   (a 3.2 MB bun bundle: 12 calls of such a function were inlined on a second run, none on the first)
+//   fold-constants runs before the passes that put literals in place of lookups (string-array-inline,
+//   object-map-inline): a table's string put in place of a member access, then left beside the
+//   string it was joined with (`"service is ready" + ": "`, terser's output of a messages table)
+// So both run again while the round before changed something (eight rounds at most), and at the
+// end of the list the fold runs once more where a pass of that kind was in it: the pipeline's
+// output is what the pipeline leaves alone. On fourteen real files, two changed on a second run
+// before this; none does now
+const AGAIN_WHILE_CHANGED = { 'proxy-inline': 8, 'fold-constants': 8 };
+const PUTS_LITERALS_IN_PLACE = new Set(['string-array-inline', 'object-map-inline', 'proxy-inline', 'switch-loop-unroll', 'computed-to-static']);
+const runPass = (pass) => {
+  for (let round = 1; ; round += 1) {
+    const before = stats[pass] || 0;
+    passImpl[pass]();
+    if ((stats[pass] || 0) === before || round >= (AGAIN_WHILE_CHANGED[pass] || 1)) break;
+  }
+};
 for (const pass of activePasses) {
   if (!passImpl[pass]) {
     console.error(`Unknown pass: ${pass}`);
     process.exit(2);
   }
-  passImpl[pass]();
+  runPass(pass);
 }
+if (activePasses.includes('fold-constants') && activePasses.some((pass) => PUTS_LITERALS_IN_PLACE.has(pass))) runPass('fold-constants');
 settleComments(ast);
 
 // the last word on comments and on directives, before anything is printed:

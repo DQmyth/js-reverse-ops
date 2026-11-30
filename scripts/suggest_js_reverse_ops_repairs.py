@@ -9,7 +9,7 @@ def read_json(path):
     """the JSON of a file — or one line on stderr and exit 2, never a traceback (scripts/lib/input.js for the JavaScript)"""
     name = Path(sys.argv[0]).name
     try:
-        return json.loads(Path(path).read_text(encoding='utf-8'))
+        data = json.loads(Path(path).read_text(encoding='utf-8'))
     except UnicodeDecodeError:
         sys.stderr.write('%s: cannot read %s — it is not a text file\n' % (name, path))
         sys.exit(2)
@@ -20,6 +20,13 @@ def read_json(path):
     except json.JSONDecodeError as err:
         sys.stderr.write('%s: cannot read %s — it is not JSON (%s)\n' % (name, path, err))
         sys.exit(2)
+    # a record holds an object or an array: `null`, a number, a string or a boolean is said, not
+    # read (v1.10.2; scripts/lib/input.js says the same for the JavaScript ones)
+    if not isinstance(data, (dict, list)):
+        kind = 'null' if data is None else 'a number' if isinstance(data, (int, float)) else 'a string' if isinstance(data, str) else 'a boolean'
+        sys.stderr.write('%s: cannot read %s — it is JSON, but %s — a record holds an object or an array\n' % (name, path, kind))
+        sys.exit(2)
+    return data
 
 USAGE = "Usage: suggest_js_reverse_ops_repairs.py <dep-report.json> [--output <repairs.json>]"
 # `--help` anywhere on the line: the usage on stdout, exit 0, and nothing else runs — as every
@@ -62,6 +69,11 @@ def main():
         i += 1
 
     report = read_json(input_path)
+    # it holds an object — what check_js_reverse_ops_deps.py writes: an array was read as a report and
+    # ended in a traceback (v1.10.2)
+    if not isinstance(report, dict):
+        sys.stderr.write('%s: cannot read %s — it is JSON, but an array: a dependency report holds an object (what check_js_reverse_ops_deps.py writes)\n' % (Path(sys.argv[0]).name, input_path))
+        sys.exit(2)
     repairs = []
 
     python_ok = report.get("python", {}).get("ok")

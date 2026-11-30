@@ -22,4 +22,4 @@ Use `scripts/init_bundle_worklog.js --bundle-dir <dir>` to create the continuati
 
 ## Re Loop
 
-Use `node skills/js-reverse-ops/scripts/re_loop_bundle.js --bundle-dir <dir>` to refresh `NEXT.md` from current maturity, claims, and risks instead of manually rewriting it every time.
+Use `node scripts/re_loop_bundle.js --bundle-dir <dir>` to refresh `NEXT.md` from current maturity, claims, and risks instead of manually rewriting it every time.

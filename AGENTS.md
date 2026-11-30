@@ -136,13 +136,30 @@ trustworthy.
   `tests/unit/cli-usage.test.js`, `tests/unit/scripts-syntax.test.js` and the
   catalog test hold every script to this
 - a script reads what it was given through `scripts/lib/input.js` — `textFile`,
-  `jsonFile`, `inputDir`, `inputPath`, `pathOrLabel`, and `outputFile` before a
+  `jsonFile`, `graphTopModule` (for a tool that takes a trace_module_graph.js
+  graph), `inputDir`, `inputPath`, `pathOrLabel`, and `outputFile` before a
   file is written to a path the script was given: a path that is not there, a
-  directory where a file was meant, a file that is not text or not JSON, a
-  directory an output would be written to that is not there — each is one sentence
-  on stderr and exit 2, never a stack trace and never a report. The usage names
+  directory where a file was meant, a file that is not text, not JSON, or JSON
+  of another shape (`null`, a number, a record where a graph was meant), a
+  directory an output would be written to that is not there — each is one
+  sentence on stderr and exit 2, never a stack trace and never a report. A
+  record is read before anything is copied or written from it. The usage names
   every option the script reads. `tests/unit/scripts-bad-input.test.js` asks every
   script with each of those (the command line is built from the script's own usage)
+- a document routes only to what the public bundle carries: no command in the
+  private workspace's layout (a path that begins with `skills/` and the skill's
+  directory before `scripts/`), no script the
+  export leaves out (they hold what is the workspace's own) — where the workspace
+  has a tool the bundle does not, the text says so and gives the way that works
+  here. The pipeline's own documents (README's re-export section, CONTRIBUTING,
+  PUBLISHING, RELEASE) may name its two scripts. `tests/unit/docs-route.test.js`
+  holds every exported document, model and script to this, and SECURITY.md to
+  the scripts that run code in a context
+- the cleaning pipeline's output is a fixed point: what it writes, it leaves
+  alone. A new pass that puts literals in place, or whose inlining can make more
+  of itself, goes on the lists at the end of `run_ast_pipeline.js`
+  (`AGAIN_WHILE_CHANGED`, `PUTS_LITERALS_IN_PLACE`);
+  `tests/unit/run-ast-pipeline.test.js` cleans every file of the collection twice
 - claims carry evidence labels (`verified-live` / `verified-local` / `inferred`)
 - sanitized language only: no site names, credentials, or captured fixtures in
   the public tree (the export scan enforces this; see PUBLISHING.md)

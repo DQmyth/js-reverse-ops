@@ -99,9 +99,9 @@ When a real site lands on your desk:
    first moves
 2. follow the stage gates in `references/stage-gates.md` — no replay before
    runtime truth
-3. scaffold a collector with
-   `node scripts/scaffold_verbatim_harness.js <name> --sandbox vm|jsdom --pagination call|handler|click`
-   (ships with the full edition; the recipe cards carry the same rules)
+3. write the collector from the cards in `references/env-rebuild-recipes.md`
+   (this bundle has no generator for it — the one that writes a collector
+   for you is part of the full edition, which is not this repository)
 4. after you solve or fail: `node scripts/harvest_pattern_case.js --symptom
    "..." --pattern <id> --outcome solved` — the loop that makes the skill
    stronger for the next run

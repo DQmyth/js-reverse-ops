@@ -5,7 +5,7 @@ const path = require('path');
 
 const USAGE = 'Usage: extract_vm_opcode_semantics.js <dispatcher.json-or-source> [--output <result.json>]';
 const { help, usage: printUsage } = require('./lib/usage');
-const { outputFile } = require('./lib/input');
+const { jsonFile, outputFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -41,8 +41,11 @@ function uniq(items) {
   return [...new Set(items)];
 }
 
-const dispatcher = safeReadJson(input);
-if (!dispatcher) usage();
+// the dispatcher file itself is read through the helper (v1.10.2): a JSON file that held `null`,
+// a number or a string was taken for a dispatcher with no excerpts in it, and answered with an
+// empty result and exit 0
+const dispatcher = jsonFile(input, 'the dispatcher file (what extract_second_stage_dispatcher.js writes)');
+if (!dispatcher || typeof dispatcher !== 'object' || Array.isArray(dispatcher)) usage();
 
 const stateTablePath = siblingJson(input, 'second-stage-dispatcher.json', 'vm-state-table.json');
 const flagSchemaPath = siblingJson(input, 'second-stage-dispatcher.json', 'vm-flag-schema.json');

@@ -1,7 +1,8 @@
 'use strict';
 // What a script was given on its command line, read — or refused in one sentence on stderr with
 // exit 2. A path that does not exist, a directory where a file was meant, a file that is not text
-// or not JSON, an output file whose directory is not there: each was answered by a stack trace
+// or not JSON (or JSON of another shape: `null`, a number, a file of another kind where a module
+// graph was meant — v1.10.2), an output file whose directory is not there: each was answered by a stack trace
 // from a good many scripts until v1.10.1 (41 of the 143 probed, on a path that did not exist), and
 // by 24 with a report and exit 0 — a plan for a target that was not there. tests/unit/
 // scripts-bad-input.test.js holds every script to the one answer.
@@ -50,16 +51,38 @@ function textFile(file, what = 'the input') {
   return buffer.toString('utf8');
 }
 
-// the JSON of a file: an empty file is not JSON, nor is one that stops half-way
+// the JSON of a file: an empty file is not JSON, nor is one that stops half-way — nor is one whose
+// whole content is `null`, a number, a string or a boolean: a record, an evidence file, a graph
+// holds an object or an array. (Until v1.10.2 only the first two were refused, and of 42 scripts
+// asked for a JSON file that held `null`, 39 went on to read a property of it: a stack trace.)
+// A script that means to take any JSON reads it with textFile and JSON.parse
 function jsonFile(file, what = 'the input') {
   const text = textFile(file, what);
+  let value;
   try {
-    return JSON.parse(text);
+    value = JSON.parse(text);
   } catch (err) {
     if (text.trim() === '') refuseRead(file, 'it is empty, and JSON was expected');
-    refuseRead(file, `it is not JSON (${err.message})`);
+    // (the parser quotes the text it stopped at, line breaks included: one sentence, one line)
+    refuseRead(file, `it is not JSON (${err.message.replace(/\s+/g, ' ').slice(0, 160)})`);
   }
-  return undefined;
+  if (value === null) refuseRead(file, `it is JSON, but \`null\` — ${what} holds an object or an array`);
+  if (typeof value !== 'object') refuseRead(file, `it is JSON, but ${value === undefined ? 'undefined' : typeof value === 'number' ? `the number ${value}` : `a ${typeof value}`} — ${what} holds an object or an array`);
+  return value;
+}
+
+// the top-ranked module of a module graph — what trace_module_graph.js --json writes, and what the
+// tools that take `<input.js-or-graph.json>` start from. A JSON file that is not such a graph (an
+// evidence file given for one, an array) or a graph that ranks nothing is refused: until v1.10.2
+// six tools threw `No likely_request_modules found in graph JSON` at it, and a `null` or an array
+// of another kind ended in a TypeError
+function graphTopModule(file, what = 'the input') {
+  const graph = jsonFile(file, what);
+  if (!Array.isArray(graph.likely_request_modules) || !('entries' in graph)) {
+    refuseRead(file, `it is JSON, but not a module graph — trace_module_graph.js --json writes one (${what} is read as a graph by its name)`);
+  }
+  if (!graph.likely_request_modules.length) refuseRead(file, 'it is a module graph that ranks no module — nothing in it was found to ask for a request');
+  return graph.likely_request_modules[0];
 }
 
 // a file a script writes: its directory has to exist — the file is not written, and nothing is
@@ -124,4 +147,4 @@ function inputDir(dir) {
   return dir;
 }
 
-module.exports = { isFile, textFile, jsonFile, outputFile, inputDir, inputPath, pathOrLabel, looksBinary };
+module.exports = { isFile, textFile, jsonFile, graphTopModule, outputFile, inputDir, inputPath, pathOrLabel, looksBinary };

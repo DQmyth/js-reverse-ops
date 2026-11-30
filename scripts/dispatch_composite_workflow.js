@@ -4,6 +4,9 @@
 const fs = require('fs');
 const path = require('path');
 
+// the skill's root: where the references it may suggest are looked for
+const rootDir = path.resolve(__dirname, '..');
+
 const USAGE = 'Usage: dispatch_composite_workflow.js [--bundle-dir <dir>] [--target <text>] [--output <workflow.json>]';
 const { help, usage: printUsage } = require('./lib/usage');
 const { outputFile } = require('./lib/input');
@@ -227,7 +230,11 @@ const result = {
     workflowId === 'archival-runtime-internals-reference' ? 'references/external-benchmark-sources.md' : null,
     workflowId === 'minimal-local-harness' ? 'references/external-benchmark-sources.md' : null,
     workflowId === 'archival-antidebug-html' ? 'references/external-benchmark-sources.md' : null,
-  ].filter(Boolean),
+  ]
+    // a reference the reader of this copy does not have is no suggestion: the public bundle does
+    // not carry the external-benchmark sources (v1.10.2)
+    .filter(Boolean)
+    .filter((ref) => fs.existsSync(path.join(rootDir, ref))),
 };
 
 if (options.output) {

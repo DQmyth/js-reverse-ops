@@ -466,7 +466,9 @@ node scripts/generate_capability_scorecard.js --out tmp/scorecard.json --markdow
 
 保留下来的是方法、流程、脚本和通用化能力，不是私有语料库。
 
-## 重新导出公开版
+## 维护者：从私有工作区重新导出
+
+这一节写给维护者。下面两个脚本只在私有工作区里存在（导出器和导出清单不随公开包走），在这个仓库的克隆里照敲会报找不到模块——`scripts/make_release.sh` 和 `scripts/refresh_public_release.js` 会先说明这一点再退出。
 
 如果你在私有工作区持续迭代，可以通过下面的命令重新生成一份公开导出版：
 
