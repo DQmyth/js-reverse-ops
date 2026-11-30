@@ -30,6 +30,7 @@ const USAGE =
     '  manage_external_corpus.js assess-sample --id <sample-id> [--bundle-name <name>] [--manifest <external-corpus-manifest.json>]\n' +
     '  manage_external_corpus.js validate-sample --id <sample-id> [--manifest <external-corpus-manifest.json>]\n';
 const { help, usage: printUsage } = require('./lib/usage');
+const { jsonFile, outputFile } = require('./lib/input');
 
 function usage() {
   printUsage(USAGE, 1);
@@ -126,11 +127,12 @@ for (let i = 1; i < args.length; i += 1) {
 const validStatuses = new Set(['candidate', 'queued', 'imported', 'validated', 'blocked', 'archived']);
 
 function readManifest() {
-  return JSON.parse(fs.readFileSync(options.manifest, 'utf8'));
+  return jsonFile(options.manifest);
 }
 
 function writeManifest(data) {
   data.generated_at = new Date().toISOString().slice(0, 10);
+  outputFile(options.manifest);
   fs.writeFileSync(options.manifest, `${JSON.stringify(data, null, 2)}\n`, 'utf8');
 }
 
@@ -282,6 +284,7 @@ function registerRootArtifacts(bundleDir, filePaths) {
     }
   }
 
+  outputFile(indexPath);
   fs.writeFileSync(indexPath, `${JSON.stringify(index, null, 2)}\n`, 'utf8');
   return index;
 }

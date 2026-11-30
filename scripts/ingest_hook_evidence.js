@@ -5,6 +5,7 @@ const path = require('path');
 
 const USAGE = 'Usage: node ingest_hook_evidence.js <evidence.json> <hook-evidence.json> [--output <evidence.json>]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { jsonFile, outputFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -21,8 +22,8 @@ for (let i = 2; i < args.length; i += 1) {
   else usage();
 }
 
-const evidence = JSON.parse(fs.readFileSync(evidencePath, 'utf8'));
-const hookEvidence = JSON.parse(fs.readFileSync(hookPath, 'utf8'));
+const evidence = jsonFile(evidencePath);
+const hookEvidence = jsonFile(hookPath);
 
 const observations = hookEvidence.observations || [];
 const matched = observations.filter((item) => item.matches_target || (item.cookies || []).length || (item.fields || []).length);
@@ -53,5 +54,8 @@ if (matched.length) {
 }
 
 const json = JSON.stringify(evidence, null, 2);
-if (outputPath) fs.writeFileSync(outputPath, `${json}\n`, 'utf8');
+if (outputPath) {
+  outputFile(outputPath);
+  fs.writeFileSync(outputPath, `${json}\n`, 'utf8');
+}
 console.log(json);

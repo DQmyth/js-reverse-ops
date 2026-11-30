@@ -21,6 +21,7 @@ const crypto = require('crypto');
 
 const USAGE = 'Usage: gym_generic_solver.js [--targets <dir>] [--json]';
 const { help, finish } = require('./lib/usage');
+const { jsonFile, textFile } = require('./lib/input');
 help(USAGE);
 
 const argv = process.argv.slice(2);
@@ -89,7 +90,7 @@ function realmGlobals(sb) {
 
 // ---------- the one decision tree ----------
 async function solveGeneric(targetFile) {
-  const src = fs.readFileSync(targetFile, 'utf8');
+  const src = textFile(targetFile);
   const steps = [];
   let tier = 0;
   let sb, entries = {};
@@ -266,7 +267,7 @@ async function main() {
   const flavors = fs.readdirSync(targetsDir).filter(d => fs.existsSync(path.join(targetsDir, d, 'target.js')));
   const report = [];
   for (const flavor of flavors) {
-    const challenge = JSON.parse(fs.readFileSync(path.join(targetsDir, flavor, 'challenge.json'), 'utf8'));
+    const challenge = jsonFile(path.join(targetsDir, flavor, 'challenge.json'));
     const t0 = Date.now();
     try {
       const r = await solveGeneric(path.join(targetsDir, flavor, 'target.js'));

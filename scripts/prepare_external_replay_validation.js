@@ -5,6 +5,7 @@ const path = require('path');
 
 const USAGE = 'Usage: prepare_external_replay_validation.js --bundle-dir <dir>';
 const { help, usage: printUsage } = require('./lib/usage');
+const { inputDir, outputFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -21,6 +22,8 @@ for (let i = 0; i < args.length; i += 1) {
     usage();
   }
 }
+inputDir(bundleDir, 'the bundle directory (--bundle-dir)');
+
 if (!bundleDir) usage();
 
 function readJson(name, fallback = {}) {
@@ -94,7 +97,9 @@ const checklist = [
 
 const templatePath = path.join(bundleDir, 'replay-validation-template.json');
 const checklistPath = path.join(bundleDir, 'replay-validation-checklist.md');
+outputFile(templatePath);
 fs.writeFileSync(templatePath, `${JSON.stringify(template, null, 2)}\n`, 'utf8');
+outputFile(checklistPath);
 fs.writeFileSync(checklistPath, `${checklist}\n`, 'utf8');
 
 console.log(JSON.stringify({

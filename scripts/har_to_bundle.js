@@ -13,6 +13,7 @@ const path = require('path');
 
 const USAGE = 'usage: har_to_bundle.js <capture.har> [--out dir] [--json]';
 const { help, usage } = require('./lib/usage');
+const { jsonFile } = require('./lib/input');
 help(USAGE);
 
 const argv = process.argv.slice(2);
@@ -22,7 +23,7 @@ const outIdx = argv.indexOf('--out');
 const outDir = outIdx >= 0 ? path.resolve(argv[outIdx + 1]) : path.join(path.dirname(harPath), 'bundle');
 const WANT_JSON = argv.includes('--json');
 
-const har = JSON.parse(fs.readFileSync(harPath, 'utf8'));
+const har = jsonFile(harPath);
 const entries = (har.log && har.log.entries) || [];
 
 const requests = [];

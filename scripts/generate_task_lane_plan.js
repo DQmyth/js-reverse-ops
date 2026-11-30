@@ -10,6 +10,7 @@ const laneModelPath = path.join(rootDir, 'assets/task-lane-model.json');
 
 const USAGE = 'Usage: generate_task_lane_plan.js <target> [--notes <text-or-file>] [--json]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { jsonFile, pathOrLabel } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -31,6 +32,7 @@ for (let index = 0; index < args.length; index += 1) {
   }
 }
 if (!options.target) usage();
+pathOrLabel(options.target, 'the target');
 
 function readMaybeFile(value) {
   if (!value) return '';
@@ -74,7 +76,7 @@ function scoreLane(lane, route, notesText) {
 
 function buildPlan() {
   const notesText = readMaybeFile(options.notes);
-  const model = JSON.parse(fs.readFileSync(laneModelPath, 'utf8'));
+  const model = jsonFile(laneModelPath);
   const route = routeTarget(options.target, options.notes);
   const ranked = (model.lanes || [])
     .map((lane) => scoreLane(lane, route, notesText))

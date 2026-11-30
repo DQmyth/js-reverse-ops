@@ -4,6 +4,7 @@ const fs = require('fs');
 
 const USAGE = 'Usage: extract_vm_object_provenance.js <decoded-first-layer.json-or-source> [--output <result.json>]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { jsonFile, outputFile, textFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -81,11 +82,11 @@ function inferSlotLabel(expr, idx) {
 
 function readInput(inputPath) {
   if (!inputPath.endsWith('.json')) {
-    return { source: inputPath, text: fs.readFileSync(inputPath, 'utf8'), runtimeFaultExcerpt: '' };
+    return { source: inputPath, text: textFile(inputPath), runtimeFaultExcerpt: '' };
   }
-  const data = JSON.parse(fs.readFileSync(inputPath, 'utf8'));
+  const data = jsonFile(inputPath);
   const source = data.target || data.source || inputPath;
-  const text = fs.readFileSync(source, 'utf8');
+  const text = textFile(source);
   return {
     source,
     text,
@@ -167,5 +168,8 @@ const result = {
   ]
 };
 
-if (outputPath) fs.writeFileSync(outputPath, `${JSON.stringify(result, null, 2)}\n`);
+if (outputPath) {
+  outputFile(outputPath);
+  fs.writeFileSync(outputPath, `${JSON.stringify(result, null, 2)}\n`);
+}
 console.log(JSON.stringify(result, null, 2));

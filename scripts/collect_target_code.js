@@ -6,6 +6,7 @@ const crypto = require('crypto');
 
 const USAGE = 'Usage: node collect_target_code.js <target> [--mode summary|priority|incremental] [--top N] [--out file]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { inputPath, jsonFile, outputFile, textFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -26,8 +27,12 @@ function parseArgs(argv) {
 }
 
 function walk(target, out = []) {
+  // a target that is not there is said, not a stack trace (v1.10.1)
+  inputPath(target, 'the target');
   const stat = fs.statSync(target);
   if (stat.isFile()) {
+    // a binary file (or UTF-16) is not code to collect (v1.10.1)
+    textFile(target, 'a code file');
     out.push(target);
     return out;
   }
@@ -87,7 +92,7 @@ function buildRecords(files) {
 function previousManifest(target) {
   const file = path.join(target, '.js-reverse-ops-collect.json');
   if (!fs.existsSync(file)) return { file, records: [] };
-  return { file, records: JSON.parse(fs.readFileSync(file, 'utf8')).records || [] };
+  return { file, records: jsonFile(file).records || [] };
 }
 
 function main() {
@@ -115,6 +120,7 @@ function main() {
 
   if (manifestInfo) {
     result.manifest_file = manifestInfo.file;
+    outputFile(manifestInfo.file);
     fs.writeFileSync(manifestInfo.file, JSON.stringify({ updated_at: new Date().toISOString(), records }, null, 2));
   }
 

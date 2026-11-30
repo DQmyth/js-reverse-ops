@@ -5,6 +5,7 @@ const path = require('path');
 
 const USAGE = 'Usage: node build_hook_execution_runbook.js <hook-action-plan.json> [--out <dir>]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { jsonFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -22,7 +23,7 @@ function parseArgs(argv) {
 }
 
 function loadJson(file) {
-  return JSON.parse(fs.readFileSync(file, 'utf8'));
+  return jsonFile(file);
 }
 
 function normalizeAction(action, groupLabel, stepId) {

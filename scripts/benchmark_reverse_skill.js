@@ -5,6 +5,7 @@ const path = require('path');
 
 const USAGE = 'Usage: benchmark_reverse_skill.js <bundles-root> [--output <benchmark-summary.json>]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { inputDir, jsonFile, outputFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -18,6 +19,8 @@ for (let i = 1; i < args.length; i += 1) {
   if (args[i] === '--output') outputPath = args[++i] || '';
   else usage();
 }
+inputDir(bundlesRoot, 'the bundles root');
+
 
 function parseCaseDir(name) {
   const match = /^(topic|match)(\d+)$/.exec(name);
@@ -39,7 +42,7 @@ for (const entry of caseDirs) {
   const claimsPath = path.join(dir, 'claim-set.json');
   const riskPath = path.join(dir, 'risk-summary.json');
   if (!fs.existsSync(evidencePath)) continue;
-  const evidence = JSON.parse(fs.readFileSync(evidencePath, 'utf8'));
+  const evidence = jsonFile(evidencePath);
   const claims = fs.existsSync(claimsPath) ? JSON.parse(fs.readFileSync(claimsPath, 'utf8')) : { summary: {} };
   const risks = fs.existsSync(riskPath) ? JSON.parse(fs.readFileSync(riskPath, 'utf8')) : { summary: {} };
   const request = ((evidence.runtime_evidence || {}).request) || {};
@@ -85,5 +88,8 @@ const result = {
 };
 
 const json = JSON.stringify(result, null, 2);
-if (outputPath) fs.writeFileSync(outputPath, `${json}\n`, 'utf8');
+if (outputPath) {
+  outputFile(outputPath);
+  fs.writeFileSync(outputPath, `${json}\n`, 'utf8');
+}
 console.log(json);

@@ -60,6 +60,8 @@ function isWritableName(label) {
 
 const USAGE = 'Usage: run_ast_pipeline.js <input.js> <output.js> [--passes pass1,pass2,...] [--labels <labeled-semantics.json>] [--force]';
 const { help } = require('./lib/usage');
+
+
 function usage(note) {
   if (note) console.error(`run_ast_pipeline: ${note}`);
   console.error(USAGE);
@@ -93,6 +95,12 @@ for (let i = 4; i < process.argv.length; i += 1) {
   usage(`unknown option ${arg}`);
 }
 if (process.argv.includes('--passes') && (!requestedPasses || !requestedPasses.length)) usage('--passes needs at least one pass');
+// a pass named twice in --passes ran twice, and nothing said so (until v1.10.1): the list is what
+// runs, each once
+if (requestedPasses) {
+  const twice = [...new Set(requestedPasses.filter((pass, i) => requestedPasses.indexOf(pass) !== i))];
+  if (twice.length) usage(`a pass is named twice in --passes: ${twice.join(', ')} — each pass runs once, in the order of the list`);
+}
 
 // the cleaned file is not written over the file it comes from (this was not refused before
 // v1.9.7: the command ran, said 0, and the input was the cleaned file from then on)
@@ -943,8 +951,8 @@ function collectConstObjectMaps(tree) {
 //   - the body is built of calls, members, arithmetic, names and literals: no function of its own
 //     (it would see another `this`, or hide a parameter), nothing assigned, no `this`, no `arguments`
 //   - no parameter is used twice, nor as the name of a property: each use would take a copy of
-//     its argument (found on a real 3.2 MB esbuild bundle, four such functions deep: the copies
-//     exhausted the memory)
+//     its argument (found on a real 3.2 MB bundle built with `bun build`, four such functions deep:
+//     the copies exhausted the memory)
 //   - the function does not call itself, directly or through another of these (the copy would
 //     hold the call again, forever)
 //   - and at the call: as many arguments as parameters, none spread, none shadowing. A call

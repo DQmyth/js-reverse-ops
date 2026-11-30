@@ -5,6 +5,7 @@ const path = require('path');
 
 const USAGE = 'Usage: ingest_external_public_facts.js --bundle-dir <dir> --facts-json <file>';
 const { help, usage: printUsage } = require('./lib/usage');
+const { jsonFile, outputFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -41,10 +42,11 @@ if (!fs.existsSync(factsJson)) {
 
 function readJson(filePath, fallback = {}) {
   if (!fs.existsSync(filePath)) return fallback;
-  return JSON.parse(fs.readFileSync(filePath, 'utf8'));
+  return jsonFile(filePath);
 }
 
 function writeJson(filePath, data) {
+  outputFile(filePath);
   fs.writeFileSync(filePath, `${JSON.stringify(data, null, 2)}\n`, 'utf8');
 }
 

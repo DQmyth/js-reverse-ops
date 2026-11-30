@@ -13,11 +13,16 @@ const { execFileSync } = require('child_process');
 
 const USAGE = 'usage: wasm_triage.js <module.wasm> [--json]';
 const { help, usage } = require('./lib/usage');
+const { isFile } = require('./lib/input');
 help(USAGE);
 
 const file = process.argv[2];
 if (!file || !fs.existsSync(file)) { usage(USAGE, 2); }
+// a directory is not a module (v1.10.1: a stack trace)
+isFile(file, 'the module (.wasm)');
+
 const buf = fs.readFileSync(file);
+if (buf.slice(0, 4).toString('hex') !== '0061736d') { console.error(`${file}: not a wasm module — it does not start with the WebAssembly magic (\\0asm)`); process.exit(2); }
 
 // --- minimal wasm binary parser (section walk + import/export names) ---
 function readULEB(b, off) { let result = 0, shift = 0, pos = off; for (;;) { const byte = b[pos++]; result |= (byte & 0x7f) << shift; if (!(byte & 0x80)) break; shift += 7; } return [result, pos]; }

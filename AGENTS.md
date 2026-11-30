@@ -130,9 +130,19 @@ trustworthy.
   its header comment (`// <name> — <what it does, on what input, what it writes>`,
   written from the code) — and answers `--help` with its usage on stdout, exit 0:
   in JavaScript through `scripts/lib/usage.js` (`help(USAGE)` before anything else
-  runs), in Python and shell with the same two lines every script there has.
+  runs), in Python and shell with the same two lines every script there has. It is
+  the script's own usage: a file that other scripts load as a library answers
+  `--help` only when it is the program (`if (require.main === module) help(USAGE)`).
   `tests/unit/cli-usage.test.js`, `tests/unit/scripts-syntax.test.js` and the
   catalog test hold every script to this
+- a script reads what it was given through `scripts/lib/input.js` — `textFile`,
+  `jsonFile`, `inputDir`, `inputPath`, `pathOrLabel`, and `outputFile` before a
+  file is written to a path the script was given: a path that is not there, a
+  directory where a file was meant, a file that is not text or not JSON, a
+  directory an output would be written to that is not there — each is one sentence
+  on stderr and exit 2, never a stack trace and never a report. The usage names
+  every option the script reads. `tests/unit/scripts-bad-input.test.js` asks every
+  script with each of those (the command line is built from the script's own usage)
 - claims carry evidence labels (`verified-live` / `verified-local` / `inferred`)
 - sanitized language only: no site names, credentials, or captured fixtures in
   the public tree (the export scan enforces this; see PUBLISHING.md)

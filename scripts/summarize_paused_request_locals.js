@@ -4,6 +4,7 @@ const fs = require('fs');
 
 const USAGE = 'Usage: summarize_paused_request_locals.js <paused-frame-locals.json> [--output <paused-frame-locals.md>]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { jsonFile, outputFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -18,7 +19,7 @@ for (let i = 1; i < args.length; i += 1) {
   else usage();
 }
 
-const data = JSON.parse(fs.readFileSync(inputPath, 'utf8'));
+const data = jsonFile(inputPath);
 const lines = [
   '# Paused Frame Locals Summary',
   '',
@@ -35,5 +36,8 @@ const lines = [
   '',
 ].join('\n');
 
-if (outputPath) fs.writeFileSync(outputPath, `${lines}\n`, 'utf8');
+if (outputPath) {
+  outputFile(outputPath);
+  fs.writeFileSync(outputPath, `${lines}\n`, 'utf8');
+}
 console.log(lines);

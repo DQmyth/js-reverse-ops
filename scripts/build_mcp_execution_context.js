@@ -5,6 +5,7 @@ const path = require('path');
 
 const USAGE = 'Usage: build_mcp_execution_context.js [--bundle-dir <dir>] [--context-json <file>] [--selected-page] [--active-target-loaded] [--preload-ready] [--runtime-evidence-present] [--remote-validation-present] [--compare-artifact-present] [--allow-mutating-page-state] [--output <file>]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { outputFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -99,6 +100,7 @@ if (context.bundle_dir) {
 }
 
 if (options.output) {
+  outputFile(options.output);
   fs.writeFileSync(options.output, JSON.stringify(context, null, 2) + '\n', 'utf8');
 }
 

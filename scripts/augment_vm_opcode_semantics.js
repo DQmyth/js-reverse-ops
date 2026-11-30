@@ -4,6 +4,7 @@ const fs = require('fs');
 
 const USAGE = 'Usage: augment_vm_opcode_semantics.js <vm-opcode-semantics.json> <default-branch-helper-map.json> [--output <result.json>]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { jsonFile, outputFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -22,8 +23,8 @@ for (let i = 2; i < args.length; i += 1) {
   else usage();
 }
 
-const semantics = JSON.parse(fs.readFileSync(semanticsPath, 'utf8'));
-const helperMap = JSON.parse(fs.readFileSync(helperMapPath, 'utf8'));
+const semantics = jsonFile(semanticsPath);
+const helperMap = jsonFile(helperMapPath);
 
 const runtimeFamilies = (helperMap.helper_map || []).map((entry) => ({
   family: `default-branch-${entry.helper_label}`,
@@ -70,5 +71,8 @@ const result = {
   ]
 };
 
-if (outputPath) fs.writeFileSync(outputPath, `${JSON.stringify(result, null, 2)}\n`);
+if (outputPath) {
+  outputFile(outputPath);
+  fs.writeFileSync(outputPath, `${JSON.stringify(result, null, 2)}\n`);
+}
 console.log(JSON.stringify(result, null, 2));

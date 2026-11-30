@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // map_case_to_pattern — match a notes file (or --text) against the signals in assets/case-pattern-index.json, rank the playbook patterns by hit score and past solve stats, and print the top matches as text or JSON.
 
+const { jsonFile, textFile } = require('./lib/input');
 const fs = require('fs');
 const path = require('path');
 
@@ -39,7 +40,7 @@ function usage() {
 function readInput(args) {
   if (args.text) return args.text;
   if (!args.input) return '';
-  return fs.readFileSync(args.input, 'utf8');
+  return textFile(args.input);
 }
 
 function normalize(text) {
@@ -87,7 +88,7 @@ function loadOutcomeMultiplier() {
 }
 
 function rankPatterns(text, top) {
-  const index = JSON.parse(fs.readFileSync(indexPath, 'utf8'));
+  const index = jsonFile(indexPath);
   const multiplier = loadOutcomeMultiplier();
   return (index.patterns || [])
     .map((pattern) => scorePattern(pattern, text))

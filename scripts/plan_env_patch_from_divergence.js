@@ -9,6 +9,7 @@ const rootDir = path.resolve(__dirname, '..');
 
 const USAGE = 'Usage: plan_env_patch_from_divergence.js [--divergence <json>] [--notes <text-or-file>] [--json]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { jsonFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -48,7 +49,7 @@ function readMaybeFile(value) {
 
 function loadJsonMaybe(file) {
   if (!file) return null;
-  return JSON.parse(fs.readFileSync(path.resolve(file), 'utf8'));
+  return jsonFile(path.resolve(file));
 }
 
 function normalize(value) {

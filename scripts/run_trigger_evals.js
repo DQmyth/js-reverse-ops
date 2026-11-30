@@ -17,13 +17,14 @@ const path = require('path');
 
 const USAGE = 'Usage: run_trigger_evals.js [--json]';
 const { help } = require('./lib/usage');
+const { textFile } = require('./lib/input');
 help(USAGE);
 
 const root = path.join(__dirname, '..');
 const evals = JSON.parse(fs.readFileSync(path.join(root, 'assets', 'skill-trigger-evals.json'), 'utf8'));
 const skillPath = [path.join(root, 'public', 'SKILL.md'), path.join(root, 'SKILL.md')]
   .find(p => fs.existsSync(p)) || path.join(root, 'public', 'SKILL.md');
-const skillSrc = fs.readFileSync(skillPath, 'utf8');
+const skillSrc = textFile(skillPath);
 const descBlock = (skillSrc.match(/description:\s*(.+?)(?:\n\w|$)/s) || ['', ''])[1].toLowerCase();
 const descTerms = [...new Set(descBlock.split(/[^a-z0-9-]+/).filter(w => w.length > 3))];
 

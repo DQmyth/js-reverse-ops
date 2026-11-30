@@ -6,6 +6,7 @@ const path = require('path');
 
 const USAGE = 'Usage: compare_mcp_execution_records.js <record-a.json> [record-b.json] [--json]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { jsonFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -20,7 +21,7 @@ for (const arg of args) {
 if (!options.files.length || options.files.length > 2) usage();
 
 function readJson(file) {
-  return JSON.parse(fs.readFileSync(file, 'utf8'));
+  return jsonFile(file);
 }
 
 function normalizeStep(step) {

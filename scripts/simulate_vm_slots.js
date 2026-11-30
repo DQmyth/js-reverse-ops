@@ -4,6 +4,7 @@ const fs = require('fs');
 
 const USAGE = 'Usage: simulate_vm_slots.js <object-provenance.json> [--output <result.json>]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { jsonFile, outputFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -21,7 +22,7 @@ for (let i = 1; i < args.length; i += 1) {
   else usage();
 }
 
-const data = JSON.parse(fs.readFileSync(input, 'utf8'));
+const data = jsonFile(input);
 const slots = data.slots || [];
 
 function classifySlot(slot) {
@@ -123,5 +124,8 @@ const result = {
   ]
 };
 
-if (outputPath) fs.writeFileSync(outputPath, `${JSON.stringify(result, null, 2)}\n`);
+if (outputPath) {
+  outputFile(outputPath);
+  fs.writeFileSync(outputPath, `${JSON.stringify(result, null, 2)}\n`);
+}
 console.log(JSON.stringify(result, null, 2));

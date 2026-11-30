@@ -49,6 +49,7 @@ const vm = require('vm');
 
 const USAGE = 'usage: decode_string_array_runtime.js <input.js> (--indexes 0xd,0x26 | --dump [--max N]) [--known 0xNN=value] [--key TEXT] [--json]';
 const { help } = require('./lib/usage');
+const { textFile } = require('./lib/input');
 help(USAGE);
 
 const argv = process.argv.slice(2);
@@ -79,7 +80,7 @@ for (let i = 1; i < argv.length; i += 1) {
 }
 if (!Number.isInteger(MAX) || MAX < 1) { say('--max needs a positive integer'); finish(2); }
 if (!fs.existsSync(file)) { say('no such file: ' + file); finish(1); }
-const src = fs.readFileSync(file, 'utf8');
+const src = textFile(file);
 
 // --- 1. find the string array declaration: an array literal of >=15 string literals ---
 const STR = "(?:'(?:[^'\\\\\\n]|\\\\.)*'|\"(?:[^\"\\\\\\n]|\\\\.)*\")";

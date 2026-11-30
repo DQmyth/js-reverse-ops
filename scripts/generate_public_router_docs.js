@@ -7,6 +7,7 @@ const path = require('path');
 
 const USAGE = 'Usage: generate_public_router_docs.js   (takes no options) — writes public/README.md, AGENTS.md, AI_USAGE.md, SKILL.md and repo-map.json from assets/public-playbook-routes.json';
 const { help } = require('./lib/usage');
+const { jsonFile, outputFile, textFile } = require('./lib/input');
 help(USAGE);
 
 const rootDir = path.resolve(__dirname, '..');
@@ -15,10 +16,11 @@ const publicDir = path.join(rootDir, 'public');
 const repoMapPath = path.join(publicDir, 'repo-map.json');
 
 function readJson(file) {
-  return JSON.parse(fs.readFileSync(file, 'utf8'));
+  return jsonFile(file);
 }
 
 function writeText(file, text) {
+  outputFile(file);
   fs.writeFileSync(file, text, 'utf8');
 }
 
@@ -72,20 +74,20 @@ function updateMarkdownFiles(patterns) {
   const aiUsagePath = path.join(publicDir, 'AI_USAGE.md');
   const skillPath = path.join(publicDir, 'SKILL.md');
 
-  let readme = fs.readFileSync(readmePath, 'utf8');
+  let readme = textFile(readmePath);
   readme = replaceBetweenMarkers(readme, 'PLAYBOOK_READ_ORDER', renderReadmeOrder(patterns));
   readme = replaceBetweenMarkers(readme, 'PLAYBOOK_RELATED_DOCS', renderReadmeRelated(patterns));
   writeText(readmePath, readme);
 
-  let agents = fs.readFileSync(agentsPath, 'utf8');
+  let agents = textFile(agentsPath);
   agents = replaceBetweenMarkers(agents, 'PLAYBOOK_FAST_ENTRY', renderAgents(patterns));
   writeText(agentsPath, agents);
 
-  let aiUsage = fs.readFileSync(aiUsagePath, 'utf8');
+  let aiUsage = textFile(aiUsagePath);
   aiUsage = replaceBetweenMarkers(aiUsage, 'PLAYBOOK_HTML_ROUTER', renderAiUsage(patterns));
   writeText(aiUsagePath, aiUsage);
 
-  let skill = fs.readFileSync(skillPath, 'utf8');
+  let skill = textFile(skillPath);
   skill = replaceBetweenMarkers(skill, 'PLAYBOOK_CORE_WORKFLOW', renderSkill(patterns));
   writeText(skillPath, skill);
 }

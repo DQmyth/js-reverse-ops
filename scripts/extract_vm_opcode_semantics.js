@@ -5,6 +5,7 @@ const path = require('path');
 
 const USAGE = 'Usage: extract_vm_opcode_semantics.js <dispatcher.json-or-source> [--output <result.json>]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { outputFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -181,5 +182,8 @@ const result = {
   ]
 };
 
-if (outputPath) fs.writeFileSync(outputPath, `${JSON.stringify(result, null, 2)}\n`);
+if (outputPath) {
+  outputFile(outputPath);
+  fs.writeFileSync(outputPath, `${JSON.stringify(result, null, 2)}\n`);
+}
 console.log(JSON.stringify(result, null, 2));

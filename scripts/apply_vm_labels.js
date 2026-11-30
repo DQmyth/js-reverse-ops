@@ -4,6 +4,7 @@ const fs = require('fs');
 
 const USAGE = 'Usage: apply_vm_labels.js <source.js> <labeled-semantics.json> [--output <labeled.js>]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { jsonFile, outputFile, textFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -22,8 +23,8 @@ for (let i = 2; i < args.length; i += 1) {
   else usage();
 }
 
-const source = fs.readFileSync(sourcePath, 'utf8');
-const labelData = JSON.parse(fs.readFileSync(labelsPath, 'utf8'));
+const source = textFile(sourcePath);
+const labelData = jsonFile(labelsPath);
 const labelMap = (labelData.label_map || []).slice().sort((a, b) => (b.pattern || '').length - (a.pattern || '').length);
 const runtimeLabelCount = (labelData.label_map || []).filter((entry) => String(entry.label || '').startsWith('DEFAULT_BRANCH_OPCODE_')).length;
 
@@ -41,6 +42,7 @@ const result = {
 };
 
 if (outputPath) {
+  outputFile(outputPath);
   fs.writeFileSync(outputPath, labeled);
   process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
 } else {

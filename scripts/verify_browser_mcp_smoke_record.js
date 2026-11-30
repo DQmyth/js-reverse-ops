@@ -14,6 +14,7 @@ const USAGE = [
     'Verifies adapter-specific browser MCP smoke execution records without promoting planned actions to observed facts.',
   ].join('\n');
 const { help, usage: printUsage } = require('./lib/usage');
+const { jsonFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -54,7 +55,7 @@ function resolveRepoPath(value) {
 }
 
 function readJson(file) {
-  return JSON.parse(fs.readFileSync(resolveRepoPath(file), 'utf8'));
+  return jsonFile(resolveRepoPath(file));
 }
 
 function normalizeStatus(value) {

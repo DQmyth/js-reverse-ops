@@ -22,6 +22,7 @@ const fs = require('fs'); const path = require('path');
 
 const USAGE = 'Usage: generate_scripts_catalog.js [--check]   (--check: exit 1 when references/scripts-catalog.md is stale)';
 const { help } = require('./lib/usage');
+const { textFile } = require('./lib/input');
 help(USAGE);
 
 const root = path.join(__dirname, '..'); const scriptsDir = path.join(__dirname);
@@ -86,7 +87,7 @@ function describe(src, ext) {
 }
 
 const rows = entries
-  .map(e => ({ ...e, desc: describe(fs.readFileSync(e.file, 'utf8'), path.extname(e.name).slice(1)) || '(no header)' }))
+  .map(e => ({ ...e, desc: describe(textFile(e.file), path.extname(e.name).slice(1)) || '(no header)' }))
   // a description is shown whole: cut at 160 characters until v1.9.10, which ended most of them
   // mid-sentence (the headers written for the 89 scripts that had none are 190 to 440 long)
   .map(e => ({ f: e.name, desc: e.desc.slice(0, 500), ev: evidence ? evidenceOf(e.name) : 'untested' }))

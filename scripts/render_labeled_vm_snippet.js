@@ -4,6 +4,7 @@ const fs = require('fs');
 
 const USAGE = 'Usage: render_labeled_vm_snippet.js <labeled-semantics.json> [--output <snippet.txt>]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { jsonFile, outputFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -21,7 +22,7 @@ for (let i = 1; i < args.length; i += 1) {
   else usage();
 }
 
-const data = JSON.parse(fs.readFileSync(input, 'utf8'));
+const data = jsonFile(input);
 const lines = [];
 
 lines.push(`Source: ${data.source || input}`);
@@ -44,5 +45,8 @@ lines.push('- Read FLAG1/2/4 slots as operand-layout selectors, not as business 
 lines.push('- Read CALL_TRAMPOLINE, BIND_SLOT, APPLY_SLOT, and CALL_SLOT as bootstrap aliasing, not business logic.');
 
 const output = `${lines.join('\n')}\n`;
-if (outputPath) fs.writeFileSync(outputPath, output);
+if (outputPath) {
+  outputFile(outputPath);
+  fs.writeFileSync(outputPath, output);
+}
 process.stdout.write(output);

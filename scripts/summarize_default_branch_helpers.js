@@ -4,6 +4,7 @@ const fs = require('fs');
 
 const USAGE = 'Usage: summarize_default_branch_helpers.js <default-receiver-runtime.json> [--output <result.json>]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { jsonFile, outputFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -21,7 +22,7 @@ for (let i = 1; i < args.length; i += 1) {
   else usage();
 }
 
-const data = JSON.parse(fs.readFileSync(inputPath, 'utf8'));
+const data = jsonFile(inputPath);
 const samples = data.default_branch_samples || (data.default_branch_capture ? [data.default_branch_capture] : []);
 const map = new Map();
 
@@ -72,5 +73,8 @@ const result = {
   ]
 };
 
-if (outputPath) fs.writeFileSync(outputPath, `${JSON.stringify(result, null, 2)}\n`);
+if (outputPath) {
+  outputFile(outputPath);
+  fs.writeFileSync(outputPath, `${JSON.stringify(result, null, 2)}\n`);
+}
 console.log(JSON.stringify(result, null, 2));

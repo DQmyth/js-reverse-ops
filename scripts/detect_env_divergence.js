@@ -29,8 +29,10 @@ function classify(pair) {
   if (normalizeDigits(a) === normalizeDigits(b)) return 'random-iv-family';
   return 'divergent';
 }
-const USAGE = 'usage: detect_env_divergence.js --runs <runs.json> [--json]';
+// (the --plan form was handled since the script exists and stood in no usage it printed, until v1.10.1)
+const USAGE = 'usage: detect_env_divergence.js --runs <runs.json> [--json] | --plan --symptom <empty-later-tokens|key-differs|total-unstable>';
 const { help, usage } = require('./lib/usage');
+const { jsonFile } = require('./lib/input');
 help(USAGE);
 
 const PLANS = {
@@ -66,7 +68,7 @@ function main() {
   }
   const i = argv.indexOf('--runs');
   if (i < 0 || !argv[i + 1]) { usage(USAGE, 2); }
-  const input = JSON.parse(fs.readFileSync(argv[i + 1], 'utf8'));
+  const input = jsonFile(argv[i + 1]);
   const runs = input.runs || [];
   if (runs.length < 2) { console.error('need >= 2 runs'); process.exit(2); }
   const fs2 = require('fs');

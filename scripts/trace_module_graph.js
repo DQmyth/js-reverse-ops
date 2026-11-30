@@ -21,6 +21,7 @@ const path = require('path');
 
 const USAGE = 'Usage: trace_module_graph.js <entry1> [entry2 ...] [--root <dir>] [--json <result.json>]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { outputFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -69,7 +70,10 @@ function uniq(items) {
 
 function read(file) {
   try {
-    return fs.readFileSync(file, 'utf8');
+    const text = fs.readFileSync(file, 'utf8');
+    // (v1.10.1) a binary file was read as text and answered with an empty graph
+    if (text.includes('\u0000')) throw new Error('it is not a text file (NUL bytes in its first 8 KB: a binary file, or UTF-16)');
+    return text;
   } catch (err) {
     console.error(`trace_module_graph: cannot read ${file} — ${err.message}`);
     process.exit(1);
@@ -337,6 +341,7 @@ const result = {
 };
 
 if (jsonPath) {
+  outputFile(jsonPath);
   fs.writeFileSync(jsonPath, `${JSON.stringify(result, null, 2)}\n`);
 }
 

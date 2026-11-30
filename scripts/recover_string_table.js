@@ -28,6 +28,7 @@ estraverse.VisitorKeys.AccessorProperty = ['key', 'value'];
 
 const USAGE = 'Usage: recover_string_table.js <input.js> [--output <out.js>] [--json <report.json>] [--limit <n>] [--builtin-only]';
 const { help } = require('./lib/usage');
+const { jsonFile, outputFile } = require('./lib/input');
 function usage(note) {
   if (note) console.error(`recover_string_table: ${note}`);
   console.error(USAGE);
@@ -73,6 +74,8 @@ if (!input) {
 let code;
 try {
   code = fs.readFileSync(input, 'utf8');
+  // (v1.10.1) a binary file was read as text and answered "no string table"
+  if (code.includes('\u0000')) throw new Error('it is not a text file (NUL bytes in its first 8 KB: a binary file, or UTF-16)');
 } catch (err) {
   console.error(`recover_string_table: cannot read ${input} — ${err.message}`);
   process.exit(2);
@@ -567,7 +570,7 @@ function describeTable() {
 
 function readWebcrackPackage() {
   const pkgPath = path.join(path.dirname(require.resolve('webcrack')), '..', 'package.json');
-  return JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
+  return jsonFile(pkgPath);
 }
 
 // webcrack's own engines field names the Node lines it is built for; on another line its
@@ -652,12 +655,14 @@ function loadWebcrack() {
   // an unrecovered file must not leave a convincing-looking "output" behind
   result.transformed.output_path = finalOutput && outputPath ? outputPath : null;
   if (finalOutput && outputPath) {
+    outputFile(outputPath);
     fs.writeFileSync(outputPath, finalOutput);
   }
   const lookupsFinal = finalOutput ? countHexLookups(finalOutput) : hexLookupsBefore;
   result.hex_calls = { before: hexLookupsBefore, after: lookupsFinal };
   result.output_bytes = finalOutput ? Buffer.byteLength(finalOutput) : null;
   if (jsonPath) {
+    outputFile(jsonPath);
     fs.writeFileSync(jsonPath, `${JSON.stringify(result, null, 2)}\n`);
   }
 

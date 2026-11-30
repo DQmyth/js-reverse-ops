@@ -22,6 +22,7 @@ const rootDir = path.resolve(__dirname, '..');
 
 const USAGE = 'Usage: plan_static_toolchain.js <target.js> [--notes <text-or-file>] [--json]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { jsonFile, textFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -49,7 +50,9 @@ function bundleNote(inspection, offered) {
     return `a webpack chunk file (chunk ${chunk.chunk_ids.join(', ')}): scripts/unbundle.js splits it into its ${chunk.module_count} module(s); it does nothing on its own — the bundle that loads it is another file`;
   }
   if (webpack && webpack.bundles_in_file > 1) {
-    return `several webpack bundles stand in this file (${webpack.bundles_in_file}), bundles that were bundled again${inspection.details.esbuild ? ' by esbuild' : ''}: unbundle.js cuts a file with one bundle and refuses this one`;
+    const wrappers = inspection.details.wrappers;
+    const again = wrappers ? (wrappers.written_by === 'not known' ? ' inside esbuild-style module wrappers' : ` by ${wrappers.written_by}`) : '';
+    return `several webpack bundles stand in this file (${webpack.bundles_in_file}), bundles that were bundled again${again}: unbundle.js cuts a file with one bundle and refuses this one`;
   }
   if (webpack && webpack.module_count === 0) {
     return 'webpack\'s runtime on its own: the bootstrap and no module — every module, the entry\'s included, stands in a chunk file. Cut it with them: node scripts/unbundle.js <runtime.js> <chunk.js> … --out <dir> makes one tree of all of them';
@@ -159,10 +162,11 @@ function collectSourceMapHints(code, notesText) {
 
 function buildPlan(args) {
   const targetPath = resolveRepoPath(args.target);
-  const code = fs.existsSync(targetPath) ? fs.readFileSync(targetPath, 'utf8') : '';
+  // the target has to be there: a plan for a target that is not there was what this printed, with exit 0 (until v1.10.1)
+  const code = textFile(targetPath, 'the target');
   const notesText = readMaybeFile(args.notes);
-  const model = JSON.parse(fs.readFileSync(path.join(rootDir, 'assets/static-toolchain-decision-model.json'), 'utf8'));
-  const inspection = code ? inspectObfuscation(targetPath) : { family: 'missing-target', signals: {} };
+  const model = jsonFile(path.join(rootDir, 'assets/static-toolchain-decision-model.json'));
+  const inspection = inspectObfuscation(targetPath);
   const sourceMapHints = collectSourceMapHints(code, notesText);
   const signalText = Object.entries(inspection.signals || {})
     .filter(([, value]) => Number(value) > 0)

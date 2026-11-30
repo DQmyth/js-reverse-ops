@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Playbook 自动 runner
 
+const { pathOrLabel, textFile } = require('./lib/input');
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
@@ -487,7 +488,7 @@ function recommendScriptsFromPlaybook(plan) {
   for (const cand of candidates) {
     const full = path.resolve(__dirname, cand);
     if (!fs.existsSync(full)) continue;
-    const refs = [...new Set([...fs.readFileSync(full, 'utf8').matchAll(/scripts\/([\w.-]+\.js)/g)].map(m => m[1]))];
+    const refs = [...new Set([...textFile(full).matchAll(/scripts\/([\w.-]+\.js)/g)].map(m => m[1]))];
     return refs.filter(f => fs.existsSync(path.join(__dirname, f)));
   }
   return [];
@@ -612,6 +613,8 @@ function renderMarkdown(run) {
 
 function main() {
   const args = parseArgs(process.argv.slice(2));
+  // before anything is made for it: a run directory was made under runs/ for a target that was not there (until v1.10.1)
+  if (args.target) pathOrLabel(args.target, 'the target');
   if (args.help || !args.target) {
     console.log(usage());
     process.exit(args.help ? 0 : 1);

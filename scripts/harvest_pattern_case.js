@@ -9,7 +9,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const USAGE = 'usage: harvest_pattern_case.js --symptom "<text>" --pattern <id> [--outcome solved] [--note "..."]';
+const USAGE = 'usage: harvest_pattern_case.js --symptom "<text>" --pattern <id> [--outcome solved|failed|partial] [--note "..."] [--drafts <file>]';
 const { help, usage } = require('./lib/usage');
 help(USAGE);
 

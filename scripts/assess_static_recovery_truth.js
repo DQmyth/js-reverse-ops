@@ -13,6 +13,7 @@ const USAGE = [
     'Labels static recovery output as inferred, runtime-correlated, divergent, or replay-verified.',
   ].join('\n');
 const { help, usage: printUsage } = require('./lib/usage');
+const { isFile, jsonFile, textFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -61,7 +62,7 @@ function resolveRepoPath(value) {
 function readTextMaybe(file) {
   if (!file) return '';
   const resolved = resolveRepoPath(file);
-  return fs.existsSync(resolved) ? fs.readFileSync(resolved, 'utf8') : '';
+  return fs.existsSync(resolved) ? textFile(resolved) : '';
 }
 
 function readJsonMaybe(file) {
@@ -110,7 +111,7 @@ function hasAcceptedReplay(data) {
 }
 
 function buildAssessment(args) {
-  const model = JSON.parse(fs.readFileSync(modelPath, 'utf8'));
+  const model = jsonFile(modelPath);
   const original = readTextMaybe(args.original);
   const recovered = readTextMaybe(args.recovered);
   const runtimeEvidence = readJsonMaybe(args.runtimeEvidence);
@@ -173,5 +174,11 @@ function renderMarkdown(result) {
 }
 
 const args = parseArgs(process.argv.slice(2));
+// --original has to be there; a --recovered or a --runtime-evidence that is named does too (until v1.10.1 each was read as an empty file)
+isFile(resolveRepoPath(args.original), 'the original (--original)');
+if (args.recovered) isFile(resolveRepoPath(args.recovered), 'the recovered file (--recovered)');
+if (args.runtimeEvidence) isFile(resolveRepoPath(args.runtimeEvidence), 'the runtime evidence (--runtime-evidence)');
+if (args.replayRecord) isFile(resolveRepoPath(args.replayRecord), 'the replay record (--replay-record)');
+
 const result = buildAssessment(args);
 process.stdout.write(args.json ? `${JSON.stringify(result, null, 2)}\n` : renderMarkdown(result));

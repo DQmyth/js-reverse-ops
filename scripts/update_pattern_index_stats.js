@@ -14,8 +14,9 @@
 const fs = require('fs');
 const path = require('path');
 
-const USAGE = 'usage: update_pattern_index_stats.js --record <pattern-id> <solved|failed|partial> [--note "..."] | --show';
+const USAGE = 'usage: update_pattern_index_stats.js --record <pattern-id> <solved|failed|partial> [--note "..."] [--source <text>] | --show';
 const { help, usage } = require('./lib/usage');
+const { outputFile } = require('./lib/input');
 help(USAGE);
 
 const statsPath = path.join(__dirname, '..', 'assets', 'pattern-outcome-stats.json');
@@ -27,6 +28,7 @@ function load() {
 
 function save(d) {
   d.updated_at = new Date().toISOString();
+  outputFile(statsPath);
   fs.writeFileSync(statsPath, JSON.stringify(d, null, 2) + '\n');
 }
 

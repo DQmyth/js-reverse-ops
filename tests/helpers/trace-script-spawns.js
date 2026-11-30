@@ -21,10 +21,16 @@ if (LOG) {
     return list.map((a) => { try { return String(a); } catch (_err) { return ''; } });
   };
   const { promisify } = require('util');
+  // A probe with input that is not there (tests/unit/scripts-bad-input.test.js asks every script
+  // with a missing path, a binary file, a directory, an empty file). What such a start says is that
+  // the script refuses and how — not what it does with an input: the test marks the start with
+  // JSRO_EVIDENCE_PROBE in the child's environment, and the tracer counts it with the usages
+  const PROBE = process.env.JSRO_EVIDENCE_PROBE || '';
+  const probeOf = (options) => (options && typeof options === 'object' && options.env && typeof options.env === 'object' && options.env.JSRO_EVIDENCE_PROBE) || PROBE || null;
   for (const name of ['spawn', 'spawnSync', 'execFile', 'execFileSync']) {
     const original = cp[name];
     const traced = function traced(file, args) {
-      write({ kind: 'spawn', file: String(file), args: stringify(args) });
+      write({ kind: 'spawn', file: String(file), args: stringify(args), probe: probeOf(typeof args !== 'function' ? arguments[2] : null) });
       return original.apply(this, arguments);
     };
     // promisify(child_process.execFile) answers a promise through a mark on the real function: the
@@ -32,7 +38,7 @@ if (LOG) {
     // (v1.9.10: two test files passed alone and failed in the recorder)
     if (original && original[promisify.custom]) {
       traced[promisify.custom] = (file, args, options) => {
-        write({ kind: 'spawn', file: String(file), args: stringify(args) });
+        write({ kind: 'spawn', file: String(file), args: stringify(args), probe: probeOf(options) });
         return original[promisify.custom](file, args, options);
       };
     }
@@ -49,10 +55,10 @@ if (LOG) {
       // a script started as a process is loaded through here too, as the main module: that load
       // carries the arguments it was started with — without them a `--help` read as a run (v1.9.10)
       if (isMain) scriptIsMain = true;
-      write(isMain ? { kind: 'main', file: resolved, args: process.argv.slice(2) } : { kind: 'require', file: resolved, args: [], usage: askedForUsage() });
+      write(isMain ? { kind: 'main', file: resolved, args: process.argv.slice(2), probe: PROBE || null } : { kind: 'require', file: resolved, args: [], usage: askedForUsage() });
     }
     return originalLoad.apply(this, arguments);
   };
   const mainFile = require.main && require.main.filename;
-  if (mainFile && SCRIPT_FILE.test(mainFile)) write({ kind: 'main', file: mainFile, args: process.argv.slice(2) });
+  if (mainFile && SCRIPT_FILE.test(mainFile)) write({ kind: 'main', file: mainFile, args: process.argv.slice(2), probe: PROBE || null });
 }

@@ -28,7 +28,7 @@ const { promisify } = require('util');
 
 const exec = promisify(execFile);
 // not part of a page: the script that builds the collection, a bundler's configuration file
-const NOT_A_PAGE_FILE = /(?:^|\/)(?:build|[^/]*\.config)\.js$/;
+const NOT_A_PAGE_FILE = /(?:^|\/)(?:build(?:-[a-z]+)?|[^/]*\.config)\.js$/;
 // a line that reports an error: it starts with the error (a line of source that mentions one does not)
 const ERROR_LINE = /^\s*(?:[A-Za-z_$]*Error\b|Cannot find module\b|page-shim:)/;
 const KINDS = {

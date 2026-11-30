@@ -15,9 +15,18 @@ if [[ $# -lt 1 ]]; then
 fi
 
 file="$1"
+if [[ -d "$file" ]]; then
+  echo "triage_js.sh: cannot read $file — it is a directory, and the input is a file" >&2
+  exit 2
+fi
 if [[ ! -f "$file" ]]; then
-  echo "File not found: $file" >&2
-  exit 1
+  echo "triage_js.sh: cannot read $file — it does not exist (given as the input)" >&2
+  exit 2
+fi
+# NUL bytes in the first 8 KB: a binary file, or UTF-16 — not the text this reads (v1.10.1)
+if [[ "$(head -c 8192 "$file" | tr -d '\000' | wc -c | tr -d ' ')" -ne "$(head -c 8192 "$file" | wc -c | tr -d ' ')" ]]; then
+  echo "triage_js.sh: cannot read $file — it is not a text file (NUL bytes in its first 8 KB: a binary file, or UTF-16)" >&2
+  exit 2
 fi
 
 size=$(wc -c < "$file" | tr -d ' ')

@@ -16,15 +16,19 @@ test suite proves about a script is the Evidence column of references/scripts-ca
 means a passing test ran it on output of the tool named in tests/fixtures/provenance.json.
 
 - `inspect_obfuscation_family.js` — decides by shape, not by counts: javascript-obfuscator string
-  table (with layout and key scheme), webpack 4 / webpack 5 bundle, webpack chunk file, esbuild
-  output (its helpers unminified; named before the bundle it wraps), browserify bundle, eval
+  table (with layout and key scheme), webpack 4 / webpack 5 bundle, webpack chunk file, module
+  wrappers around everything (`wrapped-module-bundle`: esbuild's `__commonJS` / `__esm` helpers —
+  which `bun build` writes too, so the writer is named only where a marker of the tool is seen,
+  `details.wrappers.written_by`; v1.10.1, before it was `esbuild-bundle` for any file carrying
+  them), browserify bundle, eval
   shell; answers `unknown` with the list of what it checked, says when a bundle loads chunks at
   run time and names every chunk it asks for, and counts the bundles in a file (a tool that would
   look like the next one, and why it is not for the file, is listed under `not_offered`). Found
   by shape means found by a scanner: `tests/unit/token-scanner.test.js` holds that scanner to a
-  real parser on every file of the collection the parser can read. Real-sample evidence (48
-  outputs of five tools — javascript-obfuscator ×11, webpack ×31, esbuild ×6, browserify ×1,
-  terser ×1 — one rebuilt payload, three plain sources)
+  real parser on every file of the collection the parser can read. Real-sample evidence (56
+  outputs of five tools — javascript-obfuscator ×11, webpack ×33 (31 alone, 2 around a dependency
+  esbuild built), esbuild ×10, browserify ×1, terser ×1 — one rebuilt payload, three plain
+  sources)
 - `unbundle.js` — webpack (4 / 5) and browserify output: a bundle on its own when every module is
   in it; a bundle with the chunk files it loads, `unbundle.js main.js <chunk.js>…`, as one tree
   (the chunks registered before the bundle starts, so the tree does what the whole set did; a

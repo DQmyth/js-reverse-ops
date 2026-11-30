@@ -5,6 +5,7 @@ const { extractIocsFromFile } = require('./lib/ioc');
 
 const USAGE = 'Usage: diff_builds.js <old.js> <new.js> [--output result.json]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { outputFile, textFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -33,7 +34,7 @@ function countMatches(code, re) {
 }
 
 function read(file) {
-  return fs.readFileSync(file, 'utf8');
+  return textFile(file);
 }
 
 function summarize(file, code) {
@@ -92,6 +93,7 @@ if (result.new.crypto_marker_count !== result.old.crypto_marker_count) {
 
 const json = JSON.stringify(result, null, 2);
 if (outPath) {
+  outputFile(outPath);
   fs.writeFileSync(outPath, json + '\n', 'utf8');
 } else {
   console.log(json);

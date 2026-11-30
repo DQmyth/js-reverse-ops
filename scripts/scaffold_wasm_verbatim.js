@@ -20,6 +20,7 @@ const path = require('path');
 
 const USAGE = 'usage: scaffold_wasm_verbatim.js <module.wasm> [--out <dir>]';
 const { help, usage } = require('./lib/usage');
+const { isFile } = require('./lib/input');
 help(USAGE);
 
 const argv = process.argv.slice(2);
@@ -29,6 +30,8 @@ const outDir = outIdx >= 0 ? argv[outIdx + 1] : path.join(process.cwd(), 'wasm-v
 if (!file || !fs.existsSync(file)) {
   usage(USAGE, 2)
 }
+// a directory is not a module (v1.10.1: a stack trace)
+isFile(file, 'the module (.wasm)');
 
 // --- minimal wasm section walk (same parser family as wasm_triage) ---
 function readULEB(b, off) { let r = 0, s = 0, p = off; for (;;) { const x = b[p++]; r |= (x & 0x7f) << s; if (!(x & 0x80)) break; s += 7; } return [r, p]; }

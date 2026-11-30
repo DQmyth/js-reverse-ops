@@ -19,6 +19,7 @@ const { classicShell, classicUnpack } = require('./inspect_obfuscation_family.js
 
 const USAGE = 'Usage: decode_eval_wrapper.js <input.js-or-graph.json> [--output <decoded.js>] [--json <result.json>]';
 const { help } = require('./lib/usage');
+const { jsonFile, outputFile } = require('./lib/input');
 function usage(note) {
   if (note) console.error(`decode_eval_wrapper: ${note}`);
   console.error(USAGE);
@@ -45,7 +46,7 @@ for (let i = 1; i < args.length; i += 1) {
 
 function resolveTarget(inputPath) {
   if (!inputPath.endsWith('.json')) return inputPath;
-  const data = JSON.parse(fs.readFileSync(inputPath, 'utf8'));
+  const data = jsonFile(inputPath);
   const top = (data.likely_request_modules || [])[0];
   if (!top) throw new Error('No likely_request_modules found in graph JSON');
   return top.node;
@@ -267,8 +268,14 @@ const result = {
 
 if (runtimeError) result.runtime_error = runtimeError;
 if (runtimeStackHead.length) result.runtime_stack_head = runtimeStackHead;
-if (outputPath && decoded) fs.writeFileSync(outputPath, decoded);
-if (jsonPath) fs.writeFileSync(jsonPath, `${JSON.stringify(result, null, 2)}\n`);
+if (outputPath && decoded) {
+  outputFile(outputPath);
+  fs.writeFileSync(outputPath, decoded);
+}
+if (jsonPath) {
+  outputFile(jsonPath);
+  fs.writeFileSync(jsonPath, `${JSON.stringify(result, null, 2)}\n`);
+}
 console.log(JSON.stringify(result, null, 2));
 if (!decoded) {
   console.error(`decode_eval_wrapper: nothing decoded — ${runtimeError || 'the shell returned no string'}. Is the file packed at all? inspect_obfuscation_family.js says what it is.`);

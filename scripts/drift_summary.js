@@ -6,6 +6,7 @@ const cp = require('child_process');
 
 const USAGE = 'Usage: drift_summary.js <old-task-dir> <new-task-dir> [--output <drift-summary.json>]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { jsonFile, outputFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -22,7 +23,7 @@ for (let i = 2; i < args.length; i += 1) {
 }
 
 function readJson(file) {
-  return JSON.parse(fs.readFileSync(file, 'utf8'));
+  return jsonFile(file);
 }
 
 const oldEvidence = readJson(path.join(oldDir, 'evidence.json'));
@@ -59,5 +60,8 @@ const result = {
 };
 
 const json = JSON.stringify(result, null, 2);
-if (outputPath) fs.writeFileSync(outputPath, `${json}\n`, 'utf8');
+if (outputPath) {
+  outputFile(outputPath);
+  fs.writeFileSync(outputPath, `${json}\n`, 'utf8');
+}
 console.log(json);

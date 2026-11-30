@@ -13,6 +13,7 @@ const USAGE = [
     'Builds a browser MCP delivery loop: playbook run, smoke plan, execution template, optional record verification, promotion, validation, and readiness.',
   ].join('\n');
 const { help, usage: printUsage } = require('./lib/usage');
+const { outputFile, pathOrLabel } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -84,6 +85,7 @@ function runJson(script, args) {
 
 function writeJson(file, data) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
+  outputFile(file);
   fs.writeFileSync(file, `${JSON.stringify(data, null, 2)}\n`);
 }
 
@@ -136,6 +138,8 @@ function renderMarkdown(summary) {
 
 function main() {
   const args = parseArgs(process.argv.slice(2));
+  // before the run directory is made (until v1.10.1 one was made, under tmp/, for a target that was not there)
+  pathOrLabel(args.target, 'the target');
   const runDir = path.resolve(rootDir, args.out || `tmp/mcp-delivery-loop-${safeTimestamp()}`);
   fs.mkdirSync(runDir, { recursive: true });
 

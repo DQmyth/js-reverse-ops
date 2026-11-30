@@ -5,6 +5,7 @@ const path = require('path');
 
 const USAGE = 'Usage: ingest_mcp_execution_record.js <evidence.json> <workflow-mcp-execution-record.json> [--output <evidence.json>]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { jsonFile, outputFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -22,8 +23,8 @@ for (let i = 2; i < args.length; i += 1) {
   else usage();
 }
 
-const evidence = JSON.parse(fs.readFileSync(evidencePath, 'utf8'));
-const record = JSON.parse(fs.readFileSync(recordPath, 'utf8'));
+const evidence = jsonFile(evidencePath);
+const record = jsonFile(recordPath);
 const stepResults = Array.isArray(record.step_results) ? record.step_results : [];
 const completedSteps = stepResults.filter((step) => step.status === 'completed');
 const failedSteps = stepResults.filter((step) => step.status === 'failed');
@@ -62,6 +63,7 @@ if (evidence.mcp_execution.policy_summary && evidence.mcp_execution.policy_summa
 }
 evidence.notes = notes;
 
+outputFile(outputPath);
 fs.writeFileSync(outputPath, JSON.stringify(evidence, null, 2) + '\n', 'utf8');
 
 const bundleDir = path.dirname(outputPath);
@@ -82,6 +84,7 @@ if (fs.existsSync(artifactIndexPath)) {
     seen.add(key);
     return true;
   });
+  outputFile(artifactIndexPath);
   fs.writeFileSync(artifactIndexPath, JSON.stringify(artifactIndex, null, 2) + '\n', 'utf8');
 }
 

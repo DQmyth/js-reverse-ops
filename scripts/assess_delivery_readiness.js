@@ -9,6 +9,7 @@ const modelPath = path.join(rootDir, 'assets/delivery-readiness-model.json');
 
 const USAGE = 'Usage: assess_delivery_readiness.js <run-dir> [--json]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { jsonFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -25,7 +26,7 @@ if (!options.dir) usage();
 
 function readJsonIfExists(file) {
   if (!fs.existsSync(file)) return null;
-  return JSON.parse(fs.readFileSync(file, 'utf8'));
+  return jsonFile(file);
 }
 
 function hasFile(dir, file) {

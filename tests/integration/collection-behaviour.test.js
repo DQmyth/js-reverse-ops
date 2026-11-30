@@ -39,9 +39,9 @@ test('every file of the fixture collection, cleaned, answers what the original a
 
   assert.deepStrictEqual(r.notWritten, [], 'every file is written by the pipeline');
   assert.deepStrictEqual(r.differs, [], 'a cleaned file answers otherwise than the file it came from');
-  // what is not compared is exactly what cannot be: the script that builds the collection and the
+  // what is not compared is exactly what cannot be: the scripts that build the collection and the
   // bundlers' configuration files — anything else here is coverage that fell away
-  assert.deepStrictEqual(r.notCompared.map((n) => n.file).filter((f) => !/(?:^|\/)(?:build|[^/]*\.config)\.js$/.test(f)), []);
+  assert.deepStrictEqual(r.notCompared.map((n) => n.file).filter((f) => !/(?:^|\/)(?:build(?:-[a-z]+)?|[^/]*\.config)\.js$/.test(f)), []);
   assert.ok(r.notCompared.every((n) => n.why === 'builds the collection, or configures its bundler'), r.notCompared.map((n) => `${n.file}: ${n.why}`).join('; '));
   // the floors: each way of hearing must still hold what it held when this was written
   assert.ok(r.files >= 83, `${r.files} files`);

@@ -5,6 +5,7 @@ const path = require('path');
 
 const USAGE = 'Usage: record_mcp_execution_results.js <workflow-mcp-execution-guide.json> <execution-record-template-or-json> [--output-json <file>] [--output-md <file>]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { jsonFile, outputFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -35,7 +36,7 @@ for (let i = 2; i < args.length; i += 1) {
 }
 
 function readJson(filePath) {
-  return JSON.parse(fs.readFileSync(filePath, 'utf8'));
+  return jsonFile(filePath);
 }
 
 const guide = readJson(options.guideJson);
@@ -93,6 +94,7 @@ const output = {
 };
 
 if (options.outputJson) {
+  outputFile(options.outputJson);
   fs.writeFileSync(options.outputJson, JSON.stringify(output, null, 2) + '\n', 'utf8');
 }
 
@@ -119,6 +121,7 @@ if (options.outputMd) {
       if (step.notes) lines.push(`  notes: ${step.notes}`);
     }
   }
+  outputFile(options.outputMd);
   fs.writeFileSync(options.outputMd, lines.join('\n') + '\n', 'utf8');
 }
 

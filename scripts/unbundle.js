@@ -30,8 +30,8 @@
 // A bundle that loads chunks at run time is cut only together with its chunk files: from the
 // bundle alone no tree could run. The chunk files asked for that are not given are named, and
 // listed in graph.json; the tree fails, with a reason, when one of them is needed.
-// Another bundler around ONE webpack bundle (esbuild's `__commonJS` wrapper, for one) is cut:
-// the bundle's modules go to modules/, the wrapper stays in the runtime as it stands. Around
+// Module wrappers around ONE webpack bundle (a `__commonJS` wrapper — esbuild's, bun's — for one)
+// are cut: the bundle's modules go to modules/, the wrapper stays in the runtime as it stands. Around
 // SEVERAL: refused — cutting the first and reporting done is what this tool did before v1.9.3.
 // Self-check before anything is written: the runtime, page.js, every chunk file and every module
 // file must parse; the cut ranges must be in order and lie inside the map literal. A module that
@@ -60,11 +60,13 @@ const vm = require('vm');
 const { spawnSync } = require('child_process');
 const {
   factoryMaps, webpackBootstrap, webpackChunkFile, memberRanges, stripComments, tokenAt, skipToken,
-  KEY, MODULE_ID, unquote, chunkId, enclosingBlock, detectBundles, unescapeForMatching,
+  KEY, MODULE_ID, unquote, chunkId, enclosingBlock, detectBundles, unescapeForMatching, wrapperOwner,
 } = require('./inspect_obfuscation_family.js');
 
 const USAGE = 'Usage: unbundle.js <bundle.js> [<chunk.js> ...] --out <dir> [--json <report.json>]';
 const { help } = require('./lib/usage');
+
+
 help(USAGE);
 
 const say = (text) => fs.writeSync(2, `${text}\n`);
@@ -586,9 +588,11 @@ function unbundle(raw, source, chunkFiles = []) {
   const given = chunkFiles.map((file) => path.basename(file.source)).join(', ');
   if (bootstrap) {
     if (bootstrap.in_file > 1) {
-      // esbuild or another bundler around webpack output: said by the inspector, by the names of
-    // esbuild's helpers or — minified — by the shape of them (until v1.10.0 only the name was read)
-    const around = detectBundles(unescapeForMatching(raw)).bundles.esbuild ? 'esbuild' : 'another bundler';
+      // module wrappers around webpack output: said by the inspector — by the names of esbuild's
+      // helpers or, minified, by the shape of them (until v1.10.0 only the name was read) — and
+      // by whom, where a marker of the tool is seen (until v1.10.1 it was always "esbuild")
+      const wrappers = detectBundles(unescapeForMatching(raw)).bundles.wrappers;
+      const around = wrappers ? `${wrapperOwner(wrappers)} module wrappers around webpack output` : 'another bundler around webpack output';
     return { error: `${bootstrap.in_file} webpack bundles stand in this one file: bundles that were bundled again (${around} around webpack output). This tool cuts a file with one bundle; cutting the first and saying "done" was what it did before v1.9.3 — nothing was written` };
     }
     if (!bootstrap.map) return { error: 'a webpack bootstrap was found, but its module map was not recognised as a whole — nothing was written' };
@@ -683,7 +687,9 @@ if (require.main === module) {
       fs.writeFileSync(path.join(out, name), name === 'graph.json' ? `${JSON.stringify(record, null, 2)}\n` : files[name]);
       written.push(path.join(out, name));
     }
-    if (report) fs.writeFileSync(report, `${JSON.stringify(record, null, 2)}\n`);
+    if (report) {
+      fs.writeFileSync(report, `${JSON.stringify(record, null, 2)}\n`);
+    }
   } catch (error) {
     for (const file of written.reverse()) { try { fs.unlinkSync(file); } catch (_error) { /* left as it is */ } }
     say(`unbundle: cannot write under ${out} — ${error.message}; what had been written there was taken back off the disk`);

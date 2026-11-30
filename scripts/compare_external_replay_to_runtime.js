@@ -5,6 +5,7 @@ const path = require('path');
 
 const USAGE = 'Usage: compare_external_replay_to_runtime.js --bundle-dir <dir> --validation-json <file> [--output <file>]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { jsonFile, outputFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -37,8 +38,8 @@ for (let i = 0; i < args.length; i += 1) {
 }
 if (!options.bundleDir || !options.validationJson) usage();
 
-const evidence = JSON.parse(fs.readFileSync(path.join(options.bundleDir, 'evidence.json'), 'utf8'));
-const validation = JSON.parse(fs.readFileSync(options.validationJson, 'utf8'));
+const evidence = jsonFile(path.join(options.bundleDir, 'evidence.json'));
+const validation = jsonFile(options.validationJson);
 const runtime = evidence.runtime_evidence || {};
 const request = runtime.request || {};
 const replayAttempt = validation.replay_attempt || {};
@@ -80,5 +81,8 @@ result.parity_candidate = Boolean(
   result.comparison.field_match
 );
 
-if (options.output) fs.writeFileSync(options.output, `${JSON.stringify(result, null, 2)}\n`, 'utf8');
+if (options.output) {
+  outputFile(options.output);
+  fs.writeFileSync(options.output, `${JSON.stringify(result, null, 2)}\n`, 'utf8');
+}
 console.log(JSON.stringify(result, null, 2));

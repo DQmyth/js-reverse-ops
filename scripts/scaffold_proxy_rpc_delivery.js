@@ -5,6 +5,7 @@ const path = require('path');
 
 const USAGE = 'Usage: scaffold_proxy_rpc_delivery.js --bundle-dir <dir> [--mode <python-replay|jsrpc-bridge|proxy-injector>]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { inputDir } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -31,6 +32,8 @@ for (let i = 0; i < args.length; i += 1) {
     usage();
   }
 }
+inputDir(options.bundleDir, 'the bundle directory (--bundle-dir)');
+
 if (!options.bundleDir) usage();
 
 function readJson(name, fallback = {}) {

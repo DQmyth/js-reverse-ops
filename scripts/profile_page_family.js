@@ -5,6 +5,7 @@ const fs = require('fs');
 
 const USAGE = 'Usage: profile_page_family.js <page.html>';
 const { help, usage } = require('./lib/usage');
+const { textFile } = require('./lib/input');
 help(USAGE);
 
 if (process.argv.length < 3) {
@@ -12,7 +13,7 @@ if (process.argv.length < 3) {
 }
 
 const file = process.argv[2];
-const html = fs.readFileSync(file, 'utf8');
+const html = textFile(file);
 
 function uniq(items) {
   return [...new Set(items)].sort();

@@ -13,6 +13,7 @@ const { classicShell } = require('./inspect_obfuscation_family.js');
 
 const USAGE = 'Usage: extract_packed_eval_payload.js <input.js-or-graph.json> [--output <result.json>]';
 const { help } = require('./lib/usage');
+const { jsonFile, outputFile } = require('./lib/input');
 function usage(note) {
   if (note) console.error(`extract_packed_eval_payload: ${note}`);
   console.error(USAGE);
@@ -37,7 +38,7 @@ for (let i = 1; i < args.length; i += 1) {
 
 function resolveTarget(inputPath) {
   if (!inputPath.endsWith('.json')) return inputPath;
-  const data = JSON.parse(fs.readFileSync(inputPath, 'utf8'));
+  const data = jsonFile(inputPath);
   const top = (data.likely_request_modules || [])[0];
   if (!top) throw new Error('No likely_request_modules found in graph JSON');
   return top.node;
@@ -89,6 +90,8 @@ const target = resolveTarget(input);
 let code;
 try {
   code = fs.readFileSync(target, 'utf8');
+  // (v1.10.1) a binary file was read as text and answered with an empty result
+  if (code.includes('\u0000')) throw new Error('it is not a text file (NUL bytes in its first 8 KB: a binary file, or UTF-16)');
 } catch (err) {
   console.error(`extract_packed_eval_payload: cannot read ${target} — ${err.message}`);
   process.exit(1);
@@ -144,5 +147,8 @@ const result = {
   ]
 };
 
-if (outputPath) fs.writeFileSync(outputPath, `${JSON.stringify(result, null, 2)}\n`);
+if (outputPath) {
+  outputFile(outputPath);
+  fs.writeFileSync(outputPath, `${JSON.stringify(result, null, 2)}\n`);
+}
 console.log(JSON.stringify(result, null, 2));

@@ -1,9 +1,12 @@
 'use strict';
-// Every script of this collection answers `--help`: its usage on stdout, exit 0, and nothing else
-// of it runs — and never a stack trace. Until v1.9.10, of 134 scripts that could be asked, 39 read
-// `--help` as a file name and ended in a stack trace, 9 did their default work, and the rest
+// Every script of this collection answers `--help`: its own usage on stdout, exit 0, and nothing
+// else of it runs — and never a stack trace. Until v1.9.10, of 134 scripts that could be asked, 39
+// read `--help` as a file name and ended in a stack trace, 9 did their default work, and the rest
 // printed their usage with three different exit codes on two streams. scripts/lib/usage.js gives
 // the JavaScript ones one way; the Python and shell scripts answer the same.
+// "Its own": from v1.9.10 to v1.10.0 six scripts printed the usage of a library they load — it
+// answered `--help` as it loaded, before the script's own first statement — and this test took
+// any usage for the right one. A library answers only when it is the program now.
 // A script that needs arguments and is given none is not started here: some scripts do real work
 // with no arguments (export, generate, start a server) — tests/unit/scripts-syntax.test.js does
 // not start them either.
@@ -21,7 +24,7 @@ const SCRIPTS = path.join(ROOT, 'scripts');
 const OPT = { timeout: 120000 };
 const STACK = /\n\s+at .+:\d+:\d+\)/;
 
-// what `--help` gets from a script: null when it is the usage and nothing else
+// what `--help` gets from a script: null when it is the usage — the script's own — and nothing else
 async function askHelp(file) {
   const ext = path.extname(file);
   const command = ext === '.py' ? 'python3' : ext === '.sh' ? 'bash' : process.execPath;
@@ -35,6 +38,11 @@ async function askHelp(file) {
   if (r.status !== 0) return `exit ${r.status}: ${(r.stderr.split('\n')[0] || r.stdout.split('\n')[0] || '').slice(0, 120)}`;
   if (STACK.test(r.stderr)) return 'a stack trace on stderr';
   if (!/\busage\b/i.test(r.stdout)) return `no usage on stdout: ${JSON.stringify(r.stdout.slice(0, 80))}`;
+  // its own usage: what is printed names the script asked (with or without its extension — jsro.js
+  // is "jsro"). Until v1.10.1 this was not asked, and six scripts that load a library which
+  // answered `--help` as it loaded printed that library's usage in place of their own
+  const name = path.basename(file);
+  if (!r.stdout.includes(name) && !r.stdout.includes(name.replace(/\.(js|py|sh)$/, ''))) return `not its own usage: ${JSON.stringify(r.stdout.slice(0, 80))}`;
   return null;
 }
 const hasPython = spawnSync('python3', ['-c', 'pass']).status === 0;
@@ -103,6 +111,16 @@ test('a script that does not answer --help is reported, as this test says it is'
     const helper = path.join(dir, 'with-helper.js');
     fs.writeFileSync(helper, "const USAGE = 'Usage: with-helper.js <file>';\nconst { help } = require(" + JSON.stringify(path.join(SCRIPTS, 'lib', 'usage.js')) + ");\nhelp(USAGE);\nconsole.log(require('fs').readFileSync(process.argv[2], 'utf8').length);\n");
     assert.strictEqual(await askHelp(helper), null);
+    // a library that answers as it loads, and a script that loads it before its own first statement:
+    // what comes out is the library's usage — reported, not taken for the script's
+    const library = path.join(dir, 'lib-with-help.js');
+    fs.writeFileSync(library, "const { help } = require(" + JSON.stringify(path.join(SCRIPTS, 'lib', 'usage.js')) + ");\nhelp('Usage: lib-with-help.js <file>');\nmodule.exports = {};\n");
+    const script = path.join(dir, 'loads-a-library.js');
+    fs.writeFileSync(script, `require(${JSON.stringify(library)});\nconst { help } = require(${JSON.stringify(path.join(SCRIPTS, 'lib', 'usage.js'))});\nhelp('Usage: loads-a-library.js <file>');\n`);
+    assert.match(await askHelp(script), /^not its own usage/);
+    // with the library answering only as the program, the script's own usage is what comes out
+    fs.writeFileSync(library, "const { help } = require(" + JSON.stringify(path.join(SCRIPTS, 'lib', 'usage.js')) + ");\nif (require.main === module) help('Usage: lib-with-help.js <file>');\nmodule.exports = {};\n");
+    assert.strictEqual(await askHelp(script), null);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 

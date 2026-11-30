@@ -4,6 +4,7 @@ const fs = require('fs');
 
 const USAGE = 'Usage: capture_default_receiver_runtime.js <callframe-result.json> [--source <source.js>] [--url <script-url>] [--line <n>] [--column <n>] [--frame <n>] [--output <result.json>]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { jsonFile, outputFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -31,7 +32,7 @@ for (let i = 1; i < args.length; i += 1) {
   else usage();
 }
 
-const raw = JSON.parse(fs.readFileSync(inputPath, 'utf8'));
+const raw = jsonFile(inputPath);
 
 const labelByOpcode = {
   2: 'apply-function',
@@ -84,5 +85,8 @@ const result = {
   }
 };
 
-if (outputPath) fs.writeFileSync(outputPath, `${JSON.stringify(result, null, 2)}\n`);
+if (outputPath) {
+  outputFile(outputPath);
+  fs.writeFileSync(outputPath, `${JSON.stringify(result, null, 2)}\n`);
+}
 console.log(JSON.stringify(result, null, 2));

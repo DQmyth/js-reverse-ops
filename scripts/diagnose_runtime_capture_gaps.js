@@ -8,6 +8,7 @@ const rootDir = path.resolve(__dirname, '..');
 
 const USAGE = 'Usage: diagnose_runtime_capture_gaps.js [--notes <text-or-file>] [--profile <hook-profile.json>] [--evidence <evidence.json>] [--json]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { jsonFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -48,7 +49,7 @@ function readMaybeFile(value) {
 
 function loadJsonMaybe(file) {
   if (!file) return null;
-  return JSON.parse(fs.readFileSync(path.resolve(file), 'utf8'));
+  return jsonFile(path.resolve(file));
 }
 
 function normalize(value) {
@@ -108,7 +109,7 @@ function isCovered(surface, observed) {
 
 function diagnose(args) {
   const modelPath = path.join(rootDir, 'assets/runtime-capture-surface-model.json');
-  const model = JSON.parse(fs.readFileSync(modelPath, 'utf8'));
+  const model = jsonFile(modelPath);
   const profile = loadJsonMaybe(args.profile);
   const evidence = loadJsonMaybe(args.evidence);
   const notesText = readMaybeFile(args.notes);

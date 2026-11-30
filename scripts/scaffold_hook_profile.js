@@ -6,6 +6,7 @@ const path = require('path');
 
 const USAGE = 'Usage: node scaffold_hook_profile.js --preset <id[,id...]> [--mode summary|priority|incremental] [--out <dir>] [--target <description>]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { jsonFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -27,15 +28,15 @@ function parseArgs(argv) {
 
 function readPresets() {
   const assetPath = path.resolve(__dirname, '..', 'assets', 'hook-presets.json');
-  return JSON.parse(fs.readFileSync(assetPath, 'utf8'));
+  return jsonFile(assetPath);
 }
 
 function buildPlan(presetsJson, presetIds, mode, target) {
   const modeDef = presetsJson.capture_modes.find((item) => item.id === mode);
-  if (!modeDef) throw new Error(`Unknown mode: ${mode}`);
+  if (!modeDef) printUsage(`scaffold_hook_profile: unknown mode "${mode}" — the modes are in assets/hook-presets.json\n\n${USAGE}`, 2);
   const presets = presetIds.map((id) => {
     const preset = presetsJson.presets.find((item) => item.id === id);
-    if (!preset) throw new Error(`Unknown preset: ${id}`);
+    if (!preset) printUsage(`scaffold_hook_profile: unknown preset "${id}" — the presets are in assets/hook-presets.json\n\n${USAGE}`, 2);
     return preset;
   });
   return {

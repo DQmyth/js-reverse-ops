@@ -12,12 +12,13 @@ const fs = require('fs');
 
 const USAGE = 'usage: detect_indirect_eval_scope.js <target.js> [--json]';
 const { help, usage } = require('./lib/usage');
+const { textFile } = require('./lib/input');
 help(USAGE);
 
 function main() {
   const file = process.argv[2];
   if (!file) { usage(USAGE, 2); }
-  const src = fs.readFileSync(file, 'utf8');
+  const src = textFile(file);
   const findings = [];
 
   const push = (id, count, note) => { if (count) findings.push({ id, count, note }); };

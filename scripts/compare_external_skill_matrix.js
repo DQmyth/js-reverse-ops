@@ -13,6 +13,7 @@ const USAGE = [
     'Compares js-reverse-ops against external reverse-engineering skill/toolchain capability profiles.',
   ].join('\n');
 const { help, usage: printUsage } = require('./lib/usage');
+const { jsonFile, outputFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -80,7 +81,7 @@ function profileScore(profile, dimension, jsScore) {
 }
 
 function buildMatrix(args) {
-  const model = JSON.parse(fs.readFileSync(modelPath, 'utf8'));
+  const model = jsonFile(modelPath);
   const dimensions = args.focus
     ? (model.dimensions || []).filter((dimension) => dimension.id === args.focus)
     : (model.dimensions || []);
@@ -202,7 +203,10 @@ function main() {
     console.error(error.message);
     process.exit(1);
   }
-  if (args.markdown) fs.writeFileSync(args.markdown, renderMarkdown(matrix));
+  if (args.markdown) {
+    outputFile(args.markdown);
+    fs.writeFileSync(args.markdown, renderMarkdown(matrix));
+  }
   process.stdout.write(args.json ? `${JSON.stringify(matrix, null, 2)}\n` : renderMarkdown(matrix));
 }
 

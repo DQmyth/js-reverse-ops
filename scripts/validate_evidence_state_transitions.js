@@ -9,6 +9,7 @@ const modelPath = path.join(rootDir, 'assets/evidence-state-machine.json');
 
 const USAGE = 'Usage: validate_evidence_state_transitions.js <run-dir|evidence.json> [--json]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { jsonFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -25,7 +26,7 @@ if (!options.input) usage();
 
 function readJsonIfExists(file) {
   if (!file || !fs.existsSync(file)) return null;
-  return JSON.parse(fs.readFileSync(file, 'utf8'));
+  return jsonFile(file);
 }
 
 function isDir(input) {

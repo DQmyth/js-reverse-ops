@@ -4,6 +4,7 @@ const fs = require('fs');
 
 const USAGE = 'Usage: trace_vm_receiver_flow.js <object-provenance.json> [--trampoline <trampoline-validation.json>] [--output <result.json>]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { jsonFile, outputFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -24,7 +25,7 @@ for (let i = 1; i < args.length; i += 1) {
 }
 
 function readJson(filePath) {
-  return JSON.parse(fs.readFileSync(filePath, 'utf8'));
+  return jsonFile(filePath);
 }
 
 const provenance = readJson(provenancePath);
@@ -85,5 +86,8 @@ const result = {
   ]
 };
 
-if (outputPath) fs.writeFileSync(outputPath, `${JSON.stringify(result, null, 2)}\n`);
+if (outputPath) {
+  outputFile(outputPath);
+  fs.writeFileSync(outputPath, `${JSON.stringify(result, null, 2)}\n`);
+}
 console.log(JSON.stringify(result, null, 2));

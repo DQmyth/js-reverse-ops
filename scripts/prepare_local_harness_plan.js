@@ -5,6 +5,7 @@ const path = require('path');
 
 const USAGE = 'Usage: prepare_local_harness_plan.js <bundle-dir> [--output-json <file>] [--output-md <file>] [--result-template <file>]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { inputDir, outputFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -46,6 +47,8 @@ function readJsonIfExists(filePath, fallback = {}) {
 }
 
 const bundleDir = options.bundleDir;
+// a bundle directory that is not there is said: a plan/report was written for one (until v1.10.1)
+inputDir(bundleDir, 'the bundle directory');
 const evidence = readJsonIfExists(path.join(bundleDir, 'evidence.json'));
 const maturity = readJsonIfExists(path.join(bundleDir, 'maturity-summary.json'));
 const task = readJsonIfExists(path.join(bundleDir, 'task.json'));
@@ -156,7 +159,10 @@ const resultTemplate = {
   ],
 };
 
-if (options.outputJson) fs.writeFileSync(options.outputJson, `${JSON.stringify(plan, null, 2)}\n`, 'utf8');
+if (options.outputJson) {
+  outputFile(options.outputJson);
+  fs.writeFileSync(options.outputJson, `${JSON.stringify(plan, null, 2)}\n`, 'utf8');
+}
 if (options.outputMd) {
   const lines = [
     '# Local Harness Plan',
@@ -181,9 +187,11 @@ if (options.outputMd) {
     '',
     `Recommendation: ${plan.recommendation}`,
   ];
+  outputFile(options.outputMd);
   fs.writeFileSync(options.outputMd, `${lines.join('\n')}\n`, 'utf8');
 }
 if (options.resultTemplate) {
+  outputFile(options.resultTemplate);
   fs.writeFileSync(options.resultTemplate, `${JSON.stringify(resultTemplate, null, 2)}\n`, 'utf8');
 }
 

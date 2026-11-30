@@ -6,6 +6,7 @@ const path = require('path');
 
 const USAGE = 'Usage: dispatch_composite_workflow.js [--bundle-dir <dir>] [--target <text>] [--output <workflow.json>]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { outputFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -230,6 +231,7 @@ const result = {
 };
 
 if (options.output) {
+  outputFile(options.output);
   fs.writeFileSync(options.output, JSON.stringify(result, null, 2) + '\n', 'utf8');
 }
 

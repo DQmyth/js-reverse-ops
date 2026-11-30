@@ -6,6 +6,7 @@ const path = require('path');
 
 const USAGE = 'Usage: assess_external_bundle.js --bundle-dir <dir> [--output-json <file>] [--output-md <file>]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { inputDir, jsonFile, outputFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -36,6 +37,12 @@ for (let i = 0; i < args.length; i += 1) {
     usage();
   }
 }
+inputDir(options.bundleDir, 'the bundle directory (--bundle-dir)');
+if (options.outputJson) outputFile(options.outputJson);
+if (options.outputMd) outputFile(options.outputMd);
+
+inputDir(options.bundleDir, 'the bundle directory (--bundle-dir)');
+
 
 if (!options.bundleDir) usage();
 
@@ -45,7 +52,7 @@ if (!options.outputMd) options.outputMd = path.join(options.bundleDir, 'maturity
 function readJson(fileName, fallback = {}) {
   const filePath = path.join(options.bundleDir, fileName);
   if (!fs.existsSync(filePath)) return fallback;
-  return JSON.parse(fs.readFileSync(filePath, 'utf8'));
+  return jsonFile(filePath);
 }
 
 const evidence = readJson('evidence.json');
@@ -299,6 +306,8 @@ const md = [
   `Recommendation: ${result.recommendation}`,
 ].join('\n');
 
+outputFile(options.outputJson);
 fs.writeFileSync(options.outputJson, `${JSON.stringify(result, null, 2)}\n`, 'utf8');
+outputFile(options.outputMd);
 fs.writeFileSync(options.outputMd, `${md}\n`, 'utf8');
 console.log(JSON.stringify(result, null, 2));

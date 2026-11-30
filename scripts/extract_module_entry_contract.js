@@ -17,6 +17,7 @@ const { tokenAt, skipToken } = require('./inspect_obfuscation_family.js');
 
 const USAGE = 'Usage: extract_module_entry_contract.js <input.js-or-graph.json> [--output <result.json>]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { outputFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -40,7 +41,10 @@ function uniq(items) {
 
 function readText(file) {
   try {
-    return fs.readFileSync(file, 'utf8');
+    const text = fs.readFileSync(file, 'utf8');
+    // (v1.10.1) a binary file was read as text and answered with an empty contract
+    if (text.includes('\u0000')) throw new Error('it is not a text file (NUL bytes in its first 8 KB: a binary file, or UTF-16)');
+    return text;
   } catch (err) {
     console.error(`extract_module_entry_contract: cannot read ${file} — ${err.message}`);
     process.exit(1);
@@ -134,5 +138,8 @@ const result = {
   ]
 };
 
-if (outputPath) fs.writeFileSync(outputPath, `${JSON.stringify(result, null, 2)}\n`);
+if (outputPath) {
+  outputFile(outputPath);
+  fs.writeFileSync(outputPath, `${JSON.stringify(result, null, 2)}\n`);
+}
 console.log(JSON.stringify(result, null, 2));

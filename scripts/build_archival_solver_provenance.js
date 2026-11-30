@@ -5,6 +5,7 @@ const path = require('path');
 
 const USAGE = 'Usage: build_archival_solver_provenance.js <evidence.json> [--output-json <solver-provenance-report.json>] [--output-md <solver-provenance-report.md>]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { jsonFile, outputFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -22,7 +23,7 @@ for (let i = 1; i < args.length; i += 1) {
   else usage();
 }
 
-const evidence = JSON.parse(fs.readFileSync(inputPath, 'utf8'));
+const evidence = jsonFile(inputPath);
 const challengeSuccess = evidence.challenge_success || {};
 const challenge = challengeSuccess.challenge || {};
 const challengeEvidence = challengeSuccess.evidence || {};
@@ -110,6 +111,12 @@ const md = [
   '',
 ].join('\n');
 
-if (outputJson) fs.writeFileSync(outputJson, `${JSON.stringify(result, null, 2)}\n`, 'utf8');
-if (outputMd) fs.writeFileSync(outputMd, `${md}\n`, 'utf8');
+if (outputJson) {
+  outputFile(outputJson);
+  fs.writeFileSync(outputJson, `${JSON.stringify(result, null, 2)}\n`, 'utf8');
+}
+if (outputMd) {
+  outputFile(outputMd);
+  fs.writeFileSync(outputMd, `${md}\n`, 'utf8');
+}
 console.log(JSON.stringify(result, null, 2));

@@ -4,6 +4,7 @@ const fs = require('fs');
 
 const USAGE = 'Usage: generate_default_receiver_probe.js <slot-simulation.json> <adapter-contract.json> [--output <probe.js>] [--json <result.json>]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { jsonFile, outputFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -24,8 +25,8 @@ for (let i = 2; i < args.length; i += 1) {
   else usage();
 }
 
-const slots = JSON.parse(fs.readFileSync(slotPath, 'utf8'));
-const adapter = JSON.parse(fs.readFileSync(adapterPath, 'utf8'));
+const slots = jsonFile(slotPath);
+const adapter = jsonFile(adapterPath);
 
 const defaultBranch = (adapter.branches || []).find((branch) => branch.opcode_test === 'default') || null;
 const dispatchKey = (slots.dispatch_resolution || {}).dispatch_key || '1.1';
@@ -84,7 +85,13 @@ const result = {
   ]
 };
 
-if (outputPath) fs.writeFileSync(outputPath, `${probe}\n`);
-if (jsonPath) fs.writeFileSync(jsonPath, `${JSON.stringify(result, null, 2)}\n`);
+if (outputPath) {
+  outputFile(outputPath);
+  fs.writeFileSync(outputPath, `${probe}\n`);
+}
+if (jsonPath) {
+  outputFile(jsonPath);
+  fs.writeFileSync(jsonPath, `${JSON.stringify(result, null, 2)}\n`);
+}
 if (!outputPath) process.stdout.write(`${probe}\n`);
 else process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);

@@ -4,6 +4,7 @@ const fs = require('fs');
 
 const USAGE = 'Usage: extract_second_stage_dispatcher.js <input.js-or-json> [--output <result.json>]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { jsonFile, outputFile, textFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -22,8 +23,8 @@ for (let i = 1; i < args.length; i += 1) {
 }
 
 function readTarget(inputPath) {
-  if (!inputPath.endsWith('.json')) return { source: inputPath, text: fs.readFileSync(inputPath, 'utf8') };
-  const data = JSON.parse(fs.readFileSync(inputPath, 'utf8'));
+  if (!inputPath.endsWith('.json')) return { source: inputPath, text: textFile(inputPath) };
+  const data = jsonFile(inputPath);
   const text =
     (data.excerpts && (data.excerpts.payload_excerpt || data.excerpts.decoded_head || data.excerpts.wrapper_head)) ||
     '';
@@ -77,5 +78,8 @@ const result = {
   ]
 };
 
-if (outputPath) fs.writeFileSync(outputPath, `${JSON.stringify(result, null, 2)}\n`);
+if (outputPath) {
+  outputFile(outputPath);
+  fs.writeFileSync(outputPath, `${JSON.stringify(result, null, 2)}\n`);
+}
 console.log(JSON.stringify(result, null, 2));

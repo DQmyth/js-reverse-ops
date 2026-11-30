@@ -5,6 +5,7 @@ const path = require('path');
 
 const USAGE = 'Usage: build_mcp_execution_guide.js <workflow-mcp-call-payload.json> [--output-json <file>] [--output-md <file>]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { jsonFile, outputFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -36,7 +37,7 @@ for (let i = 0; i < args.length; i += 1) {
 }
 
 function readJson(filePath) {
-  return JSON.parse(fs.readFileSync(filePath, 'utf8'));
+  return jsonFile(filePath);
 }
 
 const payload = readJson(options.callPayloadJson);
@@ -90,6 +91,7 @@ const guide = {
 };
 
 if (options.outputJson) {
+  outputFile(options.outputJson);
   fs.writeFileSync(options.outputJson, JSON.stringify(guide, null, 2) + '\n', 'utf8');
 }
 
@@ -117,6 +119,7 @@ if (options.outputMd) {
       lines.push(`  reason: ${step.reason}`);
     }
   }
+  outputFile(options.outputMd);
   fs.writeFileSync(options.outputMd, lines.join('\n') + '\n', 'utf8');
 }
 

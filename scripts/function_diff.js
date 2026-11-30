@@ -23,6 +23,8 @@ estraverse.VisitorKeys.AccessorProperty = ['key', 'value'];
 
 const USAGE = 'Usage: function_diff.js <old.js> <new.js> [--top N] [--output result.json]';
 const { help } = require('./lib/usage');
+
+
 function usage(note) {
   if (note) console.error(`function_diff: ${note}`);
   console.error(USAGE);

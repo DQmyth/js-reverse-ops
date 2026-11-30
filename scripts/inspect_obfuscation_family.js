@@ -18,12 +18,19 @@
 //   webpack-chunk              such a file: `(self.webpackChunk=…).push([[245],{829(e){…}}])` — the
 //                              modules of one chunk, no bootstrap, does nothing on its own; an
 //                              entry chunk (`entry_chunk: true`) carries start-up code of its own
-//   esbuild-bundle             esbuild's runtime helpers, as it writes them unminified, around
-//                              whatever stands in the file — first in `families`, as the outermost
-//                              bundler. Minified, esbuild renames them: then they are known by the
+//   wrapped-module-bundle     every module under a start-once wrapper helper — `__commonJS(…)`,
+//                              `__esm(…)` — around whatever stands in the file: first in `families`,
+//                              the outermost layout. The helpers are esbuild's, as it writes them
+//                              unminified; minified it renames them, and they are known by the
 //                              shape of their bodies, in the first 8 KB of the file (v1.10.0; until
-//                              then such a file read "unknown") — `details.esbuild.helper_names`
-//                              says which, `details.esbuild.shapes` what was seen
+//                              then such a file read "unknown"). They wrap the file only when they
+//                              are its first code: a webpack bundle has, in its first 8 KB, the
+//                              code of a dependency that esbuild bundled (v1.10.1; until then five
+//                              such builds read as this family). `details.wrappers` says which
+//                              helpers were seen, and `written_by` who wrote them as far as a
+//                              marker of the tool goes — esbuild, bun, or "not known": both write
+//                              these helpers (v1.10.1; until then the family was "esbuild-bundle"
+//                              and a file built with `bun build` read as esbuild's)
 //   several-webpack-bundles    more than one bootstrap in a file: bundles that were bundled again.
 //                              What is not for the file is listed under `not_offered`
 //   browserify-bundle          its bootstrap, or a map of `[function(require, module, exports)…, deps]`
@@ -41,24 +48,32 @@
 // Time is linear in the size of the file (v1.10.0): until then a file that was one long line
 // after a `#!` line was quadratic in the length of that line — the place of every character was
 // asked of the line's end, from behind — 140 KB of one line took two minutes, and takes 0.3 s.
-// Verified on real output (tests/unit/inspect-obfuscation-family.test.js holds it to 54 files):
+// Verified on real output (tests/unit/inspect-obfuscation-family.test.js holds it to 60 files):
 // javascript-obfuscator 0.27.4 / 2.19.1 / 4.1.1 / 5.10.1 — plain, base64, and rc4 + flattening +
 // dead code + self-defending —; webpack 4.47 and 5.113 in production, in development, as ES-module
 // output, with lazy chunks, with a shared chunk, with runtimeChunk; chunk files, entry chunks;
 // esbuild 0.27 alone, around one webpack bundle and around two; the same minified (helpers
-// renamed), plain and around one bundle; browserify 17, terser 5, a rebuilt packer payload, three
+// renamed), plain and around one bundle; webpack 5 around a dependency esbuild built, in
+// production and in development; browserify 17, terser 5, a rebuilt packer payload, three
 // plain sources. Minified esbuild was compared on a parser's distribution bundled as cjs, esm and
-// iife: known where it wrote a helper, and "unknown" where the one module needed none.
-// NOT verified: parcel, rollup; a chunk file registering several chunk ids or holding `[factory,
-// deps]` pairs; output of webpack's `devtool: eval` (factories wrapped in eval). The self-defending
-// marker was seen on 5.10.1 only. A webpack bundle that holds, in its first 8 KB, a dependency that
-// esbuild bundled would read as esbuild's: not seen (the one real case had it at 65% of the file).
+// iife, targets es2015 to node18 (24 builds): wrapped where it wrote a helper, and "unknown" where
+// the output is ES modules only and no module needed a wrapper.
+// The bundler that wrote a wrapped file: read on 2026-11-30 in the packages installed here (1,460
+// files of 15 KB and more; 112 carried these helpers) — esbuild, and `bun build` (its package.json
+// says so) — and built here: webpack 4 and 5, production and development, each around a dependency
+// esbuild built. Of a minified bundle without an `__esm` helper the writer cannot be told.
+// NOT verified: parcel, rollup (two builds with rollup 3 and 4 wrote none of these helpers), bun
+// (no build made here: read in one installed bundle), rolldown (its runtime file read, no build);
+// a chunk file registering several chunk ids or holding `[factory, deps]` pairs; output of
+// webpack's `devtool: eval` (factories wrapped in eval). The self-defending marker was seen on
+// 5.10.1 only.
 // Usage: node scripts/inspect_obfuscation_family.js <input.js>
 // Output: JSON — family; families (the outermost bundler first); details (`looks_minified`: at
 // least half the characters on lines of 100 or more, and under 8% whitespace — v1.10.0, before it
 // was "four lines at most"); signals (the old keys kept: plan_static_toolchain.js reads them);
 // samples; next_tools; not_offered; recommendations.
-// Exit 0 for any readable file: "unknown" is an answer, not an error. 2 is usage.
+// Exit 0 for any readable text file: "unknown" is an answer, not an error. Exit 2 for a file that is
+// not there, a directory, or one that is not text (v1.10.1: a binary file read "unknown").
 // The scanning helpers are exported for scripts/unbundle.js; stringTableStatus() — the two values
 // above, and no search for bundles — for scripts/run_ast_pipeline.js.
 const fs = require('fs');
@@ -70,7 +85,10 @@ function unescapeForMatching(code) {
 }
 const USAGE = 'Usage: inspect_obfuscation_family.js <input.js>';
 const { help, usage } = require('./lib/usage');
-help(USAGE);
+const { textFile } = require('./lib/input');
+// only when run as the program: six scripts load this file as a library, and while it answered
+// `--help` as it loaded (v1.9.10 to v1.10.0) each of them printed this usage in place of its own
+if (require.main === module) help(USAGE);
 
 const count = (text, re) => (text.match(re) || []).length;
 const uniq = (items) => [...new Set(items)];
@@ -614,17 +632,23 @@ function webpackChunkFile(code) {
 }
 
 // esbuild's runtime helpers by the shape of their bodies — what a minifier leaves once it has
-// renamed them (v1.10.0; until then a minified esbuild bundle read "unknown"). Read on the text
-// with its comments stripped. Each is what esbuild writes, with any names and either `true` or
-// `!0`; esbuild 0.27.2 minified with each of cjs, esm and iife was compared to its unminified form:
-//   commonJS     __commonJS = (cb, mod) => function __require() { return mod || (0, cb[mod = { exports: {} }].exports, mod), mod.exports; };
-//   esm          __esm = (fn, res) => function __init() { return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res; };
-//   copyProps    __copyProps: enumerable: !(desc = __getOwnPropertyDescriptor(from, key)) || desc.enumerable
-//   toCommonJS   __toCommonJS = mod => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
-//   export       __export: for (var name in all) __defProp(target, name, { get: all[name], enumerable: true });
+// renamed them (v1.10.0; until then a minified esbuild bundle read "unknown"). Each is what esbuild
+// 0.27.2 writes MINIFIED, with any names, read on the head of the file as it stands. (v1.10.0
+// listed the unminified bodies here, matched the minified `__commonJS`, and its `__esm` matched
+// no writing of esbuild at all — found when the list was rebuilt from fresh builds for v1.10.1:
+// cjs, esm and iife; targets es2015, 2017, 2018 and node18; with a lazily started ES module and
+// without). Two of the collection's files hold the first and the second:
+// esbuild-plain.iife.min.js, esbuild-esm-lazy.cjs.min.js
+//   commonJS   __commonJS: (cb, mod) => () => (mod || cb((mod = { exports: {} }).exports, mod), mod.exports)
+//   esm        __esm:      (fn, res) => () => (fn && (res = fn(fn = 0)), res)
+//   copyProps  __copyProps: enumerable: !(desc = __getOwnPropertyDescriptor(from, key)) || desc.enumerable
+//   toCommonJS __toCommonJS: ({}, "__esModule", { value: true })
+//   export     __export: { get: all[name], enumerable: true }
+// Minified, `bun build` writes these bodies too (read in a bundle its package.json builds with
+// `bun build --target=node`): they say "wrapped modules", not "esbuild"
 const ESBUILD_SHAPES = {
   commonJS: new RegExp(String.raw`\(\s*[\w$]+\s*,\s*[\w$]+\s*\)\s*=>\s*\(\s*\)\s*=>\s*\(\s*[\w$]+\s*\|\|\s*[\w$]+\s*\(\s*\(\s*[\w$]+\s*=\s*\{\s*exports\s*:\s*\{\s*\}\s*\}\s*\)\s*\.exports\s*,\s*[\w$]+\s*\)\s*,\s*[\w$]+\s*\.\s*exports\s*\)`),
-  esm: new RegExp(String.raw`\(\s*0\s*,\s*[\w$]+\s*\[\s*[\w$]+\s*\(\s*[\w$]+\s*\)\s*\[\s*0\s*\]\s*\]\s*\(\s*[\w$]+\s*=\s*0\s*\)\s*\)`),
+  esm: new RegExp(String.raw`\(\s*[\w$]+\s*,\s*[\w$]+\s*\)\s*=>\s*\(\s*\)\s*=>\s*\(\s*[\w$]+\s*&&\s*\(\s*[\w$]+\s*=\s*[\w$]+\s*\(\s*[\w$]+\s*=\s*0\s*\)\s*\)\s*,\s*[\w$]+\s*\)`),
   copyProps: new RegExp(String.raw`enumerable\s*:\s*!\s*\(\s*[\w$]+\s*=\s*[\w$]+\s*\(\s*[\w$]+\s*,\s*[\w$]+\s*\)\s*\)\s*\|\|\s*[\w$]+\s*\.\s*enumerable`),
   toCommonJS: new RegExp(String.raw`\(\s*\{\s*\}\s*,\s*["']__esModule["']\s*,\s*\{\s*value\s*:\s*(?:true|!0)\s*\}\s*\)`),
   export: new RegExp(String.raw`\{\s*get\s*:\s*[\w$]+\s*\[\s*[\w$]+\s*\]\s*,\s*enumerable\s*:\s*(?:true|!0)\s*\}`),
@@ -632,9 +656,28 @@ const ESBUILD_SHAPES = {
 // where esbuild's helpers stand: first in the file, after its comments (within the first 1.1 KB
 // of code in every sample: three minified builds, two unminified, a 3.2 MB bundle)
 const ESBUILD_PROLOGUE = 8192;
-// the shapes that name esbuild on their own: its wrapper functions, and the property copyer —
-// no other bundler writes these; toCommonJS and export, which others echo, name it together
+// the shapes that name a file of wrapped modules on their own: the two wrapper functions, and the
+// property copyer; toCommonJS and export, which other tools echo, name it together
 const esbuildByShape = (shapes) => shapes.includes('commonJS') || shapes.includes('esm') || shapes.includes('copyProps') || (shapes.includes('toCommonJS') && shapes.includes('export'));
+
+// which tool wrote the wrappers. Minified, the bodies above are esbuild's and bun's alike, and
+// the writer is not known. Not minified, each has bodies of its own: esbuild's read in builds
+// made here (0.27.2), bun's in a bundle its package.json builds with `bun build --target=node`
+// (3.2 MB; no build of bun was made here):
+//   esbuild   `(0, cb[__getOwnPropNames(cb)[0]])(…)` — the call inside __commonJS and inside
+//             __esm; its writing since the `cb[mod = {…}].exports` form it had until 0.17
+//   bun       __accessProp, __exportSetter, __returnValue, __toESMCache_node — helpers of its own
+const ESBUILD_UNMINIFIED_CALL = new RegExp(String.raw`\(0\s*,\s*[\w$]+\s*\[\s*[\w$]+\s*\(\s*[\w$]+\s*\)\s*\[\s*0\s*\]\s*\]\s*\)\s*\(`);
+const BUN_HELPERS = ['accessProp', 'exportSetter', 'returnValue', 'toESMCache_node', 'toESMCache_esm'];
+function wrapperWriter(head) {
+  const bun = BUN_HELPERS.filter((name) => new RegExp(`\\b__${name}\\b`).test(head));
+  if (bun.length) return { written_by: 'bun', written_by_basis: `helpers of bun build by name: ${bun.join(', ')}` };
+  if (ESBUILD_UNMINIFIED_CALL.test(head)) return { written_by: 'esbuild', written_by_basis: 'the call inside __commonJS or __esm, as esbuild writes it unminified: (0, cb[__getOwnPropNames(cb)[0]])(…)' };
+  return { written_by: 'not known', written_by_basis: 'the helpers alone do not name the tool: minified, esbuild and bun write the same bodies' };
+}
+// "esbuild's", "bun's" — or "esbuild-style" where the writer is not known: for the sentences that
+// say what stands around a bundle
+const wrapperOwner = (wrappers) => (wrappers && (wrappers.written_by === 'esbuild' || wrappers.written_by === 'bun') ? `${wrappers.written_by}'s` : 'esbuild-style');
 
 // the share of a text's characters that stand on lines of 100 characters or more, and the share
 // that is whitespace. A minified file keeps almost all of its characters on long lines and has
@@ -659,33 +702,60 @@ function detectBundles(code) {
   const bootstrap = webpackBootstrap(code, maps);
   const chunkFile = bootstrap ? null : webpackChunkFile(code);
   const browserifyMaps = maps.filter((map) => map.kind === 'browserify');
-  const browserifyBootstrap = count(code, new RegExp(`\\(function\\(\\)\\{function ${IDENT}\\(\\s*${IDENT}\\s*,\\s*${IDENT}\\s*,\\s*${IDENT}\\s*\\)\\{function ${IDENT}\\(\\s*${IDENT}\\s*,\\s*${IDENT}\\s*\\)\\{`));
+  const browserifyBootstraps = [...code.matchAll(new RegExp(`\\(function\\(\\)\\{function ${IDENT}\\(\\s*${IDENT}\\s*,\\s*${IDENT}\\s*,\\s*${IDENT}\\s*\\)\\{function ${IDENT}\\(\\s*${IDENT}\\s*,\\s*${IDENT}\\s*\\)\\{`, 'g'))];
+  const browserifyBootstrap = browserifyBootstraps.length;
   const out = { factory_maps: maps.map((map) => ({ kind: map.kind, name: map.name, count: map.count })) };
-  // another bundler's output around the bundle(s): esbuild's runtime helpers, as it writes them
-  // unminified — `__commonJS` (or `__commonJSMin`) and one more, defined at the top of the file
+  // module wrappers of esbuild's making around whatever stands in the file: its runtime helpers
+  // as it writes them unminified — `__commonJS` (or `__commonJSMin`) and one more, defined at the
+  // top of the file — or, minified and renamed, by the shape of their bodies. They are esbuild's
+  // helpers, and the file need not be esbuild's: `bun build` writes them too (read in a 3.2 MB
+  // bundle whose package.json builds it with `bun build --target=node`) — so the family is named
+  // for the layout, and the tool only where its own marker is seen (wrapperWriter below)
   const ESBUILD_HELPERS = ['commonJS', 'commonJSMin', 'esm', 'export', 'toESM', 'getOwnPropNames', 'getPropNames', 'defProp', 'defNormalProp', 'objRestSpread'];
   const helpersFound = ESBUILD_HELPERS.filter((name) => new RegExp(`__${name}\\s*=`).test(code));
-  const byName = helpersFound.some((name) => name === 'commonJS' || name === 'commonJSMin') && helpersFound.length >= 2;
   // minified, esbuild renames its helpers: then they are known by the shape of their bodies
   // (ESBUILD_SHAPES above). Only in the prologue — the first ESBUILD_PROLOGUE characters after the
-  // comments: esbuild writes its helpers first, and a webpack bundle may hold, deep inside it, a
-  // dependency that was itself bundled by esbuild (a 1.7 MB production bundle of an obfuscator
-  // carries the three helper shapes at 65% of the file; its helpers are webpack's, at the top).
+  // comments: esbuild writes its helpers first, and a bundle may hold, deep inside it, a dependency
+  // that was itself bundled by esbuild (a 1.7 MB production bundle of an obfuscator carries the
+  // three helper shapes at 65% of the file; its helpers are webpack's, at the top).
   // One cheap look first, then the five shapes only where the look finds something
-  // (the comments of the head of the file are taken out for it: a banner is short, and stripping
-  // a whole 1.7 MB bundle to look at its first 8 KB cost 40 ms)
-  const prologue = stripComments(code.slice(0, ESBUILD_PROLOGUE * 4)).slice(0, ESBUILD_PROLOGUE);
+  // (the comments of the head of the file are taken out for the look: a banner is short; the
+  // shapes themselves run on the head as it stands, so that each hit has its place in the file)
+  const head = code.slice(0, ESBUILD_PROLOGUE * 4);
+  const prologue = stripComments(head).slice(0, ESBUILD_PROLOGUE);
   const STRONGEST = /exports\s*:\s*\{\s*\}|\(\s*0\s*,|\.enumerable|__esModule|enumerable\s*:\s*(?:true|!0)/;
-  const shapesFound = byName || !STRONGEST.test(prologue) ? [] : Object.entries(ESBUILD_SHAPES).filter(([, re]) => re.test(prologue)).map(([helper]) => helper);
-  const esbuild = byName || esbuildByShape(shapesFound);
-  if (esbuild) {
-    out.esbuild = {
-      outer_bundler: 'esbuild',
+  const shapeHits = !STRONGEST.test(prologue) ? [] : Object.entries(ESBUILD_SHAPES).map(([helper, re]) => [helper, re.exec(head)]).filter(([, hit]) => hit);
+  const shapesFound = shapeHits.map(([helper]) => helper);
+  // where the helpers stand against the first structure of another bundler — a module map, a
+  // bootstrap, a chunk file's map. They wrap the file only when they come first: a webpack or a
+  // browserify bundle has, in its first 8 KB, the code of a dependency that esbuild bundled, with
+  // the helpers after the bundler's own map or bootstrap (built for v1.10.1: webpack 4 and 5,
+  // production and development, each around such a dependency — the five read "esbuild-bundle"
+  // until then, three of them since v1.9.3 by the name of the helpers, two since v1.10.0 by shape)
+  const bundleAt = Math.min(Infinity, ...maps.map((map) => map.openAt), ...(bootstrap ? [bootstrap.start] : []), ...(chunkFile ? [chunkFile.openAt] : []), ...(browserifyBootstraps.length ? [browserifyBootstraps[0].index] : []));
+  const namedAt = helpersFound.length ? Math.min(...helpersFound.map((name) => code.search(new RegExp(`__${name}\\s*=`)))) : Infinity;
+  const shapeAt = shapeHits.length ? Math.min(...shapeHits.map(([, hit]) => hit.index)) : Infinity;
+  // by name when a named helper is what stands first; a file whose wrappers are minified may
+  // still name a helper deep inside it (a dependency of its own that was not minified)
+  const byName = namedAt <= shapeAt && helpersFound.some((name) => name === 'commonJS' || name === 'commonJSMin' || name === 'esm') && helpersFound.length >= 2;
+  if ((byName || esbuildByShape(shapesFound)) && Math.min(namedAt, shapeAt) < bundleAt) {
+    out.wrappers = {
+      ...wrapperWriter(head),
+      known_by: byName ? 'name' : 'shape',
       helpers: byName ? helpersFound : shapesFound,
-      helper_names: byName ? 'as esbuild writes them' : 'renamed — the helpers are known by the shape of their bodies',
+      helper_names: byName ? 'as esbuild writes them'
+        // esbuild output from ES-module sources alone has no __commonJS to be known by; its other
+        // helpers may keep their names all the same
+        : helpersFound.length && namedAt < ESBUILD_PROLOGUE ? 'as esbuild writes them, with no __commonJS among them — the file is known by the shape of their bodies'
+          : 'renamed — the helpers are known by the shape of their bodies',
       shapes: shapesFound,
-      commonjs_wrappers: count(code, /\b__commonJS(?:Min)?\s*\(\s*\{/g),
-      esm_wrappers: count(code, /\b__esm\s*\(\s*\{/g),
+      // the calls, counted by the helpers' names — as esbuild makes them,
+      // `__commonJS({ "file.js"(exports, module) {…} })`, `__esm({ … })` — and as bun does,
+      // `__commonJS(((exports, module) => {…}))`, `__esm(() => {…})` (until v1.10.1 only the first
+      // form was counted: 0 wrappers in a bun build that has 51). Null where the helpers are
+      // known by their shape: their names are gone, and so is the count
+      commonjs_wrappers: byName ? count(code, /\b__commonJS(?:Min)?\s*\(\s*[{(]/g) : null,
+      esm_wrappers: byName ? count(code, /\b__esm(?:Min)?\s*\(\s*[{(]/g) : null,
     };
   }
   if (bootstrap) {
@@ -839,8 +909,11 @@ function inspect(rawCode) {
   if (packer > 0) families.push('eval-packer');
   if (table.present) families.push('string-table-obfuscation');
   if (bundles.browserify) families.push('browserify-bundle');
-  // the outermost bundler first: a bundle wrapped by esbuild is esbuild's output that holds a bundle
-  if (bundles.esbuild) families.push('esbuild-bundle');
+  // the outermost bundler first: a bundle inside module wrappers is a file of wrapped modules
+  // that holds a bundle. (Until v1.10.1 the family was "esbuild-bundle", and the file was called
+  // esbuild's whatever wrote it — bun builds read as esbuild's, and so did a webpack bundle with
+  // an esbuild-made dependency among its first 8 KB)
+  if (bundles.wrappers) families.push('wrapped-module-bundle');
   if (bundles.webpack && bundles.webpack.bundles_in_file === 1) families.push('webpack-bundle');
   else if (bundles.webpack) families.push('several-webpack-bundles');
   if (bundles.webpack_chunk) families.push('webpack-chunk');
@@ -861,16 +934,19 @@ function inspect(rawCode) {
   // unbundle.js makes one tree that runs like its inputs: a bundle whose modules are all in the
   // file; a bundle together with the chunk files it loads (they have to be passed with it); a
   // chunk file on its own, to read. Not several bundles in one file: bundles that were bundled
-  // again, by esbuild or rollup, are not one tree's worth
+  // again, inside another bundler's wrappers, are not one tree's worth
   // a tool that would be the next one, and why it is not for this file
   const notOffered = [];
   const several = bundles.webpack && bundles.webpack.bundles_in_file > 1;
+  // the tool that wrote the wrappers is named where a marker of it was seen, and otherwise the
+  // wrappers are "esbuild-style": esbuild's helpers, which bun and rolldown write as well
+  const wrapperOf = wrapperOwner(bundles.wrappers);
   if (several) {
-    notOffered.push({ script: 'scripts/unbundle.js', why: `${bundles.webpack.bundles_in_file} webpack bundles stand in this one file — bundles that were bundled again (${bundles.esbuild ? 'by esbuild' : 'by another bundler'}). unbundle.js cuts a file with one bundle; these are cut one at a time nowhere yet` });
+    notOffered.push({ script: 'scripts/unbundle.js', why: `${bundles.webpack.bundles_in_file} webpack bundles stand in this one file — bundles that were bundled again (${bundles.wrappers ? `inside ${wrapperOf} module wrappers` : 'by another bundler'}). unbundle.js cuts a file with one bundle; these are cut one at a time nowhere yet` });
   }
   if (bundles.browserify) nextTools.push({ script: 'scripts/unbundle.js', why: 'browserify module map → one file per module, a runnable tree' });
   // (the space before the parenthesis was missing until v1.10.0: "a runnable treeinside esbuild's…")
-  const wrapped = bundles.esbuild ? ' (inside esbuild\'s wrapper, which the tree keeps)' : '';
+  const wrapped = bundles.wrappers ? ` (inside ${wrapperOf} module wrappers, which the tree keeps)` : '';
   if (!several && bundles.webpack && !bundles.webpack.chunk_loading) {
     nextTools.push({ script: 'scripts/unbundle.js', why: `webpack module map → one file per module, a runnable tree${wrapped}` });
   } else if (!several && bundles.webpack) {
@@ -898,7 +974,9 @@ function inspect(rawCode) {
       webpack: bundles.webpack || null,
       // several webpack bundles in one file: bundles that were bundled again
       bundles_in_file: bundles.webpack ? bundles.webpack.bundles_in_file : 0,
-      esbuild: bundles.esbuild || null,
+      // the module wrappers around everything, when they are the first code of the file: who
+      // wrote them as far as a marker says (`written_by`, `written_by_basis`)
+      wrappers: bundles.wrappers || null,
       webpack_chunk: bundles.webpack_chunk || null,
       browserify: bundles.browserify || null,
       control_flow: controlFlow ? { flattened_pieces: flattenedPieces, while_switch_dispatchers: legacySwitch, continue_labels: continueLabels, dispatch_objects: dispatchers } : null,
@@ -942,7 +1020,7 @@ module.exports = {
   inspect, unescapeForMatching, tokenAt, skipToken, skipTemplate, skipQuoted, regexAllowed, endOf, splitMembers, stripComments, blankComments, unwrapParens,
   classifyMember, paramsOf, factoryMaps, webpackBootstrap, webpackChunkFile, detectBundles, detectStringTable, stringTableStatus,
   memberRanges, KEY, IDENT, STR, MODULE_ID, unquote, chunkId, enclosingBlock, argumentLiteralOf, outsideMaps,
-  classicShell, classicUnpack,
+  classicShell, classicUnpack, wrapperOwner,
 };
 
 if (require.main === module) {
@@ -952,7 +1030,8 @@ if (require.main === module) {
   }
   let raw;
   try {
-    raw = fs.readFileSync(file, 'utf8');
+    // a file that is not text is not a program: refused like one that is not there (until v1.10.1 it was "unknown")
+    raw = textFile(file, 'the input');
   } catch (err) {
     console.error(`inspect_obfuscation_family: cannot read ${file} — ${err.message}`);
     process.exit(2);

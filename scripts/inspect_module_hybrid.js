@@ -4,6 +4,7 @@ const fs = require('fs');
 
 const USAGE = 'Usage: inspect_module_hybrid.js <page.html-or-module.js>';
 const { help, usage } = require('./lib/usage');
+const { textFile } = require('./lib/input');
 help(USAGE);
 
 if (process.argv.length < 3) {
@@ -11,7 +12,7 @@ if (process.argv.length < 3) {
 }
 
 const file = process.argv[2];
-const text = fs.readFileSync(file, 'utf8');
+const text = textFile(file);
 const isHtml = /<html/i.test(text) || /<script/i.test(text);
 
 function uniq(items) {

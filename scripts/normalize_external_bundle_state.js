@@ -5,6 +5,7 @@ const path = require('path');
 
 const USAGE = 'Usage: normalize_external_bundle_state.js --bundle-dir <dir>';
 const { help, usage: printUsage } = require('./lib/usage');
+const { inputDir } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -21,6 +22,8 @@ for (let i = 0; i < args.length; i += 1) {
     usage();
   }
 }
+inputDir(bundleDir, 'the bundle directory (--bundle-dir)');
+
 if (!bundleDir) usage();
 
 function readJson(name, fallback = {}) {

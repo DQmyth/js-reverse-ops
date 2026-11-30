@@ -5,6 +5,7 @@ const path = require('path');
 
 const USAGE = 'Usage: init_external_sample.js --id <sample-id> [--manifest <external-corpus-manifest.json>] [--output-root <dir>]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { jsonFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -38,7 +39,7 @@ for (let i = 0; i < args.length; i += 1) {
 
 if (!options.id) usage();
 
-const manifest = JSON.parse(fs.readFileSync(options.manifest, 'utf8'));
+const manifest = jsonFile(options.manifest);
 const sample = (manifest.samples || []).find((item) => item.id === options.id);
 if (!sample) {
   console.error(`Sample not found: ${options.id}`);
@@ -46,7 +47,7 @@ if (!sample) {
 }
 
 const templatePath = path.resolve(__dirname, '..', 'assets', 'reverse-task-template.json');
-const template = JSON.parse(fs.readFileSync(templatePath, 'utf8'));
+const template = jsonFile(templatePath);
 const outputDir = path.join(options.outputRoot, options.id);
 
 function ensureDir(dir) {

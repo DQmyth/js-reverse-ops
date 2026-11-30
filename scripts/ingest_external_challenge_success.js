@@ -5,6 +5,7 @@ const path = require('path');
 
 const USAGE = 'Usage: ingest_external_challenge_success.js --bundle-dir <dir> --success-json <file> [--success-json <file> ...]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { inputDir, isFile, outputFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -31,8 +32,13 @@ for (let i = 0; i < args.length; i += 1) {
     usage();
   }
 }
+inputDir(options.bundleDir, 'the bundle directory (--bundle-dir)');
+
 
 if (!options.bundleDir || options.successJsons.length === 0) usage();
+
+// a record that is not a file (not there, a directory) is said, not a stack trace from the copy (v1.10.1)
+options.successJsons.forEach((file) => isFile(file, 'a success record (--success-json)'));
 
 function ensureDir(dir) {
   fs.mkdirSync(dir, { recursive: true });
@@ -41,6 +47,7 @@ function readJson(filePath, fallback = {}) {
   return fs.existsSync(filePath) ? JSON.parse(fs.readFileSync(filePath, 'utf8')) : fallback;
 }
 function writeJson(filePath, data) {
+  outputFile(filePath);
   fs.writeFileSync(filePath, `${JSON.stringify(data, null, 2)}\n`, 'utf8');
 }
 function appendUnique(list, value) {

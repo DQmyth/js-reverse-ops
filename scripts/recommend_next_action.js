@@ -13,6 +13,7 @@ const USAGE = [
     'Reads a playbook run directory and recommends the next smallest operator command.',
   ].join('\n');
 const { help, usage: printUsage } = require('./lib/usage');
+const { inputDir } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -96,6 +97,8 @@ function hasRisk(riskSummary, id) {
 
 function buildRecommendation(args) {
   const runDir = resolveRepoPath(args.runDir);
+// a run directory that is not there is said: a next action was recommended for one (until v1.10.1)
+inputDir(runDir, 'the run directory');
   const playbookRun = readJsonIfExists(path.join(runDir, 'playbook-run.json'));
   const evidence = readJsonIfExists(path.join(runDir, 'evidence.json'));
   const replayStatus = readJsonIfExists(path.join(runDir, 'replay-status.json'));

@@ -28,6 +28,7 @@ const { createRequire } = require('module');
 
 const USAGE = 'Usage: trace_script_evidence.js [--strict]   (--strict: exit 1 when this environment cannot produce complete evidence)';
 const { help } = require('./lib/usage');
+const { outputFile, textFile } = require('./lib/input');
 help(USAGE);
 
 const root = path.join(__dirname, '..');
@@ -100,6 +101,10 @@ function scriptOf(record) {
 const HELP_ONLY = new Set(['--help', '-h']);
 const namedScript = (arg) => { const hit = SCRIPT_FILE.exec(arg || ''); return hit && scriptNames.has(hit[1]); };
 function startKind(record) {
+  // a probe with input that is not there (v1.10.1): the start says that the script refuses, not
+  // what it does — kept with the usages, or the sweep alone would have moved 92 scripts from
+  // "usage only" to "input not from a tool" without one of them doing its work
+  if (record.probe) return 'usage';
   const args = record.args || [];
   if (record.kind === 'spawn' && (args[0] === '--check' || args[0] === '-n' || args.includes('py_compile'))) return 'check';
   // a script require()d while another was started only for its usage: part of that start
@@ -121,7 +126,7 @@ for (const test of tests) {
   });
   if (r.status !== 0) { failed.push({ test, status: r.status, signal: r.signal || null }); continue; }
   if (!fs.existsSync(log)) continue;
-  for (const line of fs.readFileSync(log, 'utf8').split('\n')) {
+  for (const line of textFile(log).split('\n')) {
     if (!line) continue;
     let record;
     try { record = JSON.parse(line); } catch (_err) { continue; }
@@ -174,5 +179,6 @@ if (failed.length) {
   for (const f of failed) console.error(`  ${f.test} (exit ${f.status}${f.signal ? ', ' + f.signal : ''})`);
   process.exit(1);
 }
+outputFile(OUT);
 fs.writeFileSync(OUT, `${JSON.stringify(document, null, 2)}\n`);
 console.error(`trace_script_evidence: ${tests.length}/${tests.length} test files passed; scripts: ${tiers['real-sample'].length} real-sample, ${tiers['input-not-from-a-tool'].length} input-not-from-a-tool, ${tiers['usage-only'].length} usage-only, ${tiers.untested.length} untested → assets/script-evidence.json`);

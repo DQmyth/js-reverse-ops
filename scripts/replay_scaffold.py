@@ -5,6 +5,22 @@ import json
 import sys
 from pathlib import Path
 
+def read_json(path):
+    """the JSON of a file — or one line on stderr and exit 2, never a traceback (scripts/lib/input.js for the JavaScript)"""
+    name = Path(sys.argv[0]).name
+    try:
+        return json.loads(Path(path).read_text(encoding='utf-8'))
+    except UnicodeDecodeError:
+        sys.stderr.write('%s: cannot read %s — it is not a text file\n' % (name, path))
+        sys.exit(2)
+    except OSError as err:
+        reason = 'it does not exist' if isinstance(err, FileNotFoundError) else err.strerror or str(err)
+        sys.stderr.write('%s: cannot read %s — %s\n' % (name, path, reason))
+        sys.exit(2)
+    except json.JSONDecodeError as err:
+        sys.stderr.write('%s: cannot read %s — it is not JSON (%s)\n' % (name, path, err))
+        sys.exit(2)
+
 USAGE = 'Usage: replay_scaffold.py <evidence.json> <output.py>'
 # `--help` anywhere on the line: the usage on stdout, exit 0, and nothing else runs — as every
 # script of this collection answers (scripts/lib/usage.js for the JavaScript ones)
@@ -16,7 +32,6 @@ TEMPLATE = '''import json
 import time
 import hashlib
 import requests
-
 
 class ReverseReplay:
     def __init__(self, base_url):
@@ -66,7 +81,7 @@ def main():
         print(USAGE, file=sys.stderr)
         return 1
 
-    evidence = json.loads(Path(sys.argv[1]).read_text(encoding='utf-8'))
+    evidence = read_json(sys.argv[1])
     output = Path(sys.argv[2])
 
     base_url = evidence.get('base_url', 'https://example.com')

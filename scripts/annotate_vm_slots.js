@@ -4,6 +4,7 @@ const fs = require('fs');
 
 const USAGE = 'Usage: annotate_vm_slots.js <labeled.js> <slot-simulation.json> [--output <annotated.js>]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { jsonFile, outputFile, textFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -22,8 +23,8 @@ for (let i = 2; i < args.length; i += 1) {
   else usage();
 }
 
-const source = fs.readFileSync(sourcePath, 'utf8');
-const slotData = JSON.parse(fs.readFileSync(slotPath, 'utf8'));
+const source = textFile(sourcePath);
+const slotData = jsonFile(slotPath);
 const slotState = slotData.slot_state || [];
 
 let annotated = source;
@@ -47,6 +48,7 @@ const header = [
 const result = `${header}${annotated}`;
 
 if (outputPath) {
+  outputFile(outputPath);
   fs.writeFileSync(outputPath, result);
   process.stdout.write(`${JSON.stringify({ source: sourcePath, slots: slotState.length, output: outputPath }, null, 2)}\n`);
 } else {

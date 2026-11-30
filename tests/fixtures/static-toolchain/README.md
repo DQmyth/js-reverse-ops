@@ -87,20 +87,30 @@ that webpack and terser keep all of it.
 `tests/unit/run-ast-pipeline.test.js` cleans both and holds the result to the same line of output.
 The parser behind that tool read up to ES2019 until v1.9.4 and refused both.
 
-## Another bundler around bundles
+## Module wrappers around modules — and inside another bundler's bundle
 
-`esbuild/`. The sources are three entries in `esbuild/src/` that reach files of this collection
-through relative paths: one webpack 4 bundle, two of them, a plain module. `esbuild/build.js`
-rebuilds the outputs (esbuild is not a dependency of this package).
+`esbuild/`. A module under a start-once wrapper helper (`__commonJS(…)`, `__esm(…)`) is esbuild's
+layout, and `bun build` writes the same helpers — with the same bodies, once minified. The
+inspector's family is named for the layout (`wrapped-module-bundle`, v1.10.1), and it names the
+tool only where a marker of the tool is seen (`details.wrappers.written_by`). The sources are
+entries in `esbuild/src/`: three reach files of this collection that other tools built (one
+webpack 4 bundle, two of them, a plain module), one is an ES-module entry with a lazily started
+module, three make up a small library that needs a CommonJS file. `esbuild/build.js` rebuilds
+most outputs; `esbuild/build-dependency.js` builds that library and wraps it in two webpack
+bundles. Neither esbuild nor webpack is a dependency of this package.
 
 | File | Built by | What it shows |
 |---|---|---|
-| `esbuild/esbuild-plain.cjs.js` | esbuild 0.27.2, `bundle`, format `cjs`, not minified | plain esbuild output; its runtime helper `__commonJS` names the bundler |
-| `esbuild/esbuild-plain.iife.min.js` | esbuild 0.27.2, format `iife`, minified | minified, esbuild renames its helpers: nothing names the bundler by name — the inspector knows it by the shape of their bodies (v1.10.0; until then `unknown`) |
-| `esbuild/esbuild-around-one-bundle.js` | esbuild 0.27.2, format `cjs` | one bundle inside a wrapper: esbuild named first, the bundle second. The unbundler cuts the bundle; the wrapper stays in `runtime.js` |
+| `esbuild/esbuild-plain.cjs.js` | esbuild 0.27.2, `bundle`, format `cjs`, not minified | plain esbuild output: its runtime helpers keep their names, and the call inside `__commonJS` is one esbuild alone writes — the inspector names the writer |
+| `esbuild/esbuild-plain.iife.min.js` | esbuild 0.27.2, format `iife`, minified | minified, esbuild renames its helpers: nothing names the bundler — the inspector knows the layout by the shape of their bodies (v1.10.0; until then `unknown`), and who wrote it is "not known": minified, `bun build` writes the same bodies (v1.10.1) |
+| `esbuild/esbuild-esm-lazy.cjs.js` | esbuild 0.27.2, `src/esm-entry.mjs`, format `cjs`, not minified | ES-module sources, one module started lazily: an `__esm` wrapper by name, with esbuild's own call in its body (v1.10.1) |
+| `esbuild/esbuild-esm-lazy.cjs.min.js` | the same, minified | known by the shape of `__esm`; no `__commonJS` in the file (v1.10.1: no fixture had the shape before, and it matched nothing in the inspector) |
+| `esbuild/esbuild-around-one-bundle.js` | esbuild 0.27.2, format `cjs` | one bundle inside a wrapper: the wrapped modules first, the bundle second. The unbundler cuts the bundle; the wrapper stays in `runtime.js` |
 | `esbuild/esbuild-around-one-bundle.mjs` | esbuild 0.27.2, format `esm` | the same written as an ES module (`import { createRequire }` at the top): the tree is `runtime.mjs` |
-| `esbuild/esbuild-around-one-bundle.min.js` | esbuild 0.27.2, format `cjs`, minified | one bundle inside a wrapper whose helpers are renamed: esbuild is known by the shape of its helpers, the bundle found as before, and the unbundler cuts it the same way |
+| `esbuild/esbuild-around-one-bundle.min.js` | esbuild 0.27.2, format `cjs`, minified | one bundle inside a wrapper whose helpers are renamed: the layout is known by the shape of the helpers, the bundle found as before, and the unbundler cuts it the same way |
 | `esbuild/esbuild-around-two-bundles.js` | esbuild 0.27.2, format `cjs` | two bundles in one file: `several-webpack-bundles`. The unbundler refuses it |
+| `esbuild/dep.plain.cjs.js`, `esbuild/dep.min.cjs.js` | esbuild 0.27.2, `src/dep.mjs`, format `cjs`, not minified and minified | a dependency as packages ship it: an ES module that needs a CommonJS one |
+| `esbuild/webpack-5.esbuild-dependency.development.js`, `esbuild/webpack-5.esbuild-dependency.production.js` | webpack 5.113.0 around that dependency (`esbuild/build-dependency.js`), development and production | how such code usually arrives: inside an application's webpack bundle, the helpers within webpack's module map in the first 8 KB. A webpack bundle, **not** a file of wrapped modules — the inspector read both as wrapped-module files until v1.10.1 (by the names of the helpers since v1.9.3, by their shape since v1.10.0) |
 
 ## What is real here and what is not
 
@@ -115,12 +125,16 @@ rebuilds the outputs (esbuild is not a dependency of this package).
   small. The one bundle in the suite that nobody here built is a package dependency:
   `tests/unit/unbundle.test.js` cuts esprima's own distribution file, as installed. Files ten
   times larger from installed packages were read by hand in the reviews — a 1.7 MB UMD webpack
-  bundle, a 3.2 MB ES module that esbuild built around a webpack bundle, a 526 KB file of four
-  webpack bundles in esbuild wrappers — and what they showed became the fixtures above.
+  bundle, a 3.2 MB ES module that `bun build` wrapped around a webpack bundle (read as esbuild's
+  until v1.10.1), a 526 KB file of four webpack bundles in esbuild's wrappers — and what they
+  showed became the fixtures above.
 - No sample of: a site-sized build (hundreds of chunks), non-ASCII module ids, source maps, CSS or
   worker chunks, webpack `target: node` chunk loading, webpack `devtool: eval` output (factories in
   `eval(…)`), a chunk file holding `[factory, deps]` pairs, a chunk file registering several
-  chunk ids, parcel or rollup output, a minified esbuild bundle around two webpack bundles.
+  chunk ids, parcel or rollup output, a minified esbuild bundle around two webpack bundles, a
+  build of `bun build` itself (its helpers are read in one installed bundle; the bun-shaped file
+  of the inspector's test is hand-written after it), a webpack 4 bundle around an esbuild-made
+  dependency (built, and read right, for v1.10.1; not kept).
 
 ## How it grew
 
@@ -155,6 +169,17 @@ Each review built what had been claimed without a sample, and kept what broke:
   where esbuild writes them (first in the file) — a webpack bundle that holds esbuild-made code
   deep inside it is not taken for esbuild's. On the way: a file that is one long line after a
   `#!` line was read in time quadratic in the length of that line (140 KB took two minutes).
+- **v1.10.1 — a bundler's helpers inside another bundler's bundle; and whose helpers they are.**
+  The inspector's header said a webpack bundle with a dependency esbuild bundled in its first 8 KB
+  "was not seen". Five were built for this release (webpack 4.47 and 5.113, production and
+  development), and all five read as files of wrapped modules. Two are kept
+  (`webpack-5.esbuild-dependency.*.js`, with the dependency they wrap, `dep.*.cjs.js`). Then it
+  came out that the family was called esbuild's for any file carrying the helpers: a 3.2 MB bundle
+  whose package.json builds it with `bun build` read as esbuild's. The family is named for the
+  layout now, and the writer only by a marker of the tool. On the way: the shape of `__esm` was in
+  no writing of esbuild (written from the unminified body; minified, the body is another one),
+  and an output of ES modules alone with one started lazily read `unknown`
+  (`esbuild-esm-lazy.*.js`).
 
 ## Regenerating
 
@@ -181,6 +206,7 @@ browserify src/entry.js -o browserify-17.js
 terser src/lib.js -c -m -o terser-5.minified.js
 node tests/helpers/packer.js src/lib.js packer-62.js
 node esbuild/build.js <path to an installed esbuild package>
+node esbuild/build-dependency.js <path to an installed esbuild package> <path to an installed webpack 5>
 ```
 
 The configs set `context: __dirname`, so the sources resolve relative to the config — whatever

@@ -12,6 +12,7 @@ const USAGE = [
     'Generates sanitized Node and Python replay clients from an accepted replay record.',
   ].join('\n');
 const { help, usage: printUsage } = require('./lib/usage');
+const { jsonFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -58,7 +59,7 @@ function resolveRepoPath(value) {
 }
 
 function readJson(file) {
-  return JSON.parse(fs.readFileSync(resolveRepoPath(file), 'utf8'));
+  return jsonFile(resolveRepoPath(file));
 }
 
 function ensureDir(dir) {

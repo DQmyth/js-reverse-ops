@@ -6,6 +6,7 @@ const path = require('path');
 
 const USAGE = 'Usage: analyze_external_static.js --sample-dir <dir> --bundle-dir <dir> [--source-root <dir>]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { jsonFile, outputFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -51,14 +52,16 @@ function ensureDir(dir) {
 
 function readJson(filePath, fallback = null) {
   if (!fs.existsSync(filePath)) return fallback;
-  return JSON.parse(fs.readFileSync(filePath, 'utf8'));
+  return jsonFile(filePath);
 }
 
 function writeJson(filePath, data) {
+  outputFile(filePath);
   fs.writeFileSync(filePath, `${JSON.stringify(data, null, 2)}\n`, 'utf8');
 }
 
 function writeText(filePath, content) {
+  outputFile(filePath);
   fs.writeFileSync(filePath, `${content}\n`, 'utf8');
 }
 

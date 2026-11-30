@@ -5,6 +5,7 @@ const path = require('path');
 
 const USAGE = 'Usage: ingest_local_harness_result.js --bundle-dir <dir> --result-json <file>';
 const { help, usage: printUsage } = require('./lib/usage');
+const { inputDir, isFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -31,8 +32,13 @@ for (let i = 0; i < args.length; i += 1) {
     usage();
   }
 }
+inputDir(options.bundleDir, 'the bundle directory (--bundle-dir)');
+
 
 if (!options.bundleDir || !options.resultJson) usage();
+
+// a result that is not a file (not there, a directory) is said, not a stack trace from the copy (v1.10.1)
+isFile(options.resultJson, 'the result record (--result-json)');
 
 const ingestScript = path.resolve(__dirname, 'ingest_external_challenge_success.js');
 const result = childProcess.spawnSync(

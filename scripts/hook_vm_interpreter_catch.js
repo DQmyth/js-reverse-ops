@@ -17,6 +17,7 @@ const fs = require('fs');
 
 const USAGE = 'usage: hook_vm_interpreter_catch.js <input.js> --output <out.js> [--log-global __VMERR] [--pattern <exact>] [--replacement <uses {LOG}>]';
 const { help, usage } = require('./lib/usage');
+const { outputFile, textFile } = require('./lib/input');
 help(USAGE);
 
 function main() {
@@ -28,7 +29,7 @@ function main() {
   if (!input || !output) {
     usage(USAGE, 2)
   }
-  let src = fs.readFileSync(input, 'utf8');
+  let src = textFile(input);
   let pattern = get('--pattern', null);
   let replacement = get('--replacement', null);
   // canonical variant, then fast fallback across bracket shapes
@@ -49,6 +50,7 @@ function main() {
     process.exit(1);
   }
   src = src.split(hit.p).join(hit.r.r(logGlobal));
+  outputFile(output);
   fs.writeFileSync(output, src);
   const count = 1;
   console.error(`patched: ${count} catch site(s) now log to globalThis.${logGlobal}`);

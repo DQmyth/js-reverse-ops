@@ -6,6 +6,7 @@ const path = require('path');
 
 const USAGE = 'Usage: scaffold_form_obfuscation_replay.js --source-html <page.html> --page-contract <page-contract.json> --bundle-dir <dir>';
 const { help, usage: printUsage } = require('./lib/usage');
+const { jsonFile, textFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -39,8 +40,8 @@ for (let i = 0; i < args.length; i += 1) {
 
 if (!options.sourceHtml || !options.pageContract || !options.bundleDir) usage();
 
-const html = fs.readFileSync(options.sourceHtml, 'utf8');
-const contract = JSON.parse(fs.readFileSync(options.pageContract, 'utf8'));
+const html = textFile(options.sourceHtml);
+const contract = jsonFile(options.pageContract);
 const bundleDir = options.bundleDir;
 
 function readJson(name, fallback = {}) {

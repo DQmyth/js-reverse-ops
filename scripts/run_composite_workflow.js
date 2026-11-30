@@ -7,6 +7,7 @@ const { spawnSync } = require('child_process');
 
 const USAGE = 'Usage: run_composite_workflow.js [--bundle-dir <dir>] [--target <text>] [--output-dir <dir>] [--context-json <file>] [--allow-mutating-page-state] [--auto-local]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { outputFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -56,6 +57,7 @@ function readJsonIfExists(filePath, fallback = null) {
 }
 
 function writeJson(filePath, data) {
+  outputFile(filePath);
   fs.writeFileSync(filePath, `${JSON.stringify(data, null, 2)}\n`, 'utf8');
 }
 
@@ -745,6 +747,7 @@ const mcpExecutionGuideMdPath = path.join(outDir, 'workflow-mcp-execution-guide.
 const mcpExecutionTemplatePath = path.join(outDir, 'workflow-mcp-execution-template.json');
 const archivalPackageJsonPath = path.join(outDir, 'archival-evidence-package.json');
 const archivalPackageMdPath = path.join(outDir, 'archival-evidence-package.md');
+outputFile(runJsonPath);
 fs.writeFileSync(runJsonPath, JSON.stringify(runResult, null, 2) + '\n', 'utf8');
 fs.writeFileSync(actionListPath, JSON.stringify({
   generated_at: runResult.generated_at,
@@ -754,6 +757,7 @@ fs.writeFileSync(actionListPath, JSON.stringify({
   auto_local: options.autoLocal,
   actions: runResult.action_list,
 }, null, 2) + '\n', 'utf8');
+outputFile(mcpBatchPath);
 fs.writeFileSync(mcpBatchPath, JSON.stringify(buildMcpBatch(runResult.action_list), null, 2) + '\n', 'utf8');
 const contextArgs = [];
 if (bundleDir) contextArgs.push('--bundle-dir', bundleDir);
@@ -901,6 +905,7 @@ const md = [
   `- steps: ${mcpExecutionGuide.steps.length}`,
   '',
 ].join('\n');
+outputFile(runMdPath);
 fs.writeFileSync(runMdPath, md + '\n', 'utf8');
 
 console.log(JSON.stringify({

@@ -6,6 +6,7 @@ const path = require('path');
 
 const USAGE = 'Usage: select_executable_mcp_actions.js <workflow-mcp-batch.json> [--context-json <file>] [--output <file>] [--allow-mutating-page-state]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { jsonFile, outputFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -42,7 +43,7 @@ for (let i = 0; i < args.length; i += 1) {
 if (!options.batchJson) usage();
 
 function readJson(filePath) {
-  return JSON.parse(fs.readFileSync(filePath, 'utf8'));
+  return jsonFile(filePath);
 }
 
 function hasPlaceholder(value) {
@@ -153,6 +154,7 @@ const result = {
 };
 
 if (options.output) {
+  outputFile(options.output);
   fs.writeFileSync(options.output, JSON.stringify(result, null, 2) + '\n', 'utf8');
 }
 

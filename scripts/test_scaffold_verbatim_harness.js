@@ -9,9 +9,17 @@ const { execFileSync } = require('child_process');
 
 const USAGE = 'Usage: test_scaffold_verbatim_harness.js   (takes no options) — checks every harness variant that scripts/scaffold_verbatim_harness.js generates';
 const { help } = require('./lib/usage');
+const { textFile } = require('./lib/input');
 help(USAGE);
 
 const script = path.join(__dirname, 'scaffold_verbatim_harness.js');
+// that script is not in every copy of the bundle: the public export leaves it out, and this test
+// stacked on its absence there — with anything on the command line (v1.10.1, found by the test
+// that asks every script with a path that is not there)
+if (!fs.existsSync(script)) {
+  console.error(`test_scaffold_verbatim_harness: ${path.relative(path.join(__dirname, '..'), script)} is not in this copy of the bundle — the public export leaves it out, and there is nothing here to test`);
+  process.exit(2);
+}
 // the session-cookie name and the site name a harness must not carry: the workspace's own, from
 // the private helper where there is one; placeholders elsewhere. Until v1.9.9 both were written
 // here in pieces — which told every reader what they were meant to hide
@@ -52,7 +60,7 @@ const RULES = {
 for (const v of VARIANTS) {
   execFileSync('node', [script, ...v.args, '--output-dir', path.join(tmp, v.out)], { stdio: 'pipe' });
   const file = path.join(tmp, v.out, 'collect.js');
-  const src = fs.readFileSync(file, 'utf8');
+  const src = textFile(file);
 
   // 1. generated collector must compile
   try { execFileSync('node', ['--check', file], { stdio: 'pipe' }); check(`${v.out} compiles`, true); }

@@ -4,6 +4,7 @@ const fs = require('fs');
 
 const USAGE = 'Usage: extract_tail_contract.js <input.js> [--tail N] [--output result.json]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { outputFile, textFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -17,7 +18,7 @@ const tailSize = tailIndex !== -1 ? Number(process.argv[tailIndex + 1] || '12000
 const outIndex = process.argv.indexOf('--output');
 const outPath = outIndex !== -1 ? process.argv[outIndex + 1] : null;
 
-const code = fs.readFileSync(inputPath, 'utf8');
+const code = textFile(inputPath);
 const tail = code.slice(Math.max(0, code.length - tailSize));
 
 function uniq(items) {
@@ -192,6 +193,7 @@ const result = {
 
 const json = JSON.stringify(result, null, 2);
 if (outPath) {
+  outputFile(outPath);
   fs.writeFileSync(outPath, json + '\n', 'utf8');
 } else {
   console.log(json);

@@ -4,6 +4,7 @@ const fs = require('fs');
 
 const USAGE = 'Usage: execute_adapter_branches.js <slot-simulation.json> <adapter-contract.json> [--runtime <default-receiver-runtime.json>] [--output <result.json>]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { jsonFile, outputFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -24,9 +25,9 @@ for (let i = 2; i < args.length; i += 1) {
   else usage();
 }
 
-const slots = JSON.parse(fs.readFileSync(slotPath, 'utf8'));
-const adapter = JSON.parse(fs.readFileSync(adapterPath, 'utf8'));
-const runtime = runtimePath ? JSON.parse(fs.readFileSync(runtimePath, 'utf8')) : null;
+const slots = jsonFile(slotPath);
+const adapter = jsonFile(adapterPath);
+const runtime = runtimePath ? jsonFile(runtimePath) : null;
 const runtimeSamples = runtime
   ? (runtime.default_branch_samples || (runtime.default_branch_capture ? [runtime.default_branch_capture] : []))
   : [];
@@ -122,5 +123,8 @@ const result = {
   ]
 };
 
-if (outputPath) fs.writeFileSync(outputPath, `${JSON.stringify(result, null, 2)}\n`);
+if (outputPath) {
+  outputFile(outputPath);
+  fs.writeFileSync(outputPath, `${JSON.stringify(result, null, 2)}\n`);
+}
 console.log(JSON.stringify(result, null, 2));

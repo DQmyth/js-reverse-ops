@@ -6,6 +6,7 @@ const { extractIocsFromFile } = require('./lib/ioc');
 
 const USAGE = 'Usage: classify_reverse_pattern.js <file-or-page>';
 const { help, usage } = require('./lib/usage');
+const { textFile } = require('./lib/input');
 help(USAGE);
 
 if (process.argv.length < 3) {
@@ -13,7 +14,7 @@ if (process.argv.length < 3) {
 }
 
 const target = process.argv[2];
-const text = fs.readFileSync(target, 'utf8');
+const text = textFile(target);
 const ext = path.extname(target).toLowerCase();
 const isHtml = ext === '.html' || /<html/i.test(text);
 

@@ -7,11 +7,12 @@ const path = require('path');
 
 const USAGE = 'usage: detect_obfuscation_family.js <file> [--json]';
 const { help, usage } = require('./lib/usage');
+const { textFile } = require('./lib/input');
 help(USAGE);
 
 const file = process.argv[2];
 if (!file) { usage(USAGE, 2); }
-const src = fs.readFileSync(file, 'utf8');
+const src = textFile(file);
 const lib = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'obfuscation-family-signatures.json'), 'utf8'));
 const hits = [];
 for (const fam of lib.families) {

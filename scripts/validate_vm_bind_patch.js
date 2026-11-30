@@ -5,6 +5,7 @@ const vm = require('vm');
 
 const USAGE = 'Usage: validate_vm_bind_patch.js <input.js-or-graph.json> [--output <result.json>]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { jsonFile, outputFile, textFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -24,7 +25,7 @@ for (let i = 1; i < args.length; i += 1) {
 
 function resolveTarget(inputPath) {
   if (!inputPath.endsWith('.json')) return inputPath;
-  const data = JSON.parse(fs.readFileSync(inputPath, 'utf8'));
+  const data = jsonFile(inputPath);
   const top = (data.likely_request_modules || [])[0];
   if (!top) throw new Error('No likely_request_modules found in graph JSON');
   return top.node;
@@ -37,7 +38,7 @@ function excerptAround(text, idx, radius = 180) {
 }
 
 const target = resolveTarget(input);
-const code = fs.readFileSync(target, 'utf8');
+const code = textFile(target);
 const marker = 'eval(function(';
 const idx = code.indexOf(marker);
 
@@ -128,5 +129,8 @@ const result = {
   ]
 };
 
-if (outputPath) fs.writeFileSync(outputPath, `${JSON.stringify(result, null, 2)}\n`);
+if (outputPath) {
+  outputFile(outputPath);
+  fs.writeFileSync(outputPath, `${JSON.stringify(result, null, 2)}\n`);
+}
 console.log(JSON.stringify(result, null, 2));

@@ -9,6 +9,7 @@ const profilesPath = path.join(rootDir, 'assets/anti-detection-profiles.json');
 
 const USAGE = 'Usage: select_anti_detection_profile.js --symptoms <text> [--json]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { jsonFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -29,7 +30,7 @@ for (let index = 0; index < args.length; index += 1) {
 }
 if (!options.symptoms) usage();
 
-const db = JSON.parse(fs.readFileSync(profilesPath, 'utf8'));
+const db = jsonFile(profilesPath);
 const profiles = db.profiles || [];
 
 const SIGNALS = [

@@ -14,6 +14,7 @@ const { connect, getJson, pickTarget } = require('./cdp_minibrowser.js');
 
 const USAGE = 'usage: session_snapshot.js dump|restore|list --label <name> [--target substr]';
 const { help, usage } = require('./lib/usage');
+const { jsonFile, outputFile } = require('./lib/input');
 help(USAGE);
 
 const SNAP_DIR = path.join(__dirname, '..', 'session-snapshots');
@@ -41,6 +42,7 @@ async function dump() {
   });
   fs.mkdirSync(SNAP_DIR, { recursive: true });
   const file = path.join(SNAP_DIR, `${label}.json`);
+  outputFile(file);
   fs.writeFileSync(file, JSON.stringify(snap, null, 2) + '\n');
   console.log(JSON.stringify({ dumped: file, cookies: snap.cookies.length, lsKeys: Object.keys(snap.localStorage).length, ssKeys: Object.keys(snap.sessionStorage).length }));
 }
@@ -50,7 +52,7 @@ async function restore() {
   if (!label) { console.error('--label required'); process.exit(2); }
   const file = path.join(SNAP_DIR, `${label}.json`);
   if (!fs.existsSync(file)) { console.error('no snapshot:', file); process.exit(1); }
-  const snap = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const snap = jsonFile(file);
   const r = await withPage(async (cdp) => {
     let restored = 0;
     for (const c of snap.cookies || []) {

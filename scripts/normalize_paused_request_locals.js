@@ -5,6 +5,7 @@ const path = require('path');
 
 const USAGE = 'Usage: normalize_paused_request_locals.js <raw-paused-frame.json> [--request-var-capture <capture-template.json>] [--output <paused-frame-locals.json>]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { jsonFile, outputFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -22,7 +23,7 @@ for (let i = 1; i < args.length; i += 1) {
   else usage();
 }
 
-const raw = JSON.parse(fs.readFileSync(inputPath, 'utf8'));
+const raw = jsonFile(inputPath);
 const requestVarCapture = requestVarCapturePath && fs.existsSync(requestVarCapturePath)
   ? JSON.parse(fs.readFileSync(requestVarCapturePath, 'utf8'))
   : null;
@@ -125,5 +126,8 @@ const result = {
 };
 
 const json = JSON.stringify(result, null, 2);
-if (outputPath) fs.writeFileSync(outputPath, `${json}\n`, 'utf8');
+if (outputPath) {
+  outputFile(outputPath);
+  fs.writeFileSync(outputPath, `${json}\n`, 'utf8');
+}
 console.log(json);

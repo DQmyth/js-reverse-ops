@@ -5,6 +5,7 @@ const path = require('path');
 
 const USAGE = 'Usage: reconcile_external_replay_verification.js --bundle-dir <dir> [--compare-json <file>]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { outputFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -39,6 +40,7 @@ function readJson(filePath, fallback = {}) {
 }
 
 function writeJson(filePath, data) {
+  outputFile(filePath);
   fs.writeFileSync(filePath, `${JSON.stringify(data, null, 2)}\n`, 'utf8');
 }
 

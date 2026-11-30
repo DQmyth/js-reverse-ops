@@ -5,6 +5,7 @@ const path = require('path');
 
 const USAGE = 'Usage: ingest_external_source_snapshot.js --sample-dir <dir> --source-path <path> [--source-path <path> ...] [--bundle-dir <dir>]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { inputDir, inputPath, jsonFile, outputFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -44,10 +45,15 @@ const sampleArtifactIndexPath = path.join(sampleDir, 'artifact-index.json');
 const sourceIndexPath = path.join(sampleDir, 'source-snapshot-index.json');
 const sampleOriginalRoot = path.join(sampleDir, 'artifacts', 'original', 'source-snapshot');
 
-if (!fs.existsSync(sampleDir)) {
-  console.error(`Sample directory not found: ${sampleDir}`);
-  process.exit(1);
-}
+inputDir(sampleDir, 'the sample directory (--sample-dir)');
+options.sourcePaths.forEach((src) => inputPath(src, 'a source path (--source-path)'));
+// a source inside the sample directory would be copied into its own copy, without end (v1.10.1)
+options.sourcePaths.forEach((src) => {
+  const inside = path.resolve(src);
+  const root = path.resolve(sampleDir);
+  if (inside === root || inside.startsWith(root + path.sep)) printUsage(`ingest_external_source_snapshot: ${src} — a source path inside the sample directory cannot be snapshotted into it`, 2);
+});
+
 
 function ensureDir(dir) {
   fs.mkdirSync(dir, { recursive: true });
@@ -68,10 +74,11 @@ function copyEntry(src, destRoot) {
 
 function readJsonIfExists(filePath, fallback) {
   if (!fs.existsSync(filePath)) return fallback;
-  return JSON.parse(fs.readFileSync(filePath, 'utf8'));
+  return jsonFile(filePath);
 }
 
 function writeJson(filePath, data) {
+  outputFile(filePath);
   fs.writeFileSync(filePath, `${JSON.stringify(data, null, 2)}\n`, 'utf8');
 }
 
@@ -283,6 +290,7 @@ if (bundleDir) {
       '',
       'Runtime provenance is still incomplete until live request, hook, paused-frame, or replay evidence is added.',
     ].join('\n');
+    outputFile(bundleProvenanceSummaryPath);
     fs.writeFileSync(bundleProvenanceSummaryPath, `${summary}\n`, 'utf8');
   }
 

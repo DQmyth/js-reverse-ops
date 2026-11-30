@@ -5,6 +5,7 @@ const path = require('path');
 
 const USAGE = 'Usage: build_claim_set.js <evidence.json> [--output <claim-set.json>]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { jsonFile, outputFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -20,7 +21,7 @@ for (let i = 1; i < args.length; i += 1) {
   else usage();
 }
 
-const evidence = JSON.parse(fs.readFileSync(inputPath, 'utf8'));
+const evidence = jsonFile(inputPath);
 const runtime = evidence.runtime_evidence || {};
 const request = runtime.request || {};
 const staticEvidence = evidence.static_evidence || {};
@@ -364,5 +365,8 @@ const result = {
 };
 
 const json = JSON.stringify(result, null, 2);
-if (outputPath) fs.writeFileSync(outputPath, `${json}\n`, 'utf8');
+if (outputPath) {
+  outputFile(outputPath);
+  fs.writeFileSync(outputPath, `${json}\n`, 'utf8');
+}
 console.log(json);

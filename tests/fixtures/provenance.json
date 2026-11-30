@@ -576,7 +576,7 @@
     },
     "tests/fixtures/static-toolchain/esbuild/build.js": {
       "kind": "config",
-      "note": "rebuilds the esbuild fixtures of this directory from the three entries in src/ (esbuild is not a dependency of this package)"
+      "note": "rebuilds the esbuild fixtures of this directory that do not wrap such a dependency, from the entries in src/ (esbuild is not a dependency of this package); the others: build-dependency.js"
     },
     "tests/fixtures/static-toolchain/esbuild/src/wrap-one.js": {
       "kind": "plain",
@@ -674,6 +674,68 @@
       "built_from": "tests/fixtures/static-toolchain/srcmodern",
       "config": "tests/fixtures/static-toolchain/webpack.modern.config.js",
       "options": "mode: development; target web + es2022 (none of the newer syntax is transpiled); output main.js kept under this name"
+    },
+    "tests/fixtures/static-toolchain/esbuild/build-dependency.js": {
+      "kind": "config",
+      "note": "builds the two bundles of this directory that wrap a dependency esbuild built: esbuild bundles src/dep.mjs into dep.plain.cjs.js and dep.min.cjs.js, webpack wraps each (neither tool is a dependency of this package)"
+    },
+    "tests/fixtures/static-toolchain/esbuild/src/dep-values.js": {
+      "kind": "plain",
+      "note": "hand-written source: a CommonJS module with two exports, needed by ../dep.mjs — bundled by esbuild it stands in a __commonJS wrapper"
+    },
+    "tests/fixtures/static-toolchain/esbuild/src/dep.mjs": {
+      "kind": "plain",
+      "note": "hand-written source: an ES-module library that needs a CommonJS file (dep-values.js); esbuild bundles it into the two dep.*.cjs.js files"
+    },
+    "tests/fixtures/static-toolchain/esbuild/src/entry-imports-dep.js": {
+      "kind": "plain",
+      "note": "hand-written source: webpack's entry for the two webpack-5.esbuild-dependency.*.js files — it requires the dependency esbuild built and prints what it makes of it"
+    },
+    "tests/fixtures/static-toolchain/esbuild/src/esm-entry.mjs": {
+      "kind": "plain",
+      "note": "hand-written source: an ES-module entry with a module loaded by a dynamic import as well as a static one — the reason esbuild gives that module an __esm wrapper"
+    },
+    "tests/fixtures/static-toolchain/esbuild/src/esm-lazy.mjs": {
+      "kind": "plain",
+      "note": "hand-written source: the module esm-entry.mjs loads lazily"
+    },
+    "tests/fixtures/static-toolchain/esbuild/dep.plain.cjs.js": {
+      "kind": "real",
+      "generator": "esbuild@0.27.2",
+      "built_from": "tests/fixtures/static-toolchain/esbuild/src/dep.mjs",
+      "options": "bundle, format cjs, platform node, target es2017, not minified — a dependency as packages ship it; the one dependency of webpack-5.esbuild-dependency.development.js"
+    },
+    "tests/fixtures/static-toolchain/esbuild/dep.min.cjs.js": {
+      "kind": "real",
+      "generator": "esbuild@0.27.2",
+      "built_from": "tests/fixtures/static-toolchain/esbuild/src/dep.mjs",
+      "options": "bundle, format cjs, platform node, target es2017, minify — the same dependency minified, its helpers renamed; the one dependency of webpack-5.esbuild-dependency.production.js"
+    },
+    "tests/fixtures/static-toolchain/esbuild/webpack-5.esbuild-dependency.development.js": {
+      "kind": "real",
+      "generator": "webpack@5.113.0 (its Node API; no CLI)",
+      "built_from": "tests/fixtures/static-toolchain/esbuild/src/entry-imports-dep.js",
+      "config": "tests/fixtures/static-toolchain/esbuild/build-dependency.js",
+      "options": "mode development; target web; the one module in the map is ./dep.plain.cjs.js — a dependency esbuild built, its runtime helpers inside webpack's module map"
+    },
+    "tests/fixtures/static-toolchain/esbuild/webpack-5.esbuild-dependency.production.js": {
+      "kind": "real",
+      "generator": "webpack@5.113.0 (its Node API; no CLI)",
+      "built_from": "tests/fixtures/static-toolchain/esbuild/src/entry-imports-dep.js",
+      "config": "tests/fixtures/static-toolchain/esbuild/build-dependency.js",
+      "options": "mode production; target web; the one module in the map is dep.min.cjs.js — a dependency esbuild built and minified, its renamed helpers inside webpack's module map"
+    },
+    "tests/fixtures/static-toolchain/esbuild/esbuild-esm-lazy.cjs.js": {
+      "kind": "real",
+      "generator": "esbuild@0.27.2",
+      "built_from": "tests/fixtures/static-toolchain/esbuild/src/esm-entry.mjs",
+      "options": "bundle, format cjs, platform node, target es2017, not minified; ES-module sources, one module started lazily: an __esm wrapper by name"
+    },
+    "tests/fixtures/static-toolchain/esbuild/esbuild-esm-lazy.cjs.min.js": {
+      "kind": "real",
+      "generator": "esbuild@0.27.2",
+      "built_from": "tests/fixtures/static-toolchain/esbuild/src/esm-entry.mjs",
+      "options": "bundle, format cjs, platform node, target es2017, minify; the same with the helpers renamed, known by the shape of __esm, __copyProps, __toCommonJS and __export"
     }
   }
 }

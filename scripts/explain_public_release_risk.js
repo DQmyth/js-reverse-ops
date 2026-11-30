@@ -14,6 +14,7 @@ const USAGE = [
     'Explains public-release data safety risk for tracked files or supplied path labels.',
   ].join('\n');
 const { help, usage: printUsage } = require('./lib/usage');
+const { jsonFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -42,7 +43,7 @@ function parseArgs(argv) {
 }
 
 function readPolicy() {
-  return JSON.parse(fs.readFileSync(policyPath, 'utf8'));
+  return jsonFile(policyPath);
 }
 
 function toJsRegExp(pattern) {

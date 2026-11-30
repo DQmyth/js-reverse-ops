@@ -6,6 +6,7 @@ const path = require('path');
 
 const USAGE = 'Usage: build_provenance_graph.js <evidence.json> [--output <provenance-graph.json>] [--summary <provenance-summary.md>] [--request-var-capture <capture-template.json>] [--runtime-capture <runtime-capture.json>]... [--paused-frame-locals <paused-frame-locals.json>]...';
 const { help, usage: printUsage } = require('./lib/usage');
+const { jsonFile, outputFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -29,7 +30,7 @@ for (let i = 1; i < args.length; i += 1) {
   else usage();
 }
 
-const evidence = JSON.parse(fs.readFileSync(inputPath, 'utf8'));
+const evidence = jsonFile(inputPath);
 const runtime = evidence.runtime_evidence || {};
 const request = runtime.request || {};
 const requestHeaderNames = Array.isArray(request.headers)
@@ -49,10 +50,10 @@ const requestVarCapture = requestVarCapturePath && fs.existsSync(requestVarCaptu
   : null;
 const runtimeCaptures = runtimeCapturePaths
   .filter((file) => file && fs.existsSync(file))
-  .map((file) => ({ file: path.resolve(file), data: JSON.parse(fs.readFileSync(file, 'utf8')) }));
+  .map((file) => ({ file: path.resolve(file), data: jsonFile(file) }));
 const pausedFrameLocals = pausedFrameLocalPaths
   .filter((file) => file && fs.existsSync(file))
-  .map((file) => ({ file: path.resolve(file), data: JSON.parse(fs.readFileSync(file, 'utf8')) }));
+  .map((file) => ({ file: path.resolve(file), data: jsonFile(file) }));
 
 const nodes = [];
 const edges = [];
@@ -442,6 +443,12 @@ const summary = [
 ].join('\n');
 
 const json = JSON.stringify(result, null, 2);
-if (outputPath) fs.writeFileSync(outputPath, `${json}\n`, 'utf8');
-if (summaryPath) fs.writeFileSync(summaryPath, `${summary}\n`, 'utf8');
+if (outputPath) {
+  outputFile(outputPath);
+  fs.writeFileSync(outputPath, `${json}\n`, 'utf8');
+}
+if (summaryPath) {
+  outputFile(summaryPath);
+  fs.writeFileSync(summaryPath, `${summary}\n`, 'utf8');
+}
 console.log(json);

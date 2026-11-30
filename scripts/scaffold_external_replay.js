@@ -5,6 +5,7 @@ const path = require('path');
 
 const USAGE = 'Usage: scaffold_external_replay.js --bundle-dir <dir>';
 const { help, usage: printUsage } = require('./lib/usage');
+const { inputDir } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -24,6 +25,8 @@ for (let i = 0; i < args.length; i += 1) {
     usage();
   }
 }
+inputDir(options.bundleDir, 'the bundle directory (--bundle-dir)');
+
 if (!options.bundleDir) usage();
 
 function readJson(name, fallback = {}) {

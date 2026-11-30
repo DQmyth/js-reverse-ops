@@ -7,6 +7,7 @@ const { execFileSync } = require('child_process');
 
 const USAGE = 'Usage: validate_replay_delivery_client.js <client-dir> [--json]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { textFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -108,9 +109,9 @@ function validate(dir) {
     if (error) errors.push(`python syntax: ${error}`);
   }
 
-  const nodeText = files.node_client ? fs.readFileSync(nodePath, 'utf8') : '';
-  const pythonText = files.python_client ? fs.readFileSync(pythonPath, 'utf8') : '';
-  const notesText = files.notes ? fs.readFileSync(notesPath, 'utf8') : '';
+  const nodeText = files.node_client ? textFile(nodePath) : '';
+  const pythonText = files.python_client ? textFile(pythonPath) : '';
+  const notesText = files.notes ? textFile(notesPath) : '';
   if (!nodeText.includes('REPLAY_BASE_URL') || !pythonText.includes('REPLAY_BASE_URL')) {
     errors.push('clients must keep base URL configurable through REPLAY_BASE_URL');
   }

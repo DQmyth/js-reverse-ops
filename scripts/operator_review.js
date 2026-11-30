@@ -5,6 +5,7 @@ const path = require('path');
 
 const USAGE = 'Usage: operator_review.js <task-dir> [--output <operator-review.md>]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { inputDir, outputFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -13,6 +14,8 @@ help(USAGE);
 const args = process.argv.slice(2);
 if (!args.length) usage();
 const taskDir = path.resolve(args[0]);
+// a task directory that is not there is said: a review was written for one (until v1.10.1)
+inputDir(taskDir, 'the task directory');
 let outputPath = '';
 for (let i = 1; i < args.length; i += 1) {
   if (args[i] === '--output') outputPath = args[++i] || '';
@@ -126,5 +129,8 @@ const lines = [
   '',
 ].join('\n');
 
-if (outputPath) fs.writeFileSync(outputPath, `${lines}\n`, 'utf8');
+if (outputPath) {
+  outputFile(outputPath);
+  fs.writeFileSync(outputPath, `${lines}\n`, 'utf8');
+}
 console.log(lines);

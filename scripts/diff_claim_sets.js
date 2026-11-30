@@ -4,6 +4,7 @@ const fs = require('fs');
 
 const USAGE = 'Usage: diff_claim_sets.js <old-claim-set.json> <new-claim-set.json> [--output <claim-diff.json>]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { jsonFile, outputFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -19,8 +20,8 @@ for (let i = 2; i < args.length; i += 1) {
   else usage();
 }
 
-const oldClaims = JSON.parse(fs.readFileSync(oldPath, 'utf8')).claims || [];
-const newClaims = JSON.parse(fs.readFileSync(newPath, 'utf8')).claims || [];
+const oldClaims = jsonFile(oldPath).claims || [];
+const newClaims = jsonFile(newPath).claims || [];
 const oldMap = new Map(oldClaims.map((item) => [item.claim_id, item]));
 const newMap = new Map(newClaims.map((item) => [item.claim_id, item]));
 
@@ -60,5 +61,8 @@ const result = {
 };
 
 const json = JSON.stringify(result, null, 2);
-if (outputPath) fs.writeFileSync(outputPath, `${json}\n`, 'utf8');
+if (outputPath) {
+  outputFile(outputPath);
+  fs.writeFileSync(outputPath, `${json}\n`, 'utf8');
+}
 console.log(json);

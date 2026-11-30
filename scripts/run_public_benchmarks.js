@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // run_public_benchmarks — run a public benchmark cases JSON by spawning the other scripts and checking each expectation; prints per-category pass counts and PASS/FAIL lines (or --json), exit 1 on any failure.
 
+const { jsonFile, outputFile, textFile } = require('./lib/input');
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
@@ -619,7 +620,7 @@ function runStaticRecoverCase(testCase) {
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'pipe'],
   });
-  const output = fs.readFileSync(outPath, 'utf8');
+  const output = textFile(outPath);
   const errors = [];
   for (const item of testCase.expect.contains || []) {
     if (!output.includes(item)) errors.push(`recovered output missing ${item}`);
@@ -746,7 +747,7 @@ function main() {
     console.log(usage());
     return;
   }
-  const suite = JSON.parse(fs.readFileSync(args.cases, 'utf8'));
+  const suite = jsonFile(args.cases);
   const results = (suite.cases || []).map(runCase);
   const patternResults = results.filter((item) => item.type === 'pattern');
   const routeResults = results.filter((item) => item.type === 'route');
@@ -817,7 +818,10 @@ function main() {
     results,
   };
 
-  if (args.out) fs.writeFileSync(args.out, `${JSON.stringify(summary, null, 2)}\n`);
+  if (args.out) {
+    outputFile(args.out);
+    fs.writeFileSync(args.out, `${JSON.stringify(summary, null, 2)}\n`);
+  }
   process.stdout.write(args.json ? `${JSON.stringify(summary, null, 2)}\n` : renderText(summary));
   if (summary.failed) process.exit(1);
 }

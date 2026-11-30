@@ -5,6 +5,7 @@ const path = require('path');
 
 const USAGE = 'Usage: prepare_mcp_execution_record_template.js <workflow-mcp-execution-guide.json> [--output <file>]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { jsonFile, outputFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -32,7 +33,7 @@ for (let i = 0; i < args.length; i += 1) {
 }
 
 function readJson(filePath) {
-  return JSON.parse(fs.readFileSync(filePath, 'utf8'));
+  return jsonFile(filePath);
 }
 
 const guide = readJson(options.guideJson);
@@ -63,6 +64,7 @@ const template = {
 };
 
 if (options.output) {
+  outputFile(options.output);
   fs.writeFileSync(options.output, JSON.stringify(template, null, 2) + '\n', 'utf8');
 }
 

@@ -13,6 +13,7 @@ const vm = require('vm');
 
 const USAGE = 'Usage: gym_run.js [--targets <dir>] [--json]';
 const { help } = require('./lib/usage');
+const { textFile } = require('./lib/input');
 help(USAGE);
 
 const argv = process.argv.slice(2);
@@ -40,7 +41,7 @@ function makeRealm(extra = {}) {
 
 function loadTarget(flavor, extra) {
   const sbx = makeRealm(extra);
-  const src = fs.readFileSync(path.join(targetsDir, flavor, 'target.js'), 'utf8');
+  const src = textFile(path.join(targetsDir, flavor, 'target.js'));
   vm.runInContext(src, sbx, { filename: flavor + '/target.js' });
   return sbx;
 }
@@ -91,7 +92,7 @@ const SOLVERS = {
     // the wrong approach demonstrably fails: host-flavored realm without the stub
     const wrong = loadTarget('m4', { document: undefined });
     delete wrong.document;
-    const src = fs.readFileSync(path.join(targetsDir, 'm4', 'target.js'), 'utf8');
+    const src = textFile(path.join(targetsDir, 'm4', 'target.js'));
     const sb2 = makeRealm(); delete sb2.document;
     vm.runInContext(src.replace('globalThis.document = { __tag: \'present-in-this-realm\' };', ''), sb2, { filename: 'm4/hostleak.js' });
     if (sb2.read() !== 'MISSING') throw new Error('host-leak control must observe MISSING');

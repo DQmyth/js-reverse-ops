@@ -5,6 +5,7 @@ const path = require('path');
 
 const USAGE = 'Usage: benchmark_external_corpus.js --manifest <external-corpus-manifest.json> [--output <external-benchmark-summary.json>] [--summary <external-benchmark-summary.md>]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { jsonFile, outputFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -38,7 +39,7 @@ for (let i = 0; i < args.length; i += 1) {
 
 if (!options.manifest) usage();
 
-const manifest = JSON.parse(fs.readFileSync(options.manifest, 'utf8'));
+const manifest = jsonFile(options.manifest);
 const samples = manifest.samples || [];
 
 function readJsonIfExists(filePath, fallback = null) {
@@ -245,6 +246,12 @@ const summaryMd = [
 ].join('\n');
 
 const json = JSON.stringify(result, null, 2);
-if (options.output) fs.writeFileSync(options.output, `${json}\n`, 'utf8');
-if (options.summary) fs.writeFileSync(options.summary, `${summaryMd}\n`, 'utf8');
+if (options.output) {
+  outputFile(options.output);
+  fs.writeFileSync(options.output, `${json}\n`, 'utf8');
+}
+if (options.summary) {
+  outputFile(options.summary);
+  fs.writeFileSync(options.summary, `${summaryMd}\n`, 'utf8');
+}
 console.log(json);

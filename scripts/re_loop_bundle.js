@@ -5,6 +5,7 @@ const path = require('path');
 
 const USAGE = 'Usage: node re_loop_bundle.js --bundle-dir <dir> [--output <next-loop.json>]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { inputDir, outputFile, textFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -25,6 +26,9 @@ for (let i = 0; i < args.length; i += 1) {
     usage();
   }
 }
+inputDir(options.bundleDir, 'the bundle directory (--bundle-dir)');
+if (options.output) outputFile(options.output);
+
 if (!options.bundleDir) usage();
 
 function readJsonIfExists(file) {
@@ -41,7 +45,7 @@ const maturity = readJsonIfExists(path.join(bundleDir, 'maturity-summary.json'))
 const risk = readJsonIfExists(path.join(bundleDir, 'risk-summary.json'));
 const claims = readJsonIfExists(path.join(bundleDir, 'claim-set.json'));
 const operatorReview = fs.existsSync(path.join(bundleDir, 'operator-review.md'))
-  ? fs.readFileSync(path.join(bundleDir, 'operator-review.md'), 'utf8')
+  ? textFile(path.join(bundleDir, 'operator-review.md'))
   : '';
 const nextMdPath = path.join(bundleDir, 'NEXT.md');
 const worklogPath = path.join(bundleDir, 'WORKLOG.md');
@@ -108,6 +112,7 @@ const result = {
 };
 
 if (options.output) {
+  outputFile(options.output);
   fs.writeFileSync(options.output, JSON.stringify(result, null, 2) + '\n', 'utf8');
 }
 
@@ -118,6 +123,7 @@ const nextLines = [
   '',
   ...actions.slice(0, 5).map((item) => `- [${item.stage}] ${item.action}`),
 ];
+outputFile(nextMdPath);
 fs.writeFileSync(nextMdPath, nextLines.join('\n') + '\n', 'utf8');
 
 appendLine(worklogPath, `- re_loop ${new Date().toISOString()} maturity=${currentMaturity} verified=${verifiedClaims} inferred=${inferredClaims}`);

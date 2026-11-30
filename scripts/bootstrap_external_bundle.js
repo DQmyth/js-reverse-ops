@@ -6,6 +6,7 @@ const path = require('path');
 
 const USAGE = 'Usage: bootstrap_external_bundle.js --sample-dir <dir> [--bundle-name <name>] [--output-dir <dir>]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { jsonFile, outputFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -48,8 +49,8 @@ if (!fs.existsSync(taskPath) || !fs.existsSync(sourcePath)) {
   process.exit(1);
 }
 
-const task = JSON.parse(fs.readFileSync(taskPath, 'utf8'));
-const externalSource = JSON.parse(fs.readFileSync(sourcePath, 'utf8'));
+const task = jsonFile(taskPath);
+const externalSource = jsonFile(sourcePath);
 const sample = externalSource.sample || {};
 
 const outputDir =
@@ -58,12 +59,14 @@ fs.mkdirSync(outputDir, { recursive: true });
 
 function writeJson(fileName, data) {
   const filePath = path.join(outputDir, fileName);
+  outputFile(filePath);
   fs.writeFileSync(filePath, `${JSON.stringify(data, null, 2)}\n`, 'utf8');
   return filePath;
 }
 
 function writeText(fileName, content) {
   const filePath = path.join(outputDir, fileName);
+  outputFile(filePath);
   fs.writeFileSync(filePath, `${content}\n`, 'utf8');
   return filePath;
 }

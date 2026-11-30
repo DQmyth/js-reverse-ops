@@ -14,6 +14,7 @@ const USAGE = [
     'Plans browser MCP smoke checks while keeping planned, executed, and observed states separate.',
   ].join('\n');
 const { help, usage: printUsage } = require('./lib/usage');
+const { jsonFile, outputFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -41,7 +42,7 @@ function parseArgs(argv) {
 }
 
 function readJson(file) {
-  return JSON.parse(fs.readFileSync(file, 'utf8'));
+  return jsonFile(file);
 }
 
 function buildPlan(args) {
@@ -123,7 +124,10 @@ function main() {
     console.error(error.message);
     process.exit(1);
   }
-  if (args.markdown) fs.writeFileSync(args.markdown, renderMarkdown(plan));
+  if (args.markdown) {
+    outputFile(args.markdown);
+    fs.writeFileSync(args.markdown, renderMarkdown(plan));
+  }
   process.stdout.write(args.json ? `${JSON.stringify(plan, null, 2)}\n` : renderMarkdown(plan));
 }
 

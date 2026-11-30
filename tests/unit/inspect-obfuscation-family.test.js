@@ -101,16 +101,32 @@ const EXPECTED = [
   // webpack 5 writing an ES module
   ['static-toolchain/esm-output-webpack-5.mjs', 'webpack-bundle', (d) => d.webpack.module_count === 2 && d.webpack.entry_layout === 'inlined-startup'],
   ['static-toolchain/esm-library-webpack-5.mjs', 'webpack-bundle', (d) => d.webpack.module_count === 1 && d.webpack.startup_requires.join() === '970'],
-  // esbuild. Unminified, its helpers name it; around one webpack bundle that bundle is still readable
-  // in place; around two, the file is not one bundle
-  ['static-toolchain/esbuild/esbuild-plain.cjs.js', 'esbuild-bundle', (d) => d.esbuild && d.esbuild.outer_bundler === 'esbuild' && d.esbuild.commonjs_wrappers === 1 && d.webpack === null],
-  ['static-toolchain/esbuild/esbuild-around-one-bundle.js', 'esbuild-bundle', (d) => d.esbuild && d.webpack && d.webpack.bundles_in_file === 1 && d.webpack.module_count === 3],
-  ['static-toolchain/esbuild/esbuild-around-one-bundle.mjs', 'esbuild-bundle', (d) => d.esbuild && d.webpack && d.webpack.bundles_in_file === 1],
-  ['static-toolchain/esbuild/esbuild-around-two-bundles.js', 'esbuild-bundle', (d) => d.esbuild && d.webpack && d.webpack.bundles_in_file === 2],
-  // minified, esbuild renames its helpers: nothing names the bundler, and it is known by the shape
-  // of their bodies (until v1.9.10 both read "unknown")
-  ['static-toolchain/esbuild/esbuild-plain.iife.min.js', 'esbuild-bundle', (d) => d.esbuild && d.esbuild.helper_names.startsWith('renamed') && d.esbuild.shapes.join() === 'commonJS' && d.webpack === null && d.looks_minified === true],
-  ['static-toolchain/esbuild/esbuild-around-one-bundle.min.js', 'esbuild-bundle', (d) => d.esbuild && d.esbuild.shapes.join() === 'commonJS' && d.webpack && d.webpack.bundles_in_file === 1 && d.webpack.module_count === 3 && d.looks_minified === true],
+  // module wrappers (the family was "esbuild-bundle" until v1.10.1): esbuild's helpers around the
+  // file; unminified its own `__commonJS` body names esbuild as the writer; around one webpack
+  // bundle that bundle is still readable in place; around two, the file is not one bundle
+  ['static-toolchain/esbuild/esbuild-plain.cjs.js', 'wrapped-module-bundle', (d) => d.wrappers && d.wrappers.written_by === 'esbuild' && /^the call inside __commonJS or __esm/.test(d.wrappers.written_by_basis) && d.wrappers.commonjs_wrappers === 1 && d.wrappers.helpers.includes('commonJS') && d.webpack === null],
+  ['static-toolchain/esbuild/esbuild-around-one-bundle.js', 'wrapped-module-bundle', (d) => d.wrappers && d.wrappers.written_by === 'esbuild' && d.webpack && d.webpack.bundles_in_file === 1 && d.webpack.module_count === 3],
+  ['static-toolchain/esbuild/esbuild-around-one-bundle.mjs', 'wrapped-module-bundle', (d) => d.wrappers && d.webpack && d.webpack.bundles_in_file === 1],
+  ['static-toolchain/esbuild/esbuild-around-two-bundles.js', 'wrapped-module-bundle', (d) => d.wrappers && d.webpack && d.webpack.bundles_in_file === 2],
+  // minified, esbuild renames its helpers: nothing names the bundler, and the file is known by
+  // the shape of their bodies (until v1.9.10 both read "unknown"). The writer is then not known:
+  // `bun build` writes the same short body of __commonJS, so the file names nobody
+  ['static-toolchain/esbuild/esbuild-plain.iife.min.js', 'wrapped-module-bundle', (d) => d.wrappers && d.wrappers.written_by === 'not known' && d.wrappers.helper_names.startsWith('renamed') && d.wrappers.shapes.join() === 'commonJS' && d.wrappers.commonjs_wrappers === null && d.webpack === null && d.looks_minified === true],
+  ['static-toolchain/esbuild/esbuild-around-one-bundle.min.js', 'wrapped-module-bundle', (d) => d.wrappers && d.wrappers.shapes.join() === 'commonJS' && d.webpack && d.webpack.bundles_in_file === 1 && d.webpack.module_count === 3 && d.looks_minified === true],
+  // a dependency esbuild built, as packages ship it: wrapped, and the unminified one names esbuild
+  ['static-toolchain/esbuild/dep.plain.cjs.js', 'wrapped-module-bundle', (d) => d.wrappers && d.wrappers.written_by === 'esbuild' && d.wrappers.commonjs_wrappers === 1 && d.webpack === null],
+  ['static-toolchain/esbuild/dep.min.cjs.js', 'wrapped-module-bundle', (d) => d.wrappers && d.wrappers.written_by === 'not known' && d.wrappers.shapes.includes('commonJS') && d.webpack === null],
+  // ES-module sources with a module started lazily: __esm by name names esbuild as the writer;
+  // minified, by the shape of __esm — which is bun's shape too (v1.10.1: until then the shape
+  // matched nothing, and a bundle of ES modules with a lazy one read "unknown")
+  ['static-toolchain/esbuild/esbuild-esm-lazy.cjs.js', 'wrapped-module-bundle', (d) => d.wrappers && d.wrappers.written_by === 'esbuild' && d.wrappers.esm_wrappers === 1 && d.wrappers.commonjs_wrappers === 0 && d.webpack === null],
+  ['static-toolchain/esbuild/esbuild-esm-lazy.cjs.min.js', 'wrapped-module-bundle', (d) => d.wrappers && d.wrappers.written_by === 'not known' && d.wrappers.shapes[0] === 'esm' && !d.wrappers.shapes.includes('commonJS') && d.looks_minified === true],
+  // webpack 5 around that dependency — the usual way such code arrives, inside an application's
+  // bundle, its helpers within webpack's module map in the first 8 KB: a webpack bundle, and not
+  // a file of wrapped modules (until v1.10.1: the unminified one read "esbuild-bundle" since v1.9.3,
+  // the minified one since v1.10.0)
+  ['static-toolchain/esbuild/webpack-5.esbuild-dependency.development.js', 'webpack-bundle', (d) => d.webpack && d.webpack.module_count === 1 && d.webpack.bundles_in_file === 1 && d.webpack.confidence === 'certain' && d.wrappers === null],
+  ['static-toolchain/esbuild/webpack-5.esbuild-dependency.production.js', 'webpack-bundle', (d) => d.webpack && d.webpack.module_count === 1 && d.webpack.bundles_in_file === 1 && d.webpack.confidence === 'certain' && d.wrappers === null && d.looks_minified === true],
   ['static-toolchain/browserify-17.js', 'browserify-bundle', (d) => d.browserify.module_count === 3],
   ['static-toolchain/packer-62.js', 'eval-packer', (d) => d.eval_packer.base === 62 && d.eval_packer.shells === 1],
   ['static-toolchain/terser-5.minified.js', 'unknown', (d) => d.looks_minified === true],
@@ -128,9 +144,93 @@ for (const [rel, family, holds] of EXPECTED) {
     if (family === 'unknown') assert.strictEqual(report.families.length, 0);
     else assert.ok(report.families.includes(family));
     assert.ok(holds(report.details), JSON.stringify(report.details).slice(0, 300));
-    assert.ok(report.families.every((f) => ['eval-packer', 'string-table-obfuscation', 'webpack-bundle', 'webpack-chunk', 'webpack-bundle', 'esbuild-bundle', 'several-webpack-bundles', 'browserify-bundle', 'control-flow-flattening', 'numeric-ascii-vm-or-table'].includes(f)), report.families.join(','));
+    assert.ok(report.families.every((f) => ['eval-packer', 'string-table-obfuscation', 'webpack-bundle', 'webpack-chunk', 'webpack-bundle', 'wrapped-module-bundle', 'several-webpack-bundles', 'browserify-bundle', 'control-flow-flattening', 'numeric-ascii-vm-or-table'].includes(f)), report.families.join(','));
   });
 }
+
+test('a dependency that esbuild built sits INSIDE a webpack bundle: the file is webpack\'s, and the offer says nothing of wrappers', OPT, () => {
+  // how such code usually arrives — built by one bundler, wrapped by another in the application's
+  // bundle — in both writings: the dependency's helpers named (development) and renamed
+  // (production). Five such builds were made for v1.10.1 with webpack 4.47 and 5.113; the two
+  // here are in the collection. Until v1.10.1 the inspector read all five as files of wrapped
+  // modules, and offered to cut the bundle "inside esbuild's wrapper"
+  for (const rel of ['esbuild/webpack-5.esbuild-dependency.development.js', 'esbuild/webpack-5.esbuild-dependency.production.js']) {
+    const report = inspect(`static-toolchain/${rel}`);
+    assert.deepStrictEqual(report.families, ['webpack-bundle'], rel);
+    assert.match(report.next_tools[0].why, /^webpack module map → one file per module, a runnable tree$/, rel);
+  }
+});
+
+test('who wrote the wrappers: esbuild by a call of its own, bun by helpers of its own — or not known', OPT, (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'inspect-wrappers-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  // esbuild, not minified: the call inside its wrappers is its own — `(0, cb[…(cb)[0]])(…)` — read
+  // in builds made with 0.27.2; two are in the collection, one with the call in __commonJS
+  // (dep.plain.cjs.js), one in __esm (esbuild-esm-lazy.cjs.js)
+  for (const rel of ['esbuild/dep.plain.cjs.js', 'esbuild/esbuild-esm-lazy.cjs.js', 'esbuild/esbuild-plain.cjs.js']) {
+    const wrappers = inspect(`static-toolchain/${rel}`).details.wrappers;
+    assert.strictEqual(wrappers.written_by, 'esbuild', rel);
+    assert.match(wrappers.written_by_basis, /^the call inside __commonJS or __esm, as esbuild writes it unminified/, rel);
+  }
+  // esbuild, minified: the writer is not known — since until v1.10.1 nothing said so:
+  // `bun build` writes the same short bodies, `() => (mod || cb(…), mod.exports)` and
+  // `() => (fn && (res = fn(fn = 0)), res)`. The shape of __esm was in no writing of esbuild at
+  // all until v1.10.1 (its pattern was miswritten, and matched nothing real)
+  for (const rel of ['esbuild/esbuild-esm-lazy.cjs.min.js', 'esbuild/dep.min.cjs.js', 'esbuild/esbuild-plain.iife.min.js', 'esbuild/esbuild-around-one-bundle.min.js']) {
+    const wrappers = inspect(`static-toolchain/${rel}`).details.wrappers;
+    assert.strictEqual(wrappers.known_by, 'shape', rel);
+    assert.strictEqual(wrappers.written_by, 'not known', rel);
+    assert.strictEqual(wrappers.commonjs_wrappers, null, rel);
+  }
+  assert.deepStrictEqual(inspect('static-toolchain/esbuild/esbuild-esm-lazy.cjs.min.js').details.wrappers.shapes, ['esm', 'copyProps', 'toCommonJS', 'export']);
+  assert.strictEqual(inspect('static-toolchain/esbuild/esbuild-esm-lazy.cjs.js').details.wrappers.esm_wrappers, 1);
+  // bun: hand-written after the first 40 lines of a bundle built with `bun build` — the package's
+  // own script says `bun build … --target=node`; read as installed on 2026-11-30: the helpers
+  // under esbuild's names, `__commonJS` with the short body esbuild writes when it minifies, and
+  // two helpers bun adds. A stand-in of those shapes, not a capture: no build of bun was made here
+  const shared = [
+    'var __defProp = Object.defineProperty;',
+    'var __getOwnPropNames = Object.getOwnPropertyNames;',
+    'const ACCESSOR',
+    'var __commonJS = (cb, mod) => () => (mod || cb((mod = { exports: {} }).exports, mod), mod.exports);',
+    'const SETTER',
+    'var __export = (target, all) => {',
+    '  for (var name in all)',
+    '    __defProp(target, name, { get: GETTER, enumerable: true, configurable: true, set: SETTER_NAME });',
+    '};',
+    'var dep_exports = {};',
+    '__export(dep_exports, { one: () => one });',
+    'var require_dep = __commonJS(((exports, module) => { var one = 1; module.exports = { one }; }));',
+    'var require_more = __commonJS({ "more.js"(exports, module) { exports.two = 2; } });',
+    'var dep = require_dep(), more = require_more();',
+    'console.log(dep.one + more.two);',
+    '',
+  ];
+  const bun = shared.map((line) => line
+    .replace('const ACCESSOR', 'var __accessProp = (key) => this[key];')
+    .replace('const SETTER', ['var __returnValue = (v) => v;', 'function __exportSetter(name, newValue) {', '  this[name] = __returnValue.bind(null, newValue);', '}'].join('\n'))
+    .replace('GETTER', '__accessProp.bind(all, name)')
+    .replace('SETTER_NAME', '__exportSetter')).join('\n');
+  fs.writeFileSync(path.join(dir, 'bun-style.js'), bun);
+  const built = JSON.parse(run(path.join(dir, 'bun-style.js')).stdout);
+  assert.strictEqual(built.family, 'wrapped-module-bundle');
+  assert.deepStrictEqual(built.details.wrappers.helpers, ['commonJS', 'export', 'getOwnPropNames', 'defProp']);
+  assert.strictEqual(built.details.wrappers.written_by, 'bun');
+  assert.strictEqual(built.details.wrappers.written_by_basis, 'helpers of bun build by name: accessProp, exportSetter, returnValue');
+  assert.strictEqual(built.details.wrappers.known_by, 'name');
+  // both writings of a call are counted (until v1.10.1 only the second: this read 1)
+  assert.strictEqual(built.details.wrappers.commonjs_wrappers, 2);
+  // the same file without bun's two helpers names nobody
+  const unnamed = shared.map((line) => line
+    .replace('const ACCESSOR', '')
+    .replace('const SETTER', '')
+    .replace('GETTER', 'all[name]')
+    .replace('SETTER_NAME', 'undefined')).join('\n');
+  fs.writeFileSync(path.join(dir, 'no-ones-own.js'), unnamed);
+  const unknown = JSON.parse(run(path.join(dir, 'no-ones-own.js')).stdout);
+  assert.strictEqual(unknown.details.wrappers.written_by, 'not known');
+  assert.match(unknown.details.wrappers.written_by_basis, /do not name the tool/);
+});
 
 test('the unbundler is offered for every webpack file, and the reason says what to pass with it', OPT, () => {
   const offer = (rel) => inspect(rel).next_tools.find((t) => t.script === 'scripts/unbundle.js');
@@ -223,14 +323,14 @@ test('not flattening: methods written `x[key] = function`, a scanner loop with a
 test('the outermost bundler is named first; a tool that is not for the file is listed as not offered', OPT, () => {
   // esbuild around one webpack bundle: esbuild's output first, the bundle inside second
   const aroundOne = inspect('static-toolchain/esbuild/esbuild-around-one-bundle.js');
-  assert.deepStrictEqual(aroundOne.families, ['esbuild-bundle', 'webpack-bundle']);
-  assert.strictEqual(aroundOne.family, 'esbuild-bundle');
-  assert.deepStrictEqual(aroundOne.details.esbuild.helpers.slice().sort(), ['commonJS', 'getOwnPropNames']);
-  assert.match(aroundOne.next_tools.find((t) => t.script === 'scripts/unbundle.js').why, /inside esbuild's wrapper, which the tree keeps/);
+  assert.deepStrictEqual(aroundOne.families, ['wrapped-module-bundle', 'webpack-bundle']);
+  assert.strictEqual(aroundOne.family, 'wrapped-module-bundle');
+  assert.deepStrictEqual(aroundOne.details.wrappers.helpers.slice().sort(), ['commonJS', 'getOwnPropNames']);
+  assert.match(aroundOne.next_tools.find((t) => t.script === 'scripts/unbundle.js').why, /inside esbuild's module wrappers, which the tree keeps/);
   assert.deepStrictEqual(aroundOne.not_offered, []);
   // around two bundles: one tree is not to be had, and the unbundler is not offered — with the reason
   const aroundTwo = inspect('static-toolchain/esbuild/esbuild-around-two-bundles.js');
-  assert.deepStrictEqual(aroundTwo.families, ['esbuild-bundle', 'several-webpack-bundles']);
+  assert.deepStrictEqual(aroundTwo.families, ['wrapped-module-bundle', 'several-webpack-bundles']);
   assert.strictEqual(aroundTwo.details.bundles_in_file, 2);
   assert.deepStrictEqual(aroundTwo.next_tools, []);
   assert.strictEqual(aroundTwo.not_offered.length, 1);
@@ -309,9 +409,9 @@ test('stringTableStatus says what the whole report says about its two values, on
 
 test('minified esbuild is known by the shape of its helpers — and only where esbuild writes them', OPT, (t) => {
   const minified = inspect('static-toolchain/esbuild/esbuild-around-one-bundle.min.js');
-  assert.deepStrictEqual(minified.families, ['esbuild-bundle', 'webpack-bundle']);
-  assert.strictEqual(minified.details.esbuild.helper_names, 'renamed — the helpers are known by the shape of their bodies');
-  assert.match(minified.next_tools.find((x) => x.script === 'scripts/unbundle.js').why, /runnable tree \(inside esbuild's wrapper, which the tree keeps\)/);
+  assert.deepStrictEqual(minified.families, ['wrapped-module-bundle', 'webpack-bundle']);
+  assert.strictEqual(minified.details.wrappers.helper_names, 'renamed — the helpers are known by the shape of their bodies');
+  assert.match(minified.next_tools.find((x) => x.script === 'scripts/unbundle.js').why, /runnable tree \(inside esbuild-style module wrappers, which the tree keeps\)/);
   // the same shapes deep inside another bundler's bundle are not esbuild's: a webpack bundle may
   // hold, far down, a dependency that esbuild bundled (seen once: a 1.7 MB production bundle of an
   // obfuscator, at 65% of the file — its helpers were webpack's). The first statement of the
@@ -325,12 +425,12 @@ test('minified esbuild is known by the shape of its helpers — and only where e
   assert.ok(filler.length > 8192);
   fs.writeFileSync(path.join(dir, 'deep.js'), `${filler}\n${shape}\nvar used = f(() => ({ a: 1 }));\n`);
   const deep = JSON.parse(run(path.join(dir, 'deep.js')).stdout);
-  assert.strictEqual(deep.details.esbuild, null);
+  assert.strictEqual(deep.details.wrappers, null);
   assert.deepStrictEqual(deep.families, []);
   fs.writeFileSync(path.join(dir, 'top.js'), `${shape}\n${filler}\nvar used = f(() => ({ a: 1 }));\n`);
   const top = JSON.parse(run(path.join(dir, 'top.js')).stdout);
-  assert.strictEqual(top.family, 'esbuild-bundle');
-  assert.deepStrictEqual(top.details.esbuild.shapes, ['commonJS']);
+  assert.strictEqual(top.family, 'wrapped-module-bundle');
+  assert.deepStrictEqual(top.details.wrappers.shapes, ['commonJS']);
 });
 
 test('looks_minified goes by the whitespace and the long lines, not by a line count', OPT, () => {

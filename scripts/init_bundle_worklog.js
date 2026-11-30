@@ -5,6 +5,7 @@ const path = require('path');
 
 const USAGE = 'Usage: init_bundle_worklog.js --bundle-dir <dir> [--profile <profile-id>]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { inputDir, outputFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -31,6 +32,8 @@ for (let i = 0; i < args.length; i += 1) {
     usage();
   }
 }
+inputDir(options.bundleDir, 'the bundle directory (--bundle-dir)');
+
 if (!options.bundleDir) usage();
 
 const bundleDir = options.bundleDir;
@@ -41,7 +44,10 @@ const profile = (profileDb.profiles || []).find((item) => item.id === options.pr
 
 function writeIfMissing(name, content) {
   const file = path.join(bundleDir, name);
-  if (!fs.existsSync(file)) fs.writeFileSync(file, `${content}\n`, 'utf8');
+  if (!fs.existsSync(file)) {
+    outputFile(file);
+    fs.writeFileSync(file, `${content}\n`, 'utf8');
+  }
   return file;
 }
 

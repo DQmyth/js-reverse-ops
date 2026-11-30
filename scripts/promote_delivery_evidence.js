@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // promote_delivery_evidence — merge hook, MCP-execution or replay records into a run dir's evidence.json, rebuild its claim, risk, provenance, replay-status and review files, and print a status line or JSON.
 
+const { jsonFile, outputFile } = require('./lib/input');
 const fs = require('fs');
 const path = require('path');
 
@@ -39,7 +40,7 @@ function usage() {
 }
 
 function readJson(file) {
-  return JSON.parse(fs.readFileSync(file, 'utf8'));
+  return jsonFile(file);
 }
 
 function resolveInputPath(file, baseDir) {
@@ -58,6 +59,7 @@ function resolveInputPath(file, baseDir) {
 }
 
 function writeJson(file, data) {
+  outputFile(file);
   fs.writeFileSync(file, `${JSON.stringify(data, null, 2)}\n`);
 }
 

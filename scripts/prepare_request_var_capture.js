@@ -4,6 +4,7 @@ const fs = require('fs');
 
 const USAGE = 'Usage: prepare_request_var_capture.js <protected-request-preflight.json> [--output <capture-template.json>]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { jsonFile, outputFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -21,7 +22,7 @@ for (let i = 1; i < args.length; i += 1) {
   else usage();
 }
 
-const data = JSON.parse(fs.readFileSync(inputPath, 'utf8'));
+const data = jsonFile(inputPath);
 const body = ((data.protected_runtime_request || {}).body) || {};
 const fields = Object.keys(body);
 
@@ -87,5 +88,8 @@ const result = {
   },
 };
 
-if (outputPath) fs.writeFileSync(outputPath, `${JSON.stringify(result, null, 2)}\n`);
+if (outputPath) {
+  outputFile(outputPath);
+  fs.writeFileSync(outputPath, `${JSON.stringify(result, null, 2)}\n`);
+}
 console.log(JSON.stringify(result, null, 2));

@@ -1,4 +1,5 @@
 const fs = require('fs');
+const { textFile } = require('./input');
 const MAX_MARKER_SAMPLES = 120;
 
 function uniq(items) {
@@ -139,7 +140,7 @@ function extractIocsFromCode(code, file = '<memory>') {
 }
 
 function extractIocsFromFile(file) {
-  return extractIocsFromCode(fs.readFileSync(file, 'utf8'), file);
+  return extractIocsFromCode(textFile(file, 'the js file'), file);
 }
 
 module.exports = {

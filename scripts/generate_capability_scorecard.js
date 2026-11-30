@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // 能力评分报告
 
+const { jsonFile, outputFile } = require('./lib/input');
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
@@ -120,7 +121,7 @@ function scoreDimension(dimension, benchmark) {
 }
 
 function buildScorecard() {
-  const model = JSON.parse(fs.readFileSync(modelPath, 'utf8'));
+  const model = jsonFile(modelPath);
   const benchmark = runBenchmarks();
   const dimensions = (model.dimensions || []).map((dimension) => scoreDimension(dimension, benchmark));
   const totalWeight = dimensions.reduce((sum, item) => sum + item.weight, 0);
@@ -189,8 +190,14 @@ function main() {
     return;
   }
   const scorecard = buildScorecard();
-  if (args.out) fs.writeFileSync(args.out, `${JSON.stringify(scorecard, null, 2)}\n`);
-  if (args.markdown) fs.writeFileSync(args.markdown, renderMarkdown(scorecard));
+  if (args.out) {
+    outputFile(args.out);
+    fs.writeFileSync(args.out, `${JSON.stringify(scorecard, null, 2)}\n`);
+  }
+  if (args.markdown) {
+    outputFile(args.markdown);
+    fs.writeFileSync(args.markdown, renderMarkdown(scorecard));
+  }
   process.stdout.write(args.json ? `${JSON.stringify(scorecard, null, 2)}\n` : renderMarkdown(scorecard));
 }
 

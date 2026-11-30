@@ -8,6 +8,7 @@ const rootDir = path.resolve(__dirname, '..');
 
 const USAGE = 'Usage: validate_domain_handoff_record.js --record <record.json> [--json] [--strict]';
 const { help, usage: printUsage } = require('./lib/usage');
+const { jsonFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -47,7 +48,7 @@ function resolveRepoPath(value) {
 }
 
 function readJson(file) {
-  return JSON.parse(fs.readFileSync(resolveRepoPath(file), 'utf8'));
+  return jsonFile(resolveRepoPath(file));
 }
 
 function validate(args) {

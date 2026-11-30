@@ -45,10 +45,11 @@ const SINGLE_BLOCK_PT = 'ABCDEFGHIJKLMNOP';
 const USAGE = [
       'Usage:',
       '  node scripts/fingerprint_env_gated_crypto.js snippet',
-      '  node scripts/fingerprint_env_gated_crypto.js sandbox <bundle.js> [--capture-pattern <str>] [--capture-replacement <str>] [--seed-response <str>] [-o out.json]',
+      '  node scripts/fingerprint_env_gated_crypto.js sandbox <bundle.js> [--capture-pattern <str>] [--capture-replacement <str>] [--seed-response <str>] [-o out.json | --output out.json] [--location-href <url>]',
       '  node scripts/fingerprint_env_gated_crypto.js compare <a.json> <b.json>',
     ].join('\n');
 const { help, usage: printUsage } = require('./lib/usage');
+const { jsonFile, outputFile, textFile } = require('./lib/input');
 function usage() {
   printUsage(USAGE, 1);
 }
@@ -273,7 +274,7 @@ function sandboxMode() {
   const locationHref = argValue('--location-href');
   const outPath = argValue('-o') || argValue('--output');
 
-  let src = fs.readFileSync(bundlePath, 'utf8');
+  let src = textFile(bundlePath);
   if (capturePattern && captureReplacement) {
     if (!src.includes(capturePattern)) {
       console.error(`capture pattern not found in bundle: ${capturePattern}`);
@@ -300,6 +301,7 @@ function sandboxMode() {
   fingerprint.bundle = path.basename(bundlePath);
   const json = JSON.stringify(fingerprint, null, 2);
   if (outPath) {
+    outputFile(outPath);
     fs.writeFileSync(outPath, json);
     console.error(`fingerprint written: ${outPath}`);
   } else {
@@ -313,8 +315,8 @@ function compareMode() {
     console.error('compare needs two existing fingerprint JSON files');
     usage();
   }
-  const a = JSON.parse(fs.readFileSync(pathA, 'utf8'));
-  const b = JSON.parse(fs.readFileSync(pathB, 'utf8'));
+  const a = jsonFile(pathA);
+  const b = jsonFile(pathB);
   const report = { schema: 'js-reverse-ops-env-crypto-fingerprint-diff-v1', layers: [] };
   const layerNames = ['layer_base64', 'layer_md5', 'layer_rng', 'layer_aes'];
   for (const layer of layerNames) {
