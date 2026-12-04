@@ -32,13 +32,17 @@ test('engine calibration: under Node\'s vm — a JavaScript engine and no browse
   assert.ok(c.fail >= 20, `fails: ${c.fail}`);
   assert.ok(c.pass <= 10, `passes: ${c.pass}`);
   // the card asked of this Node answers the same as when the fixture was saved (through JSON: an object of
-  // another realm is not the same object to deepStrictEqual). Two fields are left out, because they are
-  // the Node's and not the card's: the stack (its text names the file and the line as each Node prints
-  // them) and the count of the global object's names (62 under Node 18, 67 under Node 24)
+  // another realm is not the same object to deepStrictEqual). Three fields are left out, because they
+  // are not the card's: the stack (its text names the file and the line as each Node prints them), the
+  // count of the global object's names (62 under Node 18, 67 under Node 24), and the time zone (the
+  // machine's: Asia/Shanghai where the fixture was saved, UTC on the CI runner — v1.11.0's CI was red
+  // on this line for that)
   const now = JSON.parse(vm.runInNewContext(CARD, {}));
-  const notTheCards = new Set(['stack', 'globalThisKeysCount']);
+  const notTheCards = new Set(['stack', 'globalThisKeysCount', 'locale']);
   const except = (answer) => Object.fromEntries(Object.entries(answer).filter(([key]) => !notTheCards.has(key)));
   assert.deepStrictEqual(now && except(now), except(saved));
+  // the field itself is the machine's answer and no other: it names a time zone, as the runner has one
+  assert.match(String(now.locale), /^[\w+\-]+(?:\/[\w+\-]+)* \/ $/);
 });
 
 test('engine calibration: a field the card did not ask fails and is named; every field is judged or reported', () => {

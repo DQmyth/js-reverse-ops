@@ -2,6 +2,16 @@
 
 All notable changes to the public `js-reverse-ops` repository will be recorded in this file.
 
+## [1.11.1] - 2026-12-04
+
+### The CI of v1.11.0 was red on both lines: one test compared the machine's time zone
+
+**v1.11.0 stands, with one red test.** A test added in that release asks the card of Node's `vm` and compares every field with the answers saved from it, leaving out the two that are the Node's and not the card's — the stack, and the count of the global object's names. It did not leave out the time zone. The fixture was saved under Asia/Shanghai, a GitHub runner's clock is UTC, and the test failed on both lines of run 47342249613 while every other step was green (the benchmarks, the trigger evals, the rest of the suite). On the release machine the test passed under four Node versions and from a fresh clone — and that is all the release rehearsal could see, because it runs on that machine.
+
+Now the test leaves the time zone out too, and asks of that field only what is true on every machine (a name, a slash, and no language under `vm`); it passes under five time zones (UTC, Asia/Shanghai, America/New_York, Etc/GMT+5, EST5EDT) on Node 18, 20, 22 and 24. The only script that changed is the release pipeline's, `scripts/make_release.sh`: its CI rehearsal runs the tests under UTC from now on, as a runner does — what passed here and failed there was a time zone, the second time a condition of the runner was missing from the rehearsal (the first was a Python without a third-party package, v1.9.11).
+
+Tests 341 (340 pass, 1 skipped by design); Node 18 and 20: 333 pass, 8 skip; 22 and 24: 340 pass, 1 skip. Catalog evidence unchanged: 12 / 47 / 106 / 0.
+
 ## [1.11.0] - 2026-12-04
 
 ### An engine is carded before it is trusted, the cleaning pipeline is read under a second engine family, and ruyijs is named
@@ -36,7 +46,7 @@ Also: the pyv8c backend cut an error's message at the first parenthesis of its o
 
 **Not in this release.** Firefox itself was not run: Chrome's is the only browser's card, and a Firefox card is the reference the ruyijs row lacks. The card asks what is cheap to ask — a Worker that is a function, not a Worker that runs; a canvas that has contexts, not one that draws the same pixels.
 
-Tests 329 -> 341 (340 pass, 1 skipped by design); Node 18 and 20: 333 pass, 8 skip; 22 and 24: 340 pass, 1 skip. Catalog evidence: 12 / 47 / 106 / 0 of 165 scripts (12 / 46 / 106 / 0 of 164 in 1.10.2).
+Tests 329 -> 341 (340 pass, 1 skipped by design); Node 18 and 20: 333 pass, 8 skip; 22 and 24: 340 pass, 1 skip. Catalog evidence: 12 / 47 / 106 / 0 of 165 scripts (12 / 46 / 106 / 0 of 164 in 1.10.2). The CI of this release was red on both lines, on one test that compared the machine's time zone — 1.11.1.
 
 ## [1.10.2] - 2026-11-30
 
