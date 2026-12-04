@@ -736,6 +736,18 @@
       "generator": "esbuild@0.27.2",
       "built_from": "tests/fixtures/static-toolchain/esbuild/src/esm-entry.mjs",
       "options": "bundle, format cjs, platform node, target es2017, minify; the same with the helpers renamed, known by the shape of __esm, __copyProps, __toCommonJS and __export"
+    },
+    "tests/fixtures/engine-cards/chromium-158-macos.json": {
+      "kind": "real",
+      "generator": "Google Chrome 158.0.8127.89 (--headless=new, on macOS arm64, 2026-12-04)",
+      "built_from": "tests/helpers/engine-calibration-card.js",
+      "options": "the card run in a page served on the loopback address; the 32 answers as Chrome gave them, in the card's order"
+    },
+    "tests/fixtures/engine-cards/node-vm.json": {
+      "kind": "real",
+      "generator": "Node.js 24.2.0 (vm.runInNewContext with an empty context, 2026-12-04)",
+      "built_from": "tests/helpers/engine-calibration-card.js",
+      "options": "the same card under Node's vm — a JavaScript engine and no browser; what a browser is not"
     }
   }
 }

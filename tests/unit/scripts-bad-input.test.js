@@ -32,6 +32,9 @@ const SKIP = new Set([
   'cdp_minibrowser.js', 'cf_clearance_harvest.py', 'cf_fetch_with_clearance.py', 'serve_form_challenge_fixture.py', 'audit_browser_free.py',
   'verify_recaptcha_capability.py', 'check_js_reverse_ops_deps.py', 'check_local_js_reverse_mcp.py', 'gym_generate_targets.js', 'gym_run.js',
   'gym_generic_solver.js', 'generate_public_router_docs.js', 'run_public_benchmarks.js', 'run_trigger_evals.js', 'generate_scripts_catalog.js',
+  // the scorecard is made by running the public benchmark suite; asked with a path it ran the whole
+  // suite here, beside the integration test's own run of it (v1.11.0)
+  'generate_capability_scorecard.js',
 ]);
 const hasPython = spawnSync('python3', ['-c', 'pass']).status === 0;
 // BAD_INPUT_ONLY=<name,name,…>: the sweep over those scripts alone (to look at one)

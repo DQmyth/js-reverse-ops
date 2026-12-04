@@ -5,8 +5,23 @@ const { jsonFile, outputFile, textFile } = require('./lib/input');
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
+const os = require('os');
 
 const rootDir = path.resolve(__dirname, '..');
+// Where the cases write. Until v1.11.0 each case had a fixed run directory under the checkout's
+// tmp/ (tmp/promote-delivery-run, tmp/next-action-benchmark, …), so two runs of this suite in one
+// checkout at the same time rewrote each other's directories — and there always were two: the
+// scorecard generator runs this suite from inside, and a test asked it while the integration test
+// ran the suite itself. On the code of v1.10.2 three of six runs of the test suite failed on a
+// promotion case that read a run directory the other run was writing. A run writes under a
+// directory of its own now, in the system's temp, and takes it away when it ends; a case whose out
+// is an absolute path keeps that path, and that directory stays where it is.
+let workDirectory = null;
+function workRoot() {
+  if (!workDirectory) workDirectory = fs.mkdtempSync(path.join(os.tmpdir(), 'jsro-public-benchmarks-'));
+  return workDirectory;
+}
+const caseOut = (testCase, fallback) => path.resolve(workRoot(), testCase.out || fallback);
 const defaultCasesPath = path.join(rootDir, 'assets', 'public-benchmark-cases.json');
 
 function parseArgs(argv) {
@@ -202,7 +217,7 @@ function runStaticToolchainCase(testCase) {
 }
 
 function runStaticTruthCase(testCase) {
-  const recoveredPath = path.join(rootDir, testCase.out || 'tmp/static-truth-recovered.js');
+  const recoveredPath = caseOut(testCase, 'tmp/static-truth-recovered.js');
   fs.mkdirSync(path.dirname(recoveredPath), { recursive: true });
   execFileSync(process.execPath, [
     path.join(rootDir, 'scripts/run_ast_pipeline.js'),
@@ -434,7 +449,7 @@ function runMcpSmokeRecordCase(testCase) {
 }
 
 function runMcpDeliveryLoopCase(testCase) {
-  const outDir = path.join(rootDir, testCase.out || 'tmp/mcp-delivery-loop-benchmark');
+  const outDir = caseOut(testCase, 'tmp/mcp-delivery-loop-benchmark');
   const args = [
     testCase.target,
     '--out',
@@ -496,7 +511,7 @@ function runReplayDiagnosisCase(testCase) {
 }
 
 function runNextActionCase(testCase) {
-  const runDir = path.join(rootDir, testCase.out || 'tmp/next-action-benchmark');
+  const runDir = caseOut(testCase, 'tmp/next-action-benchmark');
   fs.mkdirSync(runDir, { recursive: true });
   runNode('scripts/run_playbook.js', [
     testCase.target,
@@ -533,7 +548,7 @@ function runNextActionCase(testCase) {
 }
 
 function runReplayClientCase(testCase) {
-  const outDir = path.join(rootDir, testCase.out || 'tmp/replay-client-benchmark');
+  const outDir = caseOut(testCase, 'tmp/replay-client-benchmark');
   fs.mkdirSync(outDir, { recursive: true });
   const result = runNode('scripts/generate_replay_delivery_client.js', [
     '--record',
@@ -581,7 +596,8 @@ function runReplayClientCase(testCase) {
 function runPlaybookCase(testCase) {
   const args = [testCase.target, '--json'];
   if (testCase.notes) args.push('--notes', testCase.notes);
-  if (testCase.out) args.push('--out', testCase.out);
+  // always a directory of this run: with no `out` the playbook would make one under the checkout's runs/
+  args.push('--out', path.relative(rootDir, caseOut(testCase, 'tmp/playbook-run')));
   const summary = runNode('scripts/run_playbook.js', args);
   const errors = [];
   if (testCase.expect.family) assertEqual(errors, 'family', summary.family, testCase.expect.family);
@@ -609,7 +625,7 @@ function runPlaybookCase(testCase) {
 }
 
 function runStaticRecoverCase(testCase) {
-  const outPath = path.join(rootDir, testCase.out || 'tmp/static-recovered.js');
+  const outPath = caseOut(testCase, 'tmp/static-recovered.js');
   fs.mkdirSync(path.dirname(outPath), { recursive: true });
   const result = execFileSync(process.execPath, [
     path.join(rootDir, 'scripts/run_ast_pipeline.js'),
@@ -639,7 +655,7 @@ function runStaticRecoverCase(testCase) {
 }
 
 function runPromoteEvidenceCase(testCase) {
-  const runDir = path.join(rootDir, testCase.out || 'tmp/promote-delivery-run');
+  const runDir = caseOut(testCase, 'tmp/promote-delivery-run');
   fs.mkdirSync(runDir, { recursive: true });
   const runSummary = runNode('scripts/run_playbook.js', [
     testCase.target,
@@ -748,7 +764,13 @@ function main() {
     return;
   }
   const suite = jsonFile(args.cases);
-  const results = (suite.cases || []).map(runCase);
+  let results;
+  try {
+    results = (suite.cases || []).map(runCase);
+  } finally {
+    // what the cases wrote went with the run: the report is what it leaves
+    if (workDirectory) fs.rmSync(workDirectory, { recursive: true, force: true });
+  }
   const patternResults = results.filter((item) => item.type === 'pattern');
   const routeResults = results.filter((item) => item.type === 'route');
   const runtimeCaptureResults = results.filter((item) => item.type === 'runtime_capture');

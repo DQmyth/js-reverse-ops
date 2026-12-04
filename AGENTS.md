@@ -160,6 +160,19 @@ trustworthy.
   of itself, goes on the lists at the end of `run_ast_pipeline.js`
   (`AGAIN_WHILE_CHANGED`, `PUTS_LITERALS_IN_PLACE`);
   `tests/unit/run-ast-pipeline.test.js` cleans every file of the collection twice
+- a claim about an execution engine (pyv8c, iv8, ruyijs) is what
+  `python3 scripts/verify_execution_engine.py --engine <name>` printed, with
+  its date and the engine's version. The card is
+  `tests/helpers/engine-calibration-card.js` and its rules sit beside it
+  (`tests/helpers/engine-calibration.js`): a real browser passes every judged
+  field (`tests/fixtures/engine-cards/`), Node's vm fails most of them. Code
+  that imports an engine under a licence other than MIT's stays in a backend
+  the export leaves out — the bundle names the engine and what was measured
+- what is compared across engines is the outcome, the stdout and the error's
+  name, never the error's text: each engine words it its own way. The property
+  test takes a second engine of another family with
+  `SECOND_ENGINE_PYTHON=<python>` on `tests/property/pipeline-behaviour.test.js`;
+  without it the test says that it ran under Node only
 - claims carry evidence labels (`verified-live` / `verified-local` / `inferred`)
 - sanitized language only: no site names, credentials, or captured fixtures in
   the public tree (the export scan enforces this; see PUBLISHING.md)

@@ -136,21 +136,55 @@ register array, alphabet table, decoded constant sample — and diff
 word-by-word against a browser capture before computing production tokens.
 Server 200/403 is the final oracle; the in-process dump is the fast one.
 
-## Execution-surface ladder (updated 2026-11-27, live-probed)
+## Execution-surface ladder (updated 2026-12-04, live-probed)
+
+Every engine rung below is carded with the same card, not described from its
+README: `python3 scripts/verify_execution_engine.py --engine pyv8c` (also
+`iv8`, also `ruyijs`) runs a card of 32 fields, 29 of them judged — `document.all`, the native text
+of functions a target calls `toString` on, `XMLHttpRequest`, canvas, Worker,
+an iframe's realm, the stack's first lines… — and a script that never returns,
+each in a child process of its own, and prints pass / fail per field with what
+a real browser answers. Chrome 158 passes all 29 judged fields
+(`tests/fixtures/engine-cards/chromium-158-macos.json`); Node's vm fails 23 of
+them. An engine that is not importable by the Python on the line, or has no
+backend in this copy, is one line and exit 1.
 
 1. **Node vm** — pure-JS signers with no DOM touchpoints
 2. **jsdom** — full-page verbatim when the target's surfaces are DOM-typical;
    known gaps are exactly M4 (host builtins), M5/M5b (native class masking,
    document.all), no Worker/WebSocket
-3. **pyv8c / iv8** (both live-probed 2026-11-27, both pass the full jsdom-gap
-   calibration card) — pick by need:
-   - pyv8c: standard V8-Inspector debugging inside the sandbox, deterministic
-     frame clock, Chromium-154 IDL baseline, actively maintained; CPython 3.12+
+3. **pyv8c / iv8** (both live-probed 2026-11-27, both re-carded 2026-12-04:
+   pyv8c 0.2.0 the whole card, iv8 0.1.4 with three checks failing — the numbers
+   are in [toolchain-bootstrap.md](toolchain-bootstrap.md)) — pick by need:
+   - pyv8c: deterministic frame clock, Chromium-154 IDL baseline (as recorded
+     2026-11-27), actively maintained; an endless loop costs a page; CPython 3.12+
    - iv8: REVERSE-WORKFLOW native — debug-mode API-access chain logging
      (finds the target's environment probes for you), API-access breakpoints,
-     logical time (sleep(5000) instant), debugger; neutralized, netLog
+     logical time (sleep(5000) instant), `debugger;` neutralized, netLog
      request inspection, hookNative/wrapNative, offline add_resource contract
-     replay, per-Isolate threading; caveats: community/Pro split, quiet since
-     2026-10-13, mac author-untested
-4. **Real Chrome (CDP)** — sampling and cross-validation oracle only, per
+     replay, per-Isolate threading; an endless loop costs the process;
+     caveats: community/Pro split, quiet since 2026-10-13, mac author-untested
+4. **ruyijs** — the one rung that is not V8: real SpiderMonkey (Firefox 160)
+   in a process of its own. Carded 2026-12-04 (ruyijs 0.4.5): 30 of its 31 checks.
+   Reach for it when a profile has to be Firefox's, or as the second engine of
+   the differential below. AGPL-3.0 or commercial: not bundled, the bundle
+   carries no backend for it (the row in [toolchain-bootstrap.md](toolchain-bootstrap.md)
+   says what was measured and what was not)
+5. **Real Chrome (CDP)** — sampling and cross-validation oracle only, per
    pure-algorithm-default
+
+**A second engine is an oracle for what you built.** A sandbox that is wrong
+the same way under every rung agrees with itself. The property test of the
+cleaning pipeline takes one:
+
+```bash
+SECOND_ENGINE_PYTHON=<python with ruyijs installed> node --test tests/property/pipeline-behaviour.test.js
+```
+
+and every random program also runs under SpiderMonkey, cleaned and as it was;
+the outcome, the stdout and the name of the error thrown have to be what they
+are under Node. 370 random programs, cleaned and as they were (740 runs),
+answered the same under ruyijs as under Node on 2026-12-04; under pyv8c and under iv8 the same 740. `SECOND_ENGINE=pyv8c` takes a V8 instead — the family Node is,
+so it is a weaker oracle for engine-dependent results, and it needs CPython
+3.12+. Without the variable the test runs under Node as before and says so in
+its diagnostics.

@@ -70,6 +70,7 @@
       "validate_evidence_state_transitions.js",
       "validate_replay_delivery_client.js",
       "verify_browser_mcp_smoke_record.js",
+      "verify_execution_engine.py",
       "wasm_triage.js"
     ],
     "usage-only": [
@@ -192,13 +193,13 @@
     "complete": true
   },
   "tests": {
-    "total": 32,
-    "passed": 32,
+    "total": 34,
+    "passed": 34,
     "failed": []
   },
   "counts": {
     "real-sample": 12,
-    "input-not-from-a-tool": 48,
+    "input-not-from-a-tool": 49,
     "usage-only": 109,
     "untested": 0
   },
@@ -238,14 +239,14 @@
     },
     "assess_delivery_readiness.js": {
       "tier": "input-not-from-a-tool",
-      "runs": 12,
+      "runs": 36,
       "tests": [
         "tests/integration/end-to-end.test.js"
       ],
       "inputs": {
-        "temp": 12
+        "temp": 36
       },
-      "usage_runs": 64,
+      "usage_runs": 16,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -264,14 +265,14 @@
     },
     "assess_static_recovery_truth.js": {
       "tier": "input-not-from-a-tool",
-      "runs": 4,
+      "runs": 12,
       "tests": [
         "tests/integration/end-to-end.test.js"
       ],
       "inputs": {
-        "temp": 4
+        "temp": 12
       },
-      "usage_runs": 28,
+      "usage_runs": 12,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -393,14 +394,14 @@
     },
     "build_hook_action_plan.js": {
       "tier": "input-not-from-a-tool",
-      "runs": 14,
+      "runs": 42,
       "tests": [
         "tests/integration/end-to-end.test.js"
       ],
       "inputs": {
-        "temp": 28
+        "temp": 84
       },
-      "usage_runs": 78,
+      "usage_runs": 22,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -408,14 +409,14 @@
     },
     "build_hook_execution_runbook.js": {
       "tier": "input-not-from-a-tool",
-      "runs": 14,
+      "runs": 42,
       "tests": [
         "tests/integration/end-to-end.test.js"
       ],
       "inputs": {
-        "temp": 28
+        "temp": 84
       },
-      "usage_runs": 78,
+      "usage_runs": 22,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -601,12 +602,12 @@
     },
     "compare_external_skill_matrix.js": {
       "tier": "input-not-from-a-tool",
-      "runs": 2,
+      "runs": 6,
       "tests": [
         "tests/integration/end-to-end.test.js"
       ],
       "inputs": {},
-      "usage_runs": 20,
+      "usage_runs": 12,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -700,14 +701,14 @@
     },
     "diagnose_replay_failure.js": {
       "tier": "input-not-from-a-tool",
-      "runs": 8,
+      "runs": 24,
       "tests": [
         "tests/integration/end-to-end.test.js"
       ],
       "inputs": {
-        "example": 8
+        "example": 24
       },
-      "usage_runs": 44,
+      "usage_runs": 12,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -715,14 +716,14 @@
     },
     "diagnose_runtime_capture_gaps.js": {
       "tier": "input-not-from-a-tool",
-      "runs": 4,
+      "runs": 12,
       "tests": [
         "tests/integration/end-to-end.test.js"
       ],
       "inputs": {
-        "temp": 4
+        "temp": 12
       },
-      "usage_runs": 28,
+      "usage_runs": 12,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -785,12 +786,12 @@
     },
     "explain_public_release_risk.js": {
       "tier": "input-not-from-a-tool",
-      "runs": 2,
+      "runs": 6,
       "tests": [
         "tests/integration/end-to-end.test.js"
       ],
       "inputs": {},
-      "usage_runs": 20,
+      "usage_runs": 12,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -1037,10 +1038,9 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 12,
+      "usage_runs": 2,
       "usage_tests": [
-        "tests/unit/cli-usage.test.js",
-        "tests/unit/scripts-bad-input.test.js"
+        "tests/unit/cli-usage.test.js"
       ]
     },
     "generate_capability_truth_scorecard.js": {
@@ -1069,12 +1069,12 @@
     },
     "generate_domain_handoff_plan.js": {
       "tier": "input-not-from-a-tool",
-      "runs": 6,
+      "runs": 18,
       "tests": [
         "tests/integration/end-to-end.test.js"
       ],
       "inputs": {},
-      "usage_runs": 36,
+      "usage_runs": 12,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -1103,14 +1103,14 @@
     },
     "generate_replay_delivery_client.js": {
       "tier": "input-not-from-a-tool",
-      "runs": 2,
+      "runs": 6,
       "tests": [
         "tests/integration/end-to-end.test.js"
       ],
       "inputs": {
-        "temp": 2
+        "temp": 6
       },
-      "usage_runs": 20,
+      "usage_runs": 12,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -1141,14 +1141,14 @@
     },
     "generate_task_lane_plan.js": {
       "tier": "input-not-from-a-tool",
-      "runs": 6,
+      "runs": 18,
       "tests": [
         "tests/integration/end-to-end.test.js"
       ],
       "inputs": {
-        "example": 6
+        "example": 18
       },
-      "usage_runs": 36,
+      "usage_runs": 12,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -1357,7 +1357,7 @@
     },
     "inspect_obfuscation_family.js": {
       "tier": "real-sample",
-      "runs": 886,
+      "runs": 888,
       "tests": [
         "tests/integration/collection-behaviour.test.js",
         "tests/integration/end-to-end.test.js",
@@ -1379,7 +1379,7 @@
         "temp": 20,
         "unregistered": 2
       },
-      "usage_runs": 42,
+      "usage_runs": 26,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -1397,14 +1397,14 @@
     },
     "js_reverse_ops.js": {
       "tier": "input-not-from-a-tool",
-      "runs": 28,
+      "runs": 80,
       "tests": [
         "tests/integration/end-to-end.test.js"
       ],
       "inputs": {
-        "example": 26
+        "example": 78
       },
-      "usage_runs": 116,
+      "usage_runs": 12,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -1455,14 +1455,14 @@
     },
     "map_case_to_pattern.js": {
       "tier": "input-not-from-a-tool",
-      "runs": 28,
+      "runs": 72,
       "tests": [
         "tests/integration/end-to-end.test.js",
         "tests/performance/perf-smoke.test.js",
         "tests/unit/core-surfaces.test.js"
       ],
       "inputs": {},
-      "usage_runs": 100,
+      "usage_runs": 12,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -1525,12 +1525,12 @@
     },
     "plan_browser_mcp_smoke.js": {
       "tier": "input-not-from-a-tool",
-      "runs": 4,
+      "runs": 12,
       "tests": [
         "tests/integration/end-to-end.test.js"
       ],
       "inputs": {},
-      "usage_runs": 32,
+      "usage_runs": 16,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -1538,12 +1538,12 @@
     },
     "plan_env_patch_from_divergence.js": {
       "tier": "input-not-from-a-tool",
-      "runs": 2,
+      "runs": 6,
       "tests": [
         "tests/integration/end-to-end.test.js"
       ],
       "inputs": {},
-      "usage_runs": 20,
+      "usage_runs": 12,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -1551,7 +1551,7 @@
     },
     "plan_static_toolchain.js": {
       "tier": "real-sample",
-      "runs": 36,
+      "runs": 44,
       "tests": [
         "tests/integration/end-to-end.test.js",
         "tests/unit/inspect-obfuscation-family.test.js",
@@ -1561,7 +1561,7 @@
         "real": 28,
         "temp": 4
       },
-      "usage_runs": 28,
+      "usage_runs": 12,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -1624,15 +1624,15 @@
     },
     "promote_delivery_evidence.js": {
       "tier": "input-not-from-a-tool",
-      "runs": 10,
+      "runs": 30,
       "tests": [
         "tests/integration/end-to-end.test.js"
       ],
       "inputs": {
-        "temp": 10,
-        "example": 14
+        "temp": 30,
+        "example": 42
       },
-      "usage_runs": 52,
+      "usage_runs": 12,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -1661,14 +1661,14 @@
     },
     "recommend_next_action.js": {
       "tier": "input-not-from-a-tool",
-      "runs": 2,
+      "runs": 6,
       "tests": [
         "tests/integration/end-to-end.test.js"
       ],
       "inputs": {
-        "temp": 2
+        "temp": 6
       },
-      "usage_runs": 20,
+      "usage_runs": 12,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -1761,7 +1761,7 @@
     },
     "run_ast_pipeline.js": {
       "tier": "real-sample",
-      "runs": 846,
+      "runs": 858,
       "tests": [
         "tests/integration/collection-behaviour.test.js",
         "tests/integration/end-to-end.test.js",
@@ -1771,12 +1771,12 @@
         "tests/unit/run-ast-pipeline.test.js"
       ],
       "inputs": {
-        "temp": 1248,
+        "temp": 1260,
         "real": 296,
         "reimplemented": 6,
         "plain": 120
       },
-      "usage_runs": 40,
+      "usage_runs": 16,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -1805,15 +1805,15 @@
     },
     "run_mcp_delivery_loop.js": {
       "tier": "input-not-from-a-tool",
-      "runs": 2,
+      "runs": 6,
       "tests": [
         "tests/integration/end-to-end.test.js"
       ],
       "inputs": {
-        "example": 4,
-        "temp": 2
+        "example": 12,
+        "temp": 6
       },
-      "usage_runs": 20,
+      "usage_runs": 12,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -1821,15 +1821,15 @@
     },
     "run_playbook.js": {
       "tier": "input-not-from-a-tool",
-      "runs": 16,
+      "runs": 44,
       "tests": [
         "tests/integration/end-to-end.test.js"
       ],
       "inputs": {
-        "temp": 16,
-        "example": 14
+        "temp": 44,
+        "example": 42
       },
-      "usage_runs": 64,
+      "usage_runs": 8,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -1837,15 +1837,14 @@
     },
     "run_public_benchmarks.js": {
       "tier": "input-not-from-a-tool",
-      "runs": 2,
+      "runs": 6,
       "tests": [
         "tests/integration/end-to-end.test.js"
       ],
       "inputs": {},
-      "usage_runs": 10,
+      "usage_runs": 2,
       "usage_tests": [
-        "tests/unit/cli-usage.test.js",
-        "tests/unit/scripts-bad-input.test.js"
+        "tests/unit/cli-usage.test.js"
       ]
     },
     "run_trigger_evals.js": {
@@ -1907,15 +1906,15 @@
     },
     "scaffold_hook_profile.js": {
       "tier": "input-not-from-a-tool",
-      "runs": 14,
+      "runs": 42,
       "tests": [
         "tests/integration/end-to-end.test.js"
       ],
       "inputs": {
-        "example": 14,
-        "temp": 14
+        "example": 42,
+        "temp": 42
       },
-      "usage_runs": 60,
+      "usage_runs": 4,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -1979,12 +1978,12 @@
     },
     "select_anti_detection_profile.js": {
       "tier": "input-not-from-a-tool",
-      "runs": 4,
+      "runs": 12,
       "tests": [
         "tests/integration/end-to-end.test.js"
       ],
       "inputs": {},
-      "usage_runs": 20,
+      "usage_runs": 4,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -2179,14 +2178,14 @@
     },
     "validate_delivery_artifacts.js": {
       "tier": "input-not-from-a-tool",
-      "runs": 12,
+      "runs": 36,
       "tests": [
         "tests/integration/end-to-end.test.js"
       ],
       "inputs": {
-        "temp": 12
+        "temp": 36
       },
-      "usage_runs": 64,
+      "usage_runs": 16,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -2194,12 +2193,12 @@
     },
     "validate_domain_handoff_record.js": {
       "tier": "input-not-from-a-tool",
-      "runs": 12,
+      "runs": 36,
       "tests": [
         "tests/integration/end-to-end.test.js"
       ],
       "inputs": {},
-      "usage_runs": 70,
+      "usage_runs": 22,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -2207,14 +2206,14 @@
     },
     "validate_evidence_state_transitions.js": {
       "tier": "input-not-from-a-tool",
-      "runs": 8,
+      "runs": 24,
       "tests": [
         "tests/integration/end-to-end.test.js"
       ],
       "inputs": {
-        "temp": 8
+        "temp": 24
       },
-      "usage_runs": 44,
+      "usage_runs": 12,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -2222,14 +2221,14 @@
     },
     "validate_replay_delivery_client.js": {
       "tier": "input-not-from-a-tool",
-      "runs": 2,
+      "runs": 6,
       "tests": [
         "tests/integration/end-to-end.test.js"
       ],
       "inputs": {
-        "temp": 2
+        "temp": 6
       },
-      "usage_runs": 20,
+      "usage_runs": 12,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -2259,12 +2258,12 @@
     },
     "verify_browser_mcp_smoke_record.js": {
       "tier": "input-not-from-a-tool",
-      "runs": 8,
+      "runs": 24,
       "tests": [
         "tests/integration/end-to-end.test.js"
       ],
       "inputs": {},
-      "usage_runs": 54,
+      "usage_runs": 22,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
         "tests/unit/scripts-bad-input.test.js"
@@ -2278,6 +2277,22 @@
       "usage_runs": 1,
       "usage_tests": [
         "tests/unit/cli-usage.test.js"
+      ]
+    },
+    "verify_execution_engine.py": {
+      "tier": "input-not-from-a-tool",
+      "runs": 22,
+      "tests": [
+        "tests/unit/verify-execution-engine.test.js"
+      ],
+      "inputs": {
+        "temp": 24
+      },
+      "usage_runs": 7,
+      "usage_tests": [
+        "tests/unit/cli-usage.test.js",
+        "tests/unit/scripts-bad-input.test.js",
+        "tests/unit/verify-execution-engine.test.js"
       ]
     },
     "verify_recaptcha_capability.py": {
