@@ -2,6 +2,16 @@
 
 All notable changes to the public `js-reverse-ops` repository will be recorded in this file.
 
+## [1.11.2] - 2026-12-04
+
+### The CI of v1.11.1 was red on one line: a stand-in that ended by SIGSEGV
+
+**v1.11.1 stands, with one red line.** A test of v1.11.0 holds the verifier to three ways a probe can fail — one that does not come back, one that ends by a signal, one that gives up — and the second was made with a stand-in backend that sent itself SIGSEGV. On macOS, where every release is rehearsed, such a process is gone at once. On Linux a death by SIGSEGV writes a core dump first, and a process is not reaped while its core is written: the Node 24 line of run 47353307097 read `it did not come back within 5.2 s` where the test asked for `the probe ended by signal 11`, and the same code passed on the Node 20 line of that run and on both lines of the run before. That is the likely cause. It was not reproduced — there is no Linux in the release rehearsal, which is the third time a condition of the runner was missing from it (a Python without a third-party package, v1.9.11; UTC, v1.11.1; and now the kernel's way with a core).
+
+The stand-in sends itself SIGTERM now: a process ends by it at once on every system, and no core is written. What the test holds did not change — a probe that ends by a signal is one failed line, `the probe ended by signal 15` — and the verifier did not change at all. An engine that really dies by SIGSEGV on a script that never returns (iv8 did on macOS, and the line read `the probe ended by signal 11`) is a failed check on any system; what a Linux prints for such a death was not measured: signal 11 where the dump is quick, "did not come back" where it is not. The test file passes under UTC and under the release machine's clock on Node 18, 20, 22 and 24.
+
+Tests 341, 0 fail. Counted in the private workspace, where everything the export leaves out is still at hand: Node 22 and 24: 340 pass, 1 skip; Node 18 and 20: 333 pass, 8 skip. Counted in a fresh clone of this repository, on the same machine and under UTC: Node 22 and 24: 333 pass, 8 skip; Node 18 and 20: 326 pass, 15 skip — seven more are skipped there because they need what the bundle leaves out on purpose (the exporter and its private words, the private generator, the export manifest) or, on 22 and 24, a Node outside webcrack's engines; and the other eight, on 18 and 20 only, because webcrack 2.16.0 runs on Node 22 and 24. Catalog evidence unchanged: 12 / 47 / 106 / 0. No script changed.
+
 ## [1.11.1] - 2026-12-04
 
 ### The CI of v1.11.0 was red on both lines: one test compared the machine's time zone
@@ -11,6 +21,8 @@ All notable changes to the public `js-reverse-ops` repository will be recorded i
 Now the test leaves the time zone out too, and asks of that field only what is true on every machine (a name, a slash, and no language under `vm`); it passes under five time zones (UTC, Asia/Shanghai, America/New_York, Etc/GMT+5, EST5EDT) on Node 18, 20, 22 and 24. The only script that changed is the release pipeline's, `scripts/make_release.sh`: its CI rehearsal runs the tests under UTC from now on, as a runner does — what passed here and failed there was a time zone, the second time a condition of the runner was missing from the rehearsal (the first was a Python without a third-party package, v1.9.11).
 
 Tests 341 (340 pass, 1 skipped by design); Node 18 and 20: 333 pass, 8 skip; 22 and 24: 340 pass, 1 skip. Catalog evidence unchanged: 12 / 47 / 106 / 0.
+
+The CI of this release was red on the Node 24 line, on a stand-in that ended by SIGSEGV — 1.11.2.
 
 ## [1.11.0] - 2026-12-04
 

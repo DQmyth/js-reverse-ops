@@ -137,7 +137,13 @@ def runaway(page, seconds):
         while True:
             time.sleep(0.1)
     if mode == 'signal':
-        os.kill(os.getpid(), signal.SIGSEGV)
+        # SIGTERM, not SIGSEGV (v1.11.2). A death by SIGSEGV writes a core dump on Linux, and a
+        # process is not reaped while its core is written: the Node 24 line of the CI of v1.11.1
+        # (run 47353307097) read "did not come back within 5.2 s" for a stand-in that had sent
+        # itself SIGSEGV, where the same code passed on the other line and on both lines of the
+        # run before. SIGTERM ends a process at once on every system. What is held is the same:
+        # a probe that ends by a signal is one failed line
+        os.kill(os.getpid(), signal.SIGTERM)
     if mode == 'exit':
         raise RuntimeError('the stand-in gives up')
     time.sleep(0.2)
@@ -231,7 +237,7 @@ test('verify_execution_engine: a probe that does not come back, one that ends by
   s.note('runaway.txt', 'signal');
   r = ask();
   assert.strictEqual(r.status, 1);
-  assert.match(r.stdout, /^  fail   a script that never returns: the probe ended by signal 11 — a browser answers/m);
+  assert.match(r.stdout, /^  fail   a script that never returns: the probe ended by signal 15 — a browser answers/m);
   assert.match(r.stdout, /^verdict: 30 passed, 1 failed, 4 reported/m);
   s.note('runaway.txt', 'exit');
   r = ask();
