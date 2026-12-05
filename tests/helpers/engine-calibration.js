@@ -2,8 +2,9 @@
 // One card of what a browser says about itself, and — for every field of it — what a browser
 // answers and how an engine's answer is told. The card is the script beside this file
 // (engine-calibration-card.js): a single expression that returns a JSON text. An execution engine
-// a page of script is given is held to it by scripts/verify_execution_engine.py (`--engine pyv8c`,
-// `iv8`, `ruyijs`: each a Python package the user installs), which asks Node to judge. Until
+// a page of script is given is held to it by scripts/verify_execution_engine.py (the engine as its
+// one argument — `pyv8c`, `iv8`, `ruyijs`: each a Python package the user installs — a different
+// spelling from the runner's `--engine`), which asks Node to judge. Until
 // v1.11.0 the card was a probe outside the repository: the rows the toolchain table gives those
 // engines could not be measured again. An environment that is no browser fails most of it —
 // tests/unit/engine-calibration.test.js runs it in Node's vm to say so.

@@ -1,6 +1,6 @@
 // engine-calibration-card — a browser asked what it is: one JavaScript expression (a script) that
 // returns a JSON text of its answers. Run it as written — in a browser console, or in an execution
-// engine through scripts/verify_execution_engine.py --engine <name> — and give the text to judge()
+// engine through scripts/verify_execution_engine.py <name> — and give the text to judge()
 // in tests/helpers/engine-calibration.js, which says what a browser answers for every field.
 (() => {
   const out = {};

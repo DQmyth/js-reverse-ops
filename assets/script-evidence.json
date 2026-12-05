@@ -220,9 +220,10 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 22,
+      "usage_runs": 24,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js",
         "tests/unit/scripts-bad-input.test.js"
       ]
     },
@@ -231,9 +232,10 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 12,
+      "usage_runs": 14,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js",
         "tests/unit/scripts-bad-input.test.js"
       ]
     },
@@ -272,9 +274,10 @@
       "inputs": {
         "temp": 12
       },
-      "usage_runs": 12,
+      "usage_runs": 14,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js",
         "tests/unit/scripts-bad-input.test.js"
       ]
     },
@@ -288,9 +291,10 @@
       "inputs": {
         "temp": 11
       },
-      "usage_runs": 1,
+      "usage_runs": 2,
       "usage_tests": [
-        "tests/unit/cli-usage.test.js"
+        "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js"
       ]
     },
     "augment_vm_opcode_semantics.js": {
@@ -298,9 +302,10 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 22,
+      "usage_runs": 24,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js",
         "tests/unit/scripts-bad-input.test.js"
       ]
     },
@@ -401,9 +406,10 @@
       "inputs": {
         "temp": 84
       },
-      "usage_runs": 22,
+      "usage_runs": 24,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js",
         "tests/unit/scripts-bad-input.test.js"
       ]
     },
@@ -471,9 +477,10 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 22,
+      "usage_runs": 24,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js",
         "tests/unit/scripts-bad-input.test.js"
       ]
     },
@@ -484,9 +491,10 @@
         "tests/unit/scripts-bad-input.test.js"
       ],
       "inputs": {},
-      "usage_runs": 6,
+      "usage_runs": 7,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js",
         "tests/unit/scripts-bad-input.test.js"
       ]
     },
@@ -495,9 +503,10 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 1,
+      "usage_runs": 2,
       "usage_tests": [
-        "tests/unit/cli-usage.test.js"
+        "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js"
       ]
     },
     "cf_fetch_with_clearance.py": {
@@ -509,9 +518,10 @@
       "inputs": {
         "temp": 5
       },
-      "usage_runs": 1,
+      "usage_runs": 2,
       "usage_tests": [
-        "tests/unit/cli-usage.test.js"
+        "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js"
       ]
     },
     "cf_gate_triage.js": {
@@ -521,9 +531,10 @@
         "tests/unit/cf-gate-triage.test.js"
       ],
       "inputs": {},
-      "usage_runs": 4,
+      "usage_runs": 6,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js",
         "tests/unit/scripts-bad-input.test.js"
       ]
     },
@@ -562,9 +573,10 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 1,
+      "usage_runs": 2,
       "usage_tests": [
-        "tests/unit/cli-usage.test.js"
+        "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js"
       ]
     },
     "classify_reverse_pattern.js": {
@@ -583,9 +595,10 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 12,
+      "usage_runs": 14,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js",
         "tests/unit/scripts-bad-input.test.js"
       ]
     },
@@ -607,9 +620,10 @@
         "tests/integration/end-to-end.test.js"
       ],
       "inputs": {},
-      "usage_runs": 12,
+      "usage_runs": 14,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js",
         "tests/unit/scripts-bad-input.test.js"
       ]
     },
@@ -653,9 +667,10 @@
         "temp": 12,
         "plain": 14
       },
-      "usage_runs": 12,
+      "usage_runs": 14,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js",
         "tests/unit/scripts-bad-input.test.js"
       ]
     },
@@ -664,9 +679,10 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 12,
+      "usage_runs": 14,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js",
         "tests/unit/scripts-bad-input.test.js"
       ]
     },
@@ -708,9 +724,10 @@
       "inputs": {
         "example": 24
       },
-      "usage_runs": 12,
+      "usage_runs": 14,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js",
         "tests/unit/scripts-bad-input.test.js"
       ]
     },
@@ -723,9 +740,10 @@
       "inputs": {
         "temp": 12
       },
-      "usage_runs": 12,
+      "usage_runs": 14,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js",
         "tests/unit/scripts-bad-input.test.js"
       ]
     },
@@ -756,9 +774,10 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 12,
+      "usage_runs": 14,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js",
         "tests/unit/scripts-bad-input.test.js"
       ]
     },
@@ -791,9 +810,10 @@
         "tests/integration/end-to-end.test.js"
       ],
       "inputs": {},
-      "usage_runs": 12,
+      "usage_runs": 14,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js",
         "tests/unit/scripts-bad-input.test.js"
       ]
     },
@@ -1038,9 +1058,10 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 2,
+      "usage_runs": 4,
       "usage_tests": [
-        "tests/unit/cli-usage.test.js"
+        "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js"
       ]
     },
     "generate_capability_truth_scorecard.js": {
@@ -1110,9 +1131,10 @@
       "inputs": {
         "temp": 6
       },
-      "usage_runs": 12,
+      "usage_runs": 14,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js",
         "tests/unit/scripts-bad-input.test.js"
       ]
     },
@@ -1134,9 +1156,10 @@
         "tests/unit/scripts-catalog.test.js"
       ],
       "inputs": {},
-      "usage_runs": 2,
+      "usage_runs": 4,
       "usage_tests": [
-        "tests/unit/cli-usage.test.js"
+        "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js"
       ]
     },
     "generate_task_lane_plan.js": {
@@ -1163,9 +1186,10 @@
       "inputs": {
         "temp": 4
       },
-      "usage_runs": 2,
+      "usage_runs": 4,
       "usage_tests": [
-        "tests/unit/cli-usage.test.js"
+        "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js"
       ]
     },
     "gym_generic_solver.js": {
@@ -1177,9 +1201,10 @@
       "inputs": {
         "temp": 4
       },
-      "usage_runs": 2,
+      "usage_runs": 4,
       "usage_tests": [
-        "tests/unit/cli-usage.test.js"
+        "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js"
       ]
     },
     "gym_run.js": {
@@ -1187,9 +1212,10 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 2,
+      "usage_runs": 4,
       "usage_tests": [
-        "tests/unit/cli-usage.test.js"
+        "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js"
       ]
     },
     "har_to_bundle.js": {
@@ -1213,9 +1239,10 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 12,
+      "usage_runs": 14,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js",
         "tests/unit/scripts-bad-input.test.js"
       ]
     },
@@ -1228,9 +1255,10 @@
       "inputs": {
         "temp": 20
       },
-      "usage_runs": 12,
+      "usage_runs": 14,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js",
         "tests/unit/scripts-bad-input.test.js"
       ]
     },
@@ -1294,9 +1322,10 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 22,
+      "usage_runs": 24,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js",
         "tests/unit/scripts-bad-input.test.js"
       ]
     },
@@ -1327,9 +1356,10 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 12,
+      "usage_runs": 14,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js",
         "tests/unit/scripts-bad-input.test.js"
       ]
     },
@@ -1379,9 +1409,10 @@
         "temp": 20,
         "unregistered": 2
       },
-      "usage_runs": 26,
+      "usage_runs": 27,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js",
         "tests/unit/scripts-bad-input.test.js"
       ]
     },
@@ -1404,9 +1435,10 @@
       "inputs": {
         "example": 78
       },
-      "usage_runs": 12,
+      "usage_runs": 14,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js",
         "tests/unit/scripts-bad-input.test.js"
       ]
     },
@@ -1462,9 +1494,10 @@
         "tests/unit/core-surfaces.test.js"
       ],
       "inputs": {},
-      "usage_runs": 12,
+      "usage_runs": 14,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js",
         "tests/unit/scripts-bad-input.test.js"
       ]
     },
@@ -1506,9 +1539,10 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 12,
+      "usage_runs": 14,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js",
         "tests/unit/scripts-bad-input.test.js"
       ]
     },
@@ -1530,9 +1564,10 @@
         "tests/integration/end-to-end.test.js"
       ],
       "inputs": {},
-      "usage_runs": 16,
+      "usage_runs": 18,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js",
         "tests/unit/scripts-bad-input.test.js"
       ]
     },
@@ -1561,9 +1596,10 @@
         "real": 28,
         "temp": 4
       },
-      "usage_runs": 12,
+      "usage_runs": 14,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js",
         "tests/unit/scripts-bad-input.test.js"
       ]
     },
@@ -1632,9 +1668,10 @@
         "temp": 30,
         "example": 42
       },
-      "usage_runs": 12,
+      "usage_runs": 14,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js",
         "tests/unit/scripts-bad-input.test.js"
       ]
     },
@@ -1643,9 +1680,10 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 1,
+      "usage_runs": 2,
       "usage_tests": [
-        "tests/unit/cli-usage.test.js"
+        "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js"
       ]
     },
     "re_loop_bundle.js": {
@@ -1653,9 +1691,10 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 12,
+      "usage_runs": 14,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js",
         "tests/unit/scripts-bad-input.test.js"
       ]
     },
@@ -1668,9 +1707,10 @@
       "inputs": {
         "temp": 6
       },
-      "usage_runs": 12,
+      "usage_runs": 14,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js",
         "tests/unit/scripts-bad-input.test.js"
       ]
     },
@@ -1721,9 +1761,10 @@
         "synthetic": 5,
         "unregistered": 1
       },
-      "usage_runs": 12,
+      "usage_runs": 14,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js",
         "tests/unit/scripts-bad-input.test.js"
       ]
     },
@@ -1776,9 +1817,10 @@
         "reimplemented": 6,
         "plain": 120
       },
-      "usage_runs": 16,
+      "usage_runs": 18,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js",
         "tests/unit/scripts-bad-input.test.js"
       ]
     },
@@ -1787,9 +1829,10 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 12,
+      "usage_runs": 14,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js",
         "tests/unit/scripts-bad-input.test.js"
       ]
     },
@@ -1813,9 +1856,10 @@
         "example": 12,
         "temp": 6
       },
-      "usage_runs": 12,
+      "usage_runs": 14,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js",
         "tests/unit/scripts-bad-input.test.js"
       ]
     },
@@ -1829,9 +1873,10 @@
         "temp": 44,
         "example": 42
       },
-      "usage_runs": 8,
+      "usage_runs": 10,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js",
         "tests/unit/scripts-bad-input.test.js"
       ]
     },
@@ -1876,9 +1921,10 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 4,
+      "usage_runs": 6,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js",
         "tests/unit/scripts-bad-input.test.js"
       ]
     },
@@ -1914,9 +1960,10 @@
         "example": 42,
         "temp": 42
       },
-      "usage_runs": 4,
+      "usage_runs": 6,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js",
         "tests/unit/scripts-bad-input.test.js"
       ]
     },
@@ -1983,9 +2030,10 @@
         "tests/integration/end-to-end.test.js"
       ],
       "inputs": {},
-      "usage_runs": 4,
+      "usage_runs": 6,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js",
         "tests/unit/scripts-bad-input.test.js"
       ]
     },
@@ -2015,9 +2063,10 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 12,
+      "usage_runs": 14,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js",
         "tests/unit/scripts-bad-input.test.js"
       ]
     },
@@ -2068,9 +2117,10 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 22,
+      "usage_runs": 24,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js",
         "tests/unit/scripts-bad-input.test.js"
       ]
     },
@@ -2119,9 +2169,10 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 2,
+      "usage_runs": 4,
       "usage_tests": [
-        "tests/unit/cli-usage.test.js"
+        "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js"
       ]
     },
     "trace_vm_receiver_flow.js": {
@@ -2129,9 +2180,10 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 22,
+      "usage_runs": 24,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js",
         "tests/unit/scripts-bad-input.test.js"
       ]
     },
@@ -2159,9 +2211,10 @@
         "plain": 6,
         "reimplemented": 2
       },
-      "usage_runs": 12,
+      "usage_runs": 14,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js",
         "tests/unit/scripts-bad-input.test.js"
       ]
     },
@@ -2170,9 +2223,10 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 12,
+      "usage_runs": 14,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js",
         "tests/unit/scripts-bad-input.test.js"
       ]
     },
@@ -2185,9 +2239,10 @@
       "inputs": {
         "temp": 36
       },
-      "usage_runs": 16,
+      "usage_runs": 18,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js",
         "tests/unit/scripts-bad-input.test.js"
       ]
     },
@@ -2198,9 +2253,10 @@
         "tests/integration/end-to-end.test.js"
       ],
       "inputs": {},
-      "usage_runs": 22,
+      "usage_runs": 24,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js",
         "tests/unit/scripts-bad-input.test.js"
       ]
     },
@@ -2228,9 +2284,10 @@
       "inputs": {
         "temp": 6
       },
-      "usage_runs": 12,
+      "usage_runs": 14,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js",
         "tests/unit/scripts-bad-input.test.js"
       ]
     },
@@ -2263,9 +2320,10 @@
         "tests/integration/end-to-end.test.js"
       ],
       "inputs": {},
-      "usage_runs": 22,
+      "usage_runs": 24,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js",
         "tests/unit/scripts-bad-input.test.js"
       ]
     },
@@ -2274,9 +2332,10 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 1,
+      "usage_runs": 2,
       "usage_tests": [
-        "tests/unit/cli-usage.test.js"
+        "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js"
       ]
     },
     "verify_execution_engine.py": {
@@ -2288,9 +2347,10 @@
       "inputs": {
         "temp": 24
       },
-      "usage_runs": 7,
+      "usage_runs": 8,
       "usage_tests": [
         "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js",
         "tests/unit/scripts-bad-input.test.js",
         "tests/unit/verify-execution-engine.test.js"
       ]
@@ -2300,9 +2360,10 @@
       "runs": 0,
       "tests": [],
       "inputs": {},
-      "usage_runs": 1,
+      "usage_runs": 2,
       "usage_tests": [
-        "tests/unit/cli-usage.test.js"
+        "tests/unit/cli-usage.test.js",
+        "tests/unit/docs-route.test.js"
       ]
     },
     "wasm_triage.js": {

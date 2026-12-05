@@ -5,9 +5,9 @@ What a browser answers is the card tests/helpers/engine-calibration-card.js with
 tests/helpers/engine-calibration.js (taken from Chrome 158; a browser passes all of it). The engine
 is reached through a backend — an engine_<name>.py in scripts/lib, or a file of that name in the
 directory --backends gives. The public bundle carries the backend of pyv8c (MIT). An engine under
-another licence has its backend in the workspace that exports, and `--engine ruyijs` or `--engine
-iv8` in the bundle says that this copy has none: the bundle is MIT and carries no code that
-imports such an engine.
+another licence has its backend in the workspace that exports, and in the bundle
+`python3 scripts/verify_execution_engine.py ruyijs` (or `iv8`) says that this copy has none: the
+bundle is MIT and carries no code that imports such an engine.
 
 What is asked:
   the card — 29 fields a browser answers, and 3 it only reports

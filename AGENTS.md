@@ -161,7 +161,7 @@ trustworthy.
   (`AGAIN_WHILE_CHANGED`, `PUTS_LITERALS_IN_PLACE`);
   `tests/unit/run-ast-pipeline.test.js` cleans every file of the collection twice
 - a claim about an execution engine (pyv8c, iv8, ruyijs) is what
-  `python3 scripts/verify_execution_engine.py --engine <name>` printed, with
+  `python3 scripts/verify_execution_engine.py <name>` printed, with
   its date and the engine's version. The card is
   `tests/helpers/engine-calibration-card.js` and its rules sit beside it
   (`tests/helpers/engine-calibration.js`): a real browser passes every judged

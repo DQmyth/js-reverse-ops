@@ -139,7 +139,7 @@ Server 200/403 is the final oracle; the in-process dump is the fast one.
 ## Execution-surface ladder (updated 2026-12-04, live-probed)
 
 Every engine rung below is carded with the same card, not described from its
-README: `python3 scripts/verify_execution_engine.py --engine pyv8c` (also
+README: `python3 scripts/verify_execution_engine.py pyv8c` (also
 `iv8`, also `ruyijs`) runs a card of 32 fields, 29 of them judged — `document.all`, the native text
 of functions a target calls `toString` on, `XMLHttpRequest`, canvas, Worker,
 an iframe's realm, the stack's first lines… — and a script that never returns,

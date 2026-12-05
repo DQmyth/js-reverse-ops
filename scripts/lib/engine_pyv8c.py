@@ -1,7 +1,7 @@
 """engine_pyv8c — pyv8c (github.com/ConlinH/pyv8c, MIT) for scripts/verify_execution_engine.py and tests/helpers/second-engine-runner.py: a V8 with the browser interfaces in the same process, asked by Page.evaluate.
 
 A backend is one module, and these are its names — the verifier and the runner ask for nothing else:
-  NAME          the word --engine is given
+  NAME          the engine's word — the verifier's one positional argument, the runner's --engine
   JsError       what evaluate() raises for an exception the page threw (`.name`, `.message`)
   version()     the package's version, or None
   available()   (True, None), or (False, one line saying why this Python cannot import it)
@@ -140,7 +140,7 @@ def close(page):
 # JavaScript libraries do
 if __name__ == '__main__':
     if '--help' in sys.argv[1:] or '-h' in sys.argv[1:]:
-        print('Usage: (a library) engine_pyv8c.py is loaded by scripts/verify_execution_engine.py --engine pyv8c and tests/helpers/second-engine-runner.py --engine pyv8c, and is not run on its own')
+        print('Usage: (a library) engine_pyv8c.py is not run on its own: tests/helpers/second-engine-runner.py --engine pyv8c loads it, and so does scripts/verify_execution_engine.py pyv8c')
         sys.exit(0)
-    print('engine_pyv8c: a library — give it as --engine pyv8c to scripts/verify_execution_engine.py', file=sys.stderr)
+    print('engine_pyv8c: a library — give it to tests/helpers/second-engine-runner.py as --engine pyv8c, and to scripts/verify_execution_engine.py as its one argument, pyv8c', file=sys.stderr)
     sys.exit(2)
